@@ -694,8 +694,26 @@ export default function FeedList({
 
         return (
           <article key={key} className="surface" style={{ position: 'relative' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
-              <Link
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', gap: '12px', alignItems: 'start', flex: 1 }}>
+                <Link href={`/profile?user=${authorUsername}`}>
+                  <img
+                    src={authorObj?.pfp_url || '/default-avatar.png'}
+                    alt={authorName}
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '50%',
+                      objectFit: 'cover',
+                      flexShrink: 0
+                    }}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"%3E%3Crect fill="%23555" width="40" height="40"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="monospace" font-size="20" fill="%23fff"%3E?%3C/text%3E%3C/svg%3E';
+                    }}
+                  />
+                </Link>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Link
                 href={`/profile?user=${authorUsername}`}
                 style={{
                   fontWeight: 700,
@@ -706,6 +724,20 @@ export default function FeedList({
               >
                 {authorName}
               </Link>
+                  {authorUsername && (
+                    <Link
+                      href={`/profile?user=${authorUsername}`}
+                      style={{
+                        fontSize: '13px',
+                        color: 'var(--muted-on-dark)',
+                        textDecoration: 'none'
+                      }}
+                    >
+                      @{authorUsername}
+                    </Link>
+                  )}
+                </div>
+              </div>
               <button
                 onClick={() => setShowActions(showActions === key ? null : key)}
                 style={{
@@ -714,7 +746,8 @@ export default function FeedList({
                   color: 'var(--muted-on-dark)',
                   cursor: 'pointer',
                   fontSize: '18px',
-                  padding: '0 8px'
+                  padding: '0 8px',
+                  flexShrink: 0
                 }}
               >
                 ⋯
