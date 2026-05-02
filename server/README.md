@@ -71,7 +71,7 @@ The server will:
 In Render dashboard, add all environment variables from `.env`:
 
 ```
-NEYNAR_API_KEY=***REMOVED***
+NEYNAR_API_KEY=your_neynar_api_key_here
 NEYNAR_SIGNER_UUID=***REMOVED***
 APP_FID=1987078
 APP_MNEMONIC=***REMOVED***

@@ -201,7 +201,7 @@ Auto-refresh every 30 seconds
 
 Already configured in your `.env`:
 ```
-NEYNAR_API_KEY=***REMOVED***
+NEYNAR_API_KEY=your_neynar_api_key_here
 ```
 
 ### Dependencies
