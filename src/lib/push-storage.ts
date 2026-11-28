@@ -18,3 +18,13 @@ export async function ensurePushTable(db: Pool) {
   await db.query(`ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS processing_until TIMESTAMPTZ`);
 }
 
+export const MAX_CAST_ALERTS = 50;
+/** Per-account list of people whose new casts trigger a push (the profile 🔔). */
+export async function ensureCastAlertTable(db: Pool) {
+  await db.query(`CREATE TABLE IF NOT EXISTS push_cast_alerts (
+    user_fid INTEGER NOT NULL,
+    target_fid INTEGER NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_fid, target_fid)
+  )`);
+}

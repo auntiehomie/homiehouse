@@ -23,3 +23,13 @@ it('does not notify for old, invalid-timestamp, or disabled events', () => {
  ], [], preferences, since, since, 12);
  expect(result.payload).toBeNull();
 });
+it('notifies for belled authors even when all-following casts are off', () => {
+ const casts = [
+  { hash: 'b1', timestamp: '2026-01-05T00:00:00Z', text: 'Belled', author: { fid: 33, username: 'belled' } },
+  { hash: 'o1', timestamp: '2026-01-06T00:00:00Z', text: 'Other', author: { fid: 44, username: 'other' } },
+  { hash: 'r1', timestamp: '2026-01-07T00:00:00Z', text: 'Reply', parent_hash: 'p', author: { fid: 33 } },
+ ];
+ const result = selectPushDigest([], casts, preferences, since, since, 12, new Set([33]));
+ expect(result.payload).toMatchObject({ title: '1 new update on HomieHouse', url: '/cast/b1' });
+ expect(result.castWatermark).toBe('2026-01-07T00:00:00.000Z');
+});

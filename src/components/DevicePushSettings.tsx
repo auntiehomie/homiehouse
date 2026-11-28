@@ -30,7 +30,7 @@ export default function DevicePushSettings() {
   }
   if (enabled && !expanded) {
     const on = (['replies', 'mentions', 'newCasts'] as const).filter(key => preferences[key])
-      .map(key => ({ replies: 'replies', mentions: 'mentions', newCasts: 'new casts' })[key]);
+      .map(key => ({ replies: 'replies', mentions: 'mentions', newCasts: 'all new casts' })[key]);
     return <section aria-label="Device push notifications" className="surface rounded-xl px-4 py-3 mb-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm m-0">🔔 Notifications on{on.length ? ` · ${on.join(', ')}` : ''}</p>
@@ -41,10 +41,10 @@ export default function DevicePushSettings() {
   }
   return <section aria-label="Device push notifications" className="surface rounded-xl p-4 mb-5">
     <h2 className="font-bold">Device notifications</h2>
-    <p className="text-sm my-2">Opt in to replies, mentions, or new casts from your Following feed. Updates are grouped into a brief notification; no permission prompt until you enable.</p>
+    <p className="text-sm my-2">Opt in to replies, mentions, or new casts. For just a few people, tap 🔕 on their profile instead of the Following option. Updates are grouped into a brief notification; no permission prompt until you enable.</p>
     <fieldset disabled={busy} className="flex flex-col gap-2 my-3">
       <legend className="sr-only">Notification types</legend>
-      {([['replies', 'Replies to your casts'], ['mentions', 'Mentions of you'], ['newCasts', 'New casts from people you follow (optional)']] as const).map(([key, label]) => <label key={key} className="flex gap-2 items-center text-sm">
+      {([['replies', 'Replies to your casts'], ['mentions', 'Mentions of you'], ['newCasts', 'Every new cast from everyone you follow (noisy)']] as const).map(([key, label]) => <label key={key} className="flex gap-2 items-center text-sm">
         <input type="checkbox" checked={preferences[key]} onChange={event => setPreferences(value => ({ ...value, [key]: event.target.checked }))} />{label}
       </label>)}
     </fieldset>

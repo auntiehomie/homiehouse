@@ -9,6 +9,7 @@ import AppShell from "@/components/AppShell";
 import HH2Badge from "@/components/HH2Badge";
 import { useFarcasterWrites } from "@/hooks/useFarcasterWrites";
 import { useFarcasterAuth } from "@/lib/farcaster-auth";
+import CastAlertBell from "@/components/CastAlertBell";
 import { profileApiUrl } from "@/lib/profile-links";
 import CastText from "@/components/CastText";
 
@@ -1062,6 +1063,13 @@ function ProfileContent() {
                         ? "Following"
                         : "Follow"}
               </button>
+            )}
+            {viewerFid && viewerFid !== profile.fid && (
+              <CastAlertBell
+                viewerFid={viewerFid}
+                targetFid={profile.fid}
+                name={profile.display_name || `@${profile.username}`}
+              />
             )}
           </div>
 
