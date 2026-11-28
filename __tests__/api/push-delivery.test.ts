@@ -1,13 +1,13 @@
 import { NextRequest } from 'next/server';
 import { GET } from '@/app/api/push/check-notifications/route';
-import { fetchNotifications, fetchFeed } from '@/lib/hypersnap';
+import { fetchNotifications, fetchFeed, fetchCastsByFid } from '@/lib/hypersnap';
 import { safeFetchPublicUrl } from '@/lib/safe-public-fetch';
 import { verifyCronSecret } from '@/lib/auth';
 const query = jest.fn();
 jest.mock('@/lib/db', () => ({ getDb: () => ({ query }) }));
 jest.mock('@/lib/auth', () => ({ verifyCronSecret: jest.fn() }));
 jest.mock('@/lib/ratelimit', () => ({ rateLimit: jest.fn(async () => ({ success: true })) }));
-jest.mock('@/lib/hypersnap', () => ({ fetchNotifications: jest.fn(), fetchFeed: jest.fn() }));
+jest.mock('@/lib/hypersnap', () => ({ fetchNotifications: jest.fn(), fetchFeed: jest.fn(), fetchCastsByFid: jest.fn() }));
 jest.mock('@/lib/safe-public-fetch', () => ({ safeFetchPublicUrl: jest.fn() }));
 jest.mock('web-push', () => ({ __esModule: true, default: { setVapidDetails: jest.fn(), generateRequestDetails: jest.fn(() => ({ headers: {}, body: Buffer.from('encrypted') })) } }));
 const sub = { id: 'device', user_fid: 12, subscription: { endpoint: 'https://push.example.org/device' }, preferences: { replies: true, mentions: true, newCasts: true }, last_notified_at: '2026-01-01', last_cast_notified_at: '2026-01-01' };
@@ -43,4 +43,15 @@ it('removes subscriptions created with a different VAPID key', async () => {
  (safeFetchPublicUrl as jest.Mock).mockResolvedValue({ ok: false, status: 400, text: async () => '{"reason":"VapidPkHashMismatch"}' });
  await GET(new NextRequest('http://localhost/api/push/check-notifications'));
  expect(query.mock.calls.some(args => String(args[0]).includes('DELETE FROM push_subscriptions'))).toBe(true);
+});
+it('fetches belled authors once and notifies for their new casts with all-following off', async () => {
+ const quiet = { ...sub, preferences: { replies: true, mentions: true, newCasts: false } };
+ query.mockImplementation(async (sql: string) => ({ rows: sql.includes('SELECT id,') ? [quiet] : sql.includes('FROM push_cast_alerts') ? [{ user_fid: 12, target_fid: 33 }] : sql.includes('RETURNING id') ? [{ id: sub.id }] : [] }));
+ (fetchNotifications as jest.Mock).mockResolvedValue({ notifications: [] });
+ (fetchCastsByFid as jest.Mock).mockResolvedValue([{ hash: 'belled', timestamp: '2026-01-03', text: 'hi', author: { fid: 33, username: 'pal' } }]);
+ const res = await GET(new NextRequest('http://localhost/api/push/check-notifications'));
+ expect(await res.json()).toMatchObject({ sent: 1, errors: 0 });
+ expect(fetchFeed).not.toHaveBeenCalled();
+ expect(fetchCastsByFid).toHaveBeenCalledTimes(1);
+ expect(fetchCastsByFid).toHaveBeenCalledWith(33, 10);
 });
