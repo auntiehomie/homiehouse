@@ -5,8 +5,8 @@ import webpush from 'web-push';
 import { verifyCronSecret } from '@/lib/auth';
 import { AuthError } from '@/lib/errors';
 import { safeFetchPublicUrl } from '@/lib/safe-public-fetch';
-import { fetchFeed, fetchNotifications } from '@/lib/hypersnap';
-import { ensurePushTable } from '@/lib/push-storage';
+import { fetchCastsByFid, fetchFeed, fetchNotifications } from '@/lib/hypersnap';
+import { ensureCastAlertTable, ensurePushTable, MAX_CAST_ALERTS } from '@/lib/push-storage';
 import { DEFAULT_PUSH_PREFERENCES, parsePushPreferences } from '@/lib/push-preferences';
 import { selectPushDigest } from '@/lib/push-events';
 
@@ -43,6 +43,23 @@ export async function GET(req: NextRequest) {
     `SELECT id, user_fid, subscription, preferences, last_notified_at, last_cast_notified_at
      FROM push_subscriptions WHERE processing_until IS NULL OR processing_until < NOW() ORDER BY COALESCE(processing_until, created_at), id LIMIT 100`
   );
+  // Belled authors per account, and one author-feed read per author per run.
+  await ensureCastAlertTable(db);
+  const userFids = [...new Set(subs.map(sub => sub.user_fid))];
+  const { rows: alertRows } = userFids.length ? await db.query(
+    `SELECT user_fid, target_fid FROM push_cast_alerts WHERE user_fid = ANY($1::int[]) ORDER BY created_at`, [userFids],
+  ) : { rows: [] as { user_fid: number; target_fid: number }[] };
+  const alertsByUser = new Map<number, Set<number>>();
+  for (const row of alertRows) {
+    const set = alertsByUser.get(row.user_fid) ?? new Set<number>();
+    if (set.size < MAX_CAST_ALERTS) set.add(row.target_fid);
+    alertsByUser.set(row.user_fid, set);
+  }
+  const authorCasts = new Map<number, Promise<unknown[]>>();
+  const castsBy = (authorFid: number) => {
+    if (!authorCasts.has(authorFid)) authorCasts.set(authorFid, fetchCastsByFid(authorFid, 10));
+    return authorCasts.get(authorFid)!;
+  };
   let sent = 0;
   let errors = 0;
   const deadline = Date.now() + 30_000;
@@ -54,9 +71,15 @@ export async function GET(req: NextRequest) {
     if (!claimed.length) continue;
     try {
       const preferences = parsePushPreferences(sub.preferences) || DEFAULT_PUSH_PREFERENCES;
+      const alertFids = alertsByUser.get(sub.user_fid) ?? new Set<number>();
       const [notificationResult, castResult] = await Promise.allSettled([
         fetchNotifications({ fid: sub.user_fid, limit: 25 }),
-        preferences.newCasts ? fetchFeed({ feed_type: 'following', fid: sub.user_fid, limit: 25 }) : Promise.resolve({ casts: [] }),
+        Promise.all([
+          preferences.newCasts ? fetchFeed({ feed_type: 'following', fid: sub.user_fid, limit: 25 }) : Promise.resolve({ casts: [] }),
+          ...[...alertFids].map(authorFid => castsBy(authorFid)),
+        ]).then(([feed, ...byAuthor]) => ({
+          casts: Array.isArray(feed?.casts) ? [...feed.casts, ...byAuthor.flat()] : null,
+        })),
       ]);
       const notifications = notificationResult.status === 'fulfilled'
         ? notificationResult.value?.notifications ?? notificationResult.value?.data?.notifications : null;
@@ -69,8 +92,9 @@ export async function GET(req: NextRequest) {
       // Independent sources can deliver independently. A failed source never advances its watermark.
       const digest = selectPushDigest(
         notificationOk ? notifications : [],
-        castOk && castResult.status === 'fulfilled' ? castResult.value.casts : [], preferences,
+        castOk && castResult.status === 'fulfilled' ? castResult.value.casts ?? [] : [], preferences,
         new Date(sub.last_notified_at).toISOString(), new Date(sub.last_cast_notified_at).toISOString(), sub.user_fid,
+        alertFids,
       );
       if (digest.payload) {
         const endpoint = new URL(sub.subscription.endpoint);

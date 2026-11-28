@@ -4,6 +4,8 @@ interface PushEvent { type?: string; timestamp?: string; most_recent_timestamp?:
 export function selectPushDigest(
   notifications: PushEvent[], casts: PushCast[], preferences: PushPreferences,
   lastNotification: string, lastCast: string, fid: number,
+  /** Authors the user belled; their casts notify even when newCasts (all following) is off. */
+  alertFids: ReadonlySet<number> = new Set(),
 ) {
   const notificationSince = Date.parse(lastNotification) || 0;
   const castSince = Date.parse(lastCast) || 0;
@@ -25,7 +27,8 @@ export function selectPushDigest(
     const time = Date.parse(cast.timestamp || '');
     if (!Number.isFinite(time) || time <= castSince) continue;
     castTime = Math.max(castTime, time);
-    if (!preferences.newCasts || !cast.hash || cast.author?.fid === fid || cast.parent_hash || cast.parentCastId || cast.parent_cast_id) continue;
+    const belled = typeof cast.author?.fid === 'number' && alertFids.has(cast.author.fid);
+    if (!(preferences.newCasts || belled) || !cast.hash || cast.author?.fid === fid || cast.parent_hash || cast.parentCastId || cast.parent_cast_id) continue;
     updates.push({ time, key: `cast:${cast.hash}`, body: `${cast.author?.display_name || cast.author?.username || 'Someone'} cast: ${(cast.text || '').slice(0, 100)}`, url: `/cast/${encodeURIComponent(cast.hash)}` });
   }
   const unique = [...new Map(updates.map(update => [update.key, update])).values()].sort((a, b) => b.time - a.time);
