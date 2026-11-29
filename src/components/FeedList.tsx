@@ -1,6 +1,7 @@
 "use client";
 
 import InlineAskHomie from './InlineAskHomie';
+import MentionTextarea from '@/components/MentionTextarea';
 
 import ReplyStickers from '@/components/ReplyStickers';
 
@@ -1261,10 +1262,10 @@ export default function FeedList({
             {/* Reply input */}
             {replyingTo === key && (
               <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
-                <textarea
+                <MentionTextarea
                   className="compose-textarea"
                   value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
+                  onChange={setReplyText}
                   placeholder="Write your reply..."
                   autoFocus
                   style={{ minHeight: '80px', fontSize: '14px' }}
@@ -1606,9 +1607,9 @@ export default function FeedList({
               return null;
             })()}
             
-            <textarea
+            <MentionTextarea
               value={quoteText}
-              onChange={(e) => setQuoteText(e.target.value)}
+              onChange={setQuoteText}
               placeholder="Add your thoughts..."
               style={{
                 width: '100%',
