@@ -1159,6 +1159,11 @@ nav a:not(.no-underline):hover { color: var(--accent); }
   font-size: 13px;
   font-weight: 700;
 }
+/* Phones already have Cast in the bottom nav, so only show these from tablet width up. */
+@media (max-width: 767px) {
+  .hh-feed-header-cast,
+  .hh-feed-compose-prompt { display: none !important; }
+}
 .hh-feed-cards { min-width: 0; max-width: 100%; }
 .hh-feed-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 12px; color: var(--muted-on-dark); }
 .hh-feed-status > span { flex: 1 1 150px; overflow-wrap: anywhere; }
