@@ -7,7 +7,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { castTypeForText } from '@/lib/cast-text';
-import { fetchChannelParentUrl } from '@/lib/hypersnap';
+import { fetchChannelParentUrl, fetchUserByUsername } from '@/lib/hypersnap';
+import { encodeCastMentions } from '@/lib/cast-mention-encoding';
 import { useFarcasterAuth } from '@/lib/farcaster-auth';
 import { publishOptimisticCast } from '@/lib/optimistic-casts';
 import { buildCastGalleryUrl } from '@/lib/cast-gallery';
@@ -58,6 +59,21 @@ function isEmbedLimitError(error: unknown): boolean {
   return /pro.?user.?feature|(?:too many|maximum|max(?:imum)?|limit|exceed\w*)[^\n]{0,48}embed|embed[^\n]{0,48}(?:limit|maximum|max|pro)/i.test(message);
 }
 
+const mentionFidCache = new Map<string, number | null>();
+
+async function resolveMentionFid(username: string): Promise<number | null> {
+  if (mentionFidCache.has(username)) return mentionFidCache.get(username)!;
+  const data = await fetchUserByUsername(username);
+  const user = data?.user;
+  // Never tag a different account than the one typed.
+  if (typeof user?.username === 'string' && user.username.toLowerCase() !== username) return null;
+  const fid = Number(user?.fid);
+  const resolved = Number.isSafeInteger(fid) && fid > 0 ? fid : null;
+  // Only remember hits; a miss may be a transient node error.
+  if (resolved) mentionFidCache.set(username, resolved);
+  return resolved;
+}
+
 async function publishCastWithGalleryFallback(params: {
   fid: number;
   text: string;
@@ -66,11 +82,15 @@ async function publishCastWithGalleryFallback(params: {
   parent?: CastAddInput['parent'];
   signer: FarcasterSigner;
 }): Promise<{ result: any; embeds: CastEmbed[]; galleryFallback: boolean }> {
-  const castType = castTypeForText(params.text);
+  // "@username" only tags someone when it is sent as a protocol mention.
+  const encoded = await encodeCastMentions(params.text, resolveMentionFid);
+  const castType = castTypeForText(encoded.text);
   const publish = async (embeds: CastEmbed[]) => {
     const message = await buildSignedMessage(
       { type: MessageType.CAST_ADD, fid: params.fid, body: { castAddBody: {
-        text: params.text,
+        text: encoded.text,
+        mentions: encoded.mentions.length ? encoded.mentions : undefined,
+        mentionsPositions: encoded.mentions.length ? encoded.mentionsPositions : undefined,
         embeds: embeds.length ? embeds : undefined,
         parent: params.parent,
         type: castType,
