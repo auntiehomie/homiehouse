@@ -1119,6 +1119,46 @@ nav a:not(.no-underline):hover { color: var(--accent); }
   min-height: 44px;
   white-space: nowrap;
 }
+/* Make casting easy to find on the feed: header pill + prompt row under the banner. */
+.hh-feed-header-cast {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hh-feed-header-cast:hover { filter: brightness(1.08); }
+.hh-feed-compose-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-bottom: 14px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted-on-dark);
+  text-decoration: none;
+}
+.hh-feed-compose-prompt:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.hh-feed-compose-prompt-text { flex: 1 1 auto; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hh-feed-compose-prompt-btn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
 .hh-feed-cards { min-width: 0; max-width: 100%; }
 .hh-feed-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: 12px; color: var(--muted-on-dark); }
 .hh-feed-status > span { flex: 1 1 150px; overflow-wrap: anywhere; }
