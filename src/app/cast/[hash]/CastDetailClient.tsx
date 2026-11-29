@@ -1,6 +1,7 @@
 "use client";
 
 import CastLoading from "./loading";
+import MentionTextarea from '@/components/MentionTextarea';
 import ReplyStickers from "@/components/ReplyStickers";
 import { castEmbedUrls } from "@/lib/cast-embed-urls";
 import CastText from "@/components/CastText";
@@ -812,10 +813,10 @@ export default function CastDetailClient() {
               borderTop: "1px solid rgba(255,255,255,0.08)",
             }}
           >
-            <textarea
+            <MentionTextarea
               className="compose-textarea"
               value={replyText}
-              onChange={(e) => setReplyText(e.target.value)}
+              onChange={setReplyText}
               placeholder={`Replying to @${rUsername}…`}
               autoFocus
               style={{ minHeight: 72 }}
@@ -1213,10 +1214,10 @@ export default function CastDetailClient() {
                   borderTop: "1px solid rgba(255,255,255,0.08)",
                 }}
               >
-                <textarea
+                <MentionTextarea
                   className="compose-textarea"
                   value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
+                  onChange={setReplyText}
                   placeholder={`Replying to @${authorUsername}…`}
                   autoFocus
                   style={{ minHeight: 80 }}
@@ -1343,10 +1344,10 @@ export default function CastDetailClient() {
               {showQuoteModal.preview.slice(0, 200)}
               {showQuoteModal.preview.length > 200 ? "…" : ""}
             </div>
-            <textarea
+            <MentionTextarea
               className="compose-textarea"
               value={quoteText}
-              onChange={(e) => setQuoteText(e.target.value)}
+              onChange={setQuoteText}
               placeholder="Add your thoughts…"
               autoFocus
               style={{ minHeight: 100, fontSize: 15, width: "100%" }}
