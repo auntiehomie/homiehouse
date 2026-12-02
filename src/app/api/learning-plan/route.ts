@@ -992,7 +992,7 @@ function fallbackForTrack(track: string, level: string): LearningPlan {
 
   if (normalizedTrack === 'creator') {
     return { track: 'creator', level: level as LearningPlan['level'],
-      summary: 'Explore Zora, Base App, and the rise and setbacks of creator coins, then compare sustainable ways creators earn.',
+      summary: 'Trace the history of how creators get paid, from patronage to Patreon to NFTs, then follow Zora, Base App and the rise and setbacks of creator coins before comparing sustainable ways creators earn.',
       modules: creatorEconomyModules(level) };
   }
 

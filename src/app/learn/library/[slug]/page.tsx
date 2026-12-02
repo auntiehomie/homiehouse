@@ -1,4 +1,4 @@
-import LessonIllustration from '@/components/learning/LessonIllustration';
+import LessonCardDeck from '@/components/learning/LessonCardDeck';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -79,35 +79,28 @@ export default async function PublicLessonPage({ params }: { params: Promise<{ s
             <span>{lesson.module.difficulty}</span><span aria-hidden="true">•</span><span>{lesson.module.estimatedMinutes} minutes</span>
           </div>
           <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{lesson.module.title}</h1>
-          <p className="mt-5 text-lg leading-8 text-[var(--muted-on-dark)]">{lesson.intro}</p>
+          <p className="mt-5 text-lg leading-8 text-[var(--muted-on-dark)]">{lesson.module.description}</p>
         </header>
 
-        <section className="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="text-lg font-bold">What you will learn</h2>
-          <ul className="mt-4 space-y-3 text-[var(--muted-on-dark)]">
-            {lesson.module.objectives.map((objective) => <li key={objective} className="flex gap-3"><span className="text-[var(--accent)]">✓</span><span>{objective}</span></li>)}
-          </ul>
-        </section>
-
-        <div className="mt-10 space-y-10">
-          {lesson.concepts.map((concept) => (
-            <section key={concept.title}>
-              <h2 className="text-2xl font-bold">{concept.title}</h2>
-              <p className="mt-4 text-base leading-8 text-[var(--muted-on-dark)]">{concept.explanation}</p>
-              <LessonIllustration text={`${concept.title} ${concept.explanation}`} />
-              {concept.analogy && <p className="mt-4 rounded-xl border-l-4 border-[var(--accent)] bg-[var(--surface)] p-4 italic leading-7 text-[var(--muted-on-dark)]">{concept.analogy}</p>}
-            </section>
-          ))}
-        </div>
-
-        <section className="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <h2 className="text-xl font-bold">Put it into practice</h2>
-          <p className="mt-3 leading-7 text-[var(--muted-on-dark)]">{lesson.practicalExample}</p>
-          <LessonIllustration text={lesson.practicalExample} />
-          <ol className="mt-5 space-y-3 text-[var(--muted-on-dark)]">
-            {lesson.quickActions.map((action, index) => <li key={action} className="flex gap-3"><span className="font-bold text-[var(--accent)]">{index + 1}.</span><span>{action}</span></li>)}
-          </ol>
-        </section>
+        <LessonCardDeck
+          deckId={lesson.module.id}
+          title={lesson.module.title}
+          lesson={lesson}
+          options={{ objectives: lesson.module.objectives, whyItMatters: lesson.module.whyItMatters, isNetworkState: lesson.module.tags.includes('network-states') }}
+          summaryDisclaimer={lesson.module.tags.includes('network-states')
+            ? 'Proposals and critiques are attributed perspectives. Examples are fictional exercises; evaluate the reasoning without having to agree with an author.'
+            : 'Educational content only, not individualized financial advice. Verify current information and never risk essential funds.'}
+          finish={
+            <div className="flex flex-col gap-3">
+              <p className="m-0 leading-7 text-[var(--muted-on-dark)]">{lesson.summary}</p>
+              {lesson.module.tags.includes('network-states')
+                ? <StartNetworkStateCourse moduleId={lesson.module.id} />
+                : <Link href="/learn?track=survival" className="rounded-xl bg-[var(--accent)] px-5 py-3 text-center font-semibold text-white no-underline">Take the interactive track</Link>}
+              <Link href={`/compose?text=${encodeURIComponent(shareText)}`} className="rounded-xl border border-[var(--border)] px-5 py-3 text-center font-semibold text-[var(--text-on-dark)] no-underline">Share what you learned</Link>
+              <a href="#sources" className="text-center text-sm text-[var(--accent)]">Sources and further reading ↓</a>
+            </div>
+          }
+        />
 
         <section id="sources" className="mt-10">
           <h2 className="text-xl font-bold">Sources and further reading</h2>
@@ -131,26 +124,16 @@ export default async function PublicLessonPage({ params }: { params: Promise<{ s
           </section>
         )}
 
-        <footer className="mt-12 border-t border-[var(--border)] pt-8">
-          <p className="font-semibold">{lesson.summary}</p>
-          {lesson.module.tags.includes('network-states')
-            ? <p className="mt-3 text-sm leading-6 text-[var(--muted-on-dark)]">Proposals and critiques are attributed perspectives. Examples are fictional exercises; evaluate the reasoning without having to agree with an author.</p>
-            : <p className="mt-3 text-sm leading-6 text-[var(--muted-on-dark)]">Educational content only, not individualized financial advice. Verify current information and never risk essential funds.</p>}
-          <div className="mt-6 flex flex-wrap gap-3">
-            {lesson.module.tags.includes('network-states')
-              ? <StartNetworkStateCourse moduleId={lesson.module.id} />
-              : <Link href="/learn?track=survival" className="rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white no-underline">Take the interactive track</Link>}
-            <Link href={`/compose?text=${encodeURIComponent(shareText)}`} className="rounded-xl border border-[var(--border)] px-5 py-3 font-semibold text-[var(--text-on-dark)] no-underline">Share what you learned</Link>
-            {slug === LEARN_QUIZ_LESSON_ID && (
-              <Link
-                href={`/compose?text=${encodeURIComponent(quizShareText)}`}
-                className="rounded-xl border border-[var(--border)] px-5 py-3 font-semibold text-[var(--text-on-dark)] no-underline"
-              >
-                Share a quiz
-              </Link>
-            )}
-          </div>
-        </footer>
+        {slug === LEARN_QUIZ_LESSON_ID && (
+          <footer className="mt-12 border-t border-[var(--border)] pt-8">
+            <Link
+              href={`/compose?text=${encodeURIComponent(quizShareText)}`}
+              className="rounded-xl border border-[var(--border)] px-5 py-3 font-semibold text-[var(--text-on-dark)] no-underline"
+            >
+              Share a quiz
+            </Link>
+          </footer>
+        )}
       </article>
     </main>
   );
