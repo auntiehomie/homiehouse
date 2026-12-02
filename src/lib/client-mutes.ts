@@ -179,16 +179,7 @@ export async function unmuteAccount(fid: number): Promise<void> {
   if (await send('DELETE', { fid })) update({ ...state, pendingUnmutes: without(state.pendingUnmutes, fid) });
 }
 
-/** True when a cast author is muted (by FID, or by username for casts without a FID). */
-export function isAuthorMuted(author: any, muted: Pick<Snapshot, 'fids' | 'usernames'>): boolean {
-  if (!author || typeof author !== 'object') {
-    return typeof author === 'string' && muted.usernames.has(author.replace(/^@/, '').toLowerCase());
-  }
-  const fid = typeof author.fid === 'string' ? Number(author.fid) : author.fid;
-  if (Number.isSafeInteger(fid) && muted.fids.has(fid)) return true;
-  const username = typeof author.username === 'string' ? author.username.replace(/^@/, '').toLowerCase() : null;
-  return Boolean(username && muted.usernames.has(username));
-}
+export { isAuthorMuted, filterMutedNotifications } from '@/lib/mute-filter';
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

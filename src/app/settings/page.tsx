@@ -553,6 +553,7 @@ export default function SettingsPage() {
       setNotifState(permission === "granted" && !subscribed ? "default" : permission as any);
     }
     setEli5(getEli5Mode());
+    if (new URLSearchParams(window.location.search).get("panel") === "muted") setActivePanel("muted");
     try {
       const raw = localStorage.getItem("hh_profile");
       if (raw) setProfile(JSON.parse(raw));

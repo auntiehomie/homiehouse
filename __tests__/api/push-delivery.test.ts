@@ -8,6 +8,8 @@ jest.mock('@/lib/db', () => ({ getDb: () => ({ query }) }));
 jest.mock('@/lib/auth', () => ({ verifyCronSecret: jest.fn() }));
 jest.mock('@/lib/ratelimit', () => ({ rateLimit: jest.fn(async () => ({ success: true })) }));
 jest.mock('@/lib/hypersnap', () => ({ fetchNotifications: jest.fn(), fetchFeed: jest.fn(), fetchCastsByFid: jest.fn() }));
+const mutedAccountsByUser = jest.fn(async () => new Map());
+jest.mock('@/lib/mutes', () => ({ mutedAccountsByUser: (...args: unknown[]) => (mutedAccountsByUser as any)(...args) }));
 jest.mock('@/lib/safe-public-fetch', () => ({ safeFetchPublicUrl: jest.fn() }));
 jest.mock('web-push', () => ({ __esModule: true, default: { setVapidDetails: jest.fn(), generateRequestDetails: jest.fn(() => ({ headers: {}, body: Buffer.from('encrypted') })) } }));
 const sub = { id: 'device', user_fid: 12, subscription: { endpoint: 'https://push.example.org/device' }, preferences: { replies: true, mentions: true, newCasts: true }, last_notified_at: '2026-01-01', last_cast_notified_at: '2026-01-01' };
@@ -54,4 +56,14 @@ it('fetches belled authors once and notifies for their new casts with all-follow
  expect(fetchFeed).not.toHaveBeenCalled();
  expect(fetchCastsByFid).toHaveBeenCalledTimes(1);
  expect(fetchCastsByFid).toHaveBeenCalledWith(33, 10);
+});
+it('never pushes for muted accounts, even belled ones', async () => {
+ mutedAccountsByUser.mockResolvedValueOnce(new Map([[12, [{ fid: 33, username: 'pal' }, { fid: 44, username: 'spam' }]]]));
+ query.mockImplementation(async (sql: string) => ({ rows: sql.includes('SELECT id,') ? [sub] : sql.includes('FROM push_cast_alerts') ? [{ user_fid: 12, target_fid: 33 }] : sql.includes('RETURNING id') ? [{ id: sub.id }] : [] }));
+ (fetchNotifications as jest.Mock).mockResolvedValue({ notifications: [{ type: 'reply', timestamp: '2026-01-02', cast: { hash: 'reply', text: 'Hello', author: { fid: 44, username: 'spam' } } }] });
+ (fetchCastsByFid as jest.Mock).mockResolvedValue([{ hash: 'belled', timestamp: '2026-01-03', text: 'hi', author: { fid: 33, username: 'pal' } }]);
+ const res = await GET(new NextRequest('http://localhost/api/push/check-notifications'));
+ expect(await res.json()).toMatchObject({ sent: 0, errors: 0 });
+ expect(mutedAccountsByUser).toHaveBeenCalledWith([12]);
+ expect(safeFetchPublicUrl).not.toHaveBeenCalled();
 });
