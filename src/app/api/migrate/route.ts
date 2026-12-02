@@ -140,6 +140,16 @@ CREATE TABLE IF NOT EXISTS sponsored_casts (
 
 CREATE INDEX IF NOT EXISTS idx_sponsored_casts_budget ON sponsored_casts(budget_remaining);
 
+CREATE TABLE IF NOT EXISTS muted_accounts (
+  user_fid INTEGER NOT NULL,
+  muted_fid INTEGER NOT NULL,
+  username TEXT,
+  display_name TEXT,
+  pfp_url TEXT,
+  muted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_fid, muted_fid)
+);
+
 CREATE INDEX IF NOT EXISTS idx_saved_casts_user_id ON saved_casts(user_id);
 CREATE INDEX IF NOT EXISTS idx_saved_casts_cast_hash ON saved_casts(cast_hash);
 CREATE INDEX IF NOT EXISTS idx_cast_notes_cast_id ON cast_notes(cast_id);
