@@ -114,5 +114,13 @@
   "lint-staged": {
     "*.{js,jsx,ts,tsx,json,md}": "prettier --write",
     "*.{js,jsx,ts,tsx}": "eslint --fix"
+  },
+  "overrides": {
+    "viem": {
+      "ws": "^8.23.1"
+    },
+    "@ethersproject/providers": {
+      "ws": "^8.23.1"
+    }
   }
 }
