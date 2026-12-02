@@ -18,7 +18,6 @@ import { channelLabel } from "@/lib/channel-display";
 export default function ChannelPage() {
   const params = useParams();
   const channelId = params?.id as string;
-  const [mutedUsers, setMutedUsers] = useState<Set<string>>(new Set());
   const [hiddenCasts, setHiddenCasts] = useState<Set<string>>(new Set());
   const [channel, setChannel] = useState<ChannelInfo | null>(null);
   const [view, setView] = useState<"recent" | "trending">("recent");
@@ -273,11 +272,7 @@ export default function ChannelPage() {
           <FeedList
             feedType="global"
             selectedChannel={channelId}
-            mutedUsers={mutedUsers}
             hiddenCasts={hiddenCasts}
-            onMuteUser={(username: string) =>
-              setMutedUsers((prev) => new Set([...prev, username]))
-            }
             onHideCast={(hash: string) =>
               setHiddenCasts((prev) => new Set([...prev, hash]))
             }

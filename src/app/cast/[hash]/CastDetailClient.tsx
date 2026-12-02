@@ -1,5 +1,6 @@
 "use client";
 
+import { isAuthorMuted, useMutedAccounts } from '@/lib/client-mutes';
 import CastLoading from "./loading";
 import MentionTextarea from '@/components/MentionTextarea';
 import ReplyStickers from "@/components/ReplyStickers";
@@ -604,9 +605,11 @@ export default function CastDetailClient() {
   );
 
   const replyCasts = cast?.replies?.casts ?? cast?.direct_replies ?? [];
+  const muted = useMutedAccounts();
+  // Replies from muted accounts are hidden (the muted person's own cast still opens).
   const replyTree = useMemo(
-    () => buildReplyTree(replyCasts, cast?.hash ?? ""),
-    [replyCasts, cast?.hash],
+    () => buildReplyTree(replyCasts.filter((reply: any) => !isAuthorMuted(reply?.author, muted)), cast?.hash ?? ""),
+    [replyCasts, cast?.hash, muted],
   );
 
   if (loading) {
