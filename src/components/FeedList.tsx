@@ -1,5 +1,6 @@
 "use client";
 
+import { isAuthorMuted, muteAccount, useMutedAccounts } from '@/lib/client-mutes';
 import InlineAskHomie from './InlineAskHomie';
 import MentionTextarea from '@/components/MentionTextarea';
 
@@ -100,20 +101,18 @@ function ActionBtn({
 interface FeedListProps {
   feedType: FeedScope;
   selectedChannel: string | null;
-  mutedUsers: Set<string>;
   hiddenCasts: Set<string>;
-  onMuteUser: (username: string) => void;
   onHideCast: (hash: string) => void;
 }
 
 export default function FeedList({ 
   feedType, 
   selectedChannel, 
-  mutedUsers, 
   hiddenCasts,
-  onMuteUser,
   onHideCast
 }: FeedListProps) {
+  // Mutes are persistent and shared across feeds (see lib/client-mutes).
+  const muted = useMutedAccounts();
   const [items, setItems] = useState<any[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
@@ -644,17 +643,14 @@ export default function FeedList({
   // Must be before any early returns — hooks can't be called conditionally
   const filteredItems = useMemo(() => {
     const result = (items || []).filter((it) => {
-      const authorObj = it.author && typeof it.author === 'object' ? it.author : null;
-      const rawUser = authorObj?.username || (typeof it.author === 'string' ? it.author : null) || it.handle || null;
-      const authorUsername = rawUser && /^fid:\d+$/i.test(rawUser) ? null : rawUser;
       const castHash = it.hash || it.id;
-      if (authorUsername && mutedUsers.has(authorUsername)) return false;
+      if (isAuthorMuted(it.author ?? it.handle, muted)) return false;
       if (castHash && hiddenCasts.has(castHash)) return false;
       return true;
     });
     return result;
    
-  }, [items, mutedUsers, hiddenCasts]);
+  }, [items, muted, hiddenCasts]);
 
   const displayItems = useMemo(() => {
     const visiblePending = pendingCasts.filter(cast =>
@@ -987,10 +983,10 @@ export default function FeedList({
                 >
                   Hide this cast
                 </button>
-                {authorUsername && (
+                {Number(authorFid) > 0 && (
                   <button
                     onClick={() => {
-                      onMuteUser(authorUsername);
+                      void muteAccount({ fid: Number(authorFid), username: authorUsername, displayName: authorObj?.display_name ?? null, pfpUrl: authorObj?.pfp_url ?? null });
                       setShowActions(null);
                     }}
                     style={{
@@ -1008,7 +1004,7 @@ export default function FeedList({
                     onMouseEnter={(e) => e.currentTarget.style.background = 'var(--surface)'}
                     onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
                   >
-                    Mute @{authorUsername}
+                    Mute {authorUsername ? `@${authorUsername}` : authorName}
                   </button>
                 )}
               </div>

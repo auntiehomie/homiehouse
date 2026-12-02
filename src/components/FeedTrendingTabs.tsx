@@ -17,7 +17,6 @@ export default function FeedTrendingTabs({ defaultFeedScope = DEFAULT_MEMBER_FEE
   // Use the same memory-backed return state as the list, even if storage is full.
   const [feedType, setFeedType] = useState<FeedScope>(() => forceDefaultFeedScope ? defaultFeedScope : readFeedReturn()?.feedType ?? defaultFeedScope);
   const [selectedChannel, setSelectedChannel] = useState<string | null>(() => forceDefaultFeedScope ? null : readFeedReturn()?.selectedChannel ?? null);
-  const [mutedUsers, setMutedUsers] = useState<Set<string>>(new Set());
   const [hiddenCasts, setHiddenCasts] = useState<Set<string>>(new Set());
 
   function selectFeedScope(nextScope: FeedScope) {
@@ -62,9 +61,7 @@ export default function FeedTrendingTabs({ defaultFeedScope = DEFAULT_MEMBER_FEE
           <FeedList 
             feedType={feedType}
             selectedChannel={selectedChannel}
-            mutedUsers={mutedUsers}
             hiddenCasts={hiddenCasts}
-            onMuteUser={(username: string) => setMutedUsers(prev => new Set([...prev, username]))}
             onHideCast={(hash: string) => setHiddenCasts(prev => new Set([...prev, hash]))}
           />
       </ViewTransition>

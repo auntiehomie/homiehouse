@@ -7,6 +7,8 @@ import { disableDevicePush, enableDevicePush } from "@/lib/push-client";
 import { readPushPreferences } from "@/lib/push-preferences";
 import Image from "next/image";
 import AppShell from "@/components/AppShell";
+import MutedAccountsPanel from "@/components/MutedAccountsPanel";
+import { useMutedAccounts } from "@/lib/client-mutes";
 import { provisionSignerWithMnemonic, CustodyMismatchError } from "@/lib/fc-key-add";
 import { getEli5Mode, setEli5Mode } from "@/lib/eli5";
 import { BeginnerModeBadge } from "@/lib/progressive-disclosure";
@@ -519,7 +521,7 @@ function MnemonicImportSection({ existingFid, onSuccess }: { existingFid?: numbe
 
 // ── Main page ──────────────────────────────────────────────────────────────────
 
-type ActivePanel = null | "account" | "themes" | "notifications" | "wallet";
+type ActivePanel = null | "account" | "themes" | "notifications" | "wallet" | "muted";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -535,6 +537,7 @@ export default function SettingsPage() {
   const [profile, setProfile] = useState<FarcasterProfile | null>(null);
   const [resetConfirm, setResetConfirm] = useState(false);
   const [eli5, setEli5] = useState(false);
+  const { accounts: mutedAccounts } = useMutedAccounts(profile?.fid ?? null);
 
   useEffect(() => {
     setActiveTheme(localStorage.getItem("hh_theme") || "default");
@@ -641,6 +644,7 @@ export default function SettingsPage() {
     themes: "Choose Theme",
     notifications: "Push Notifications",
     wallet: "Wallet",
+    muted: "Muted Accounts",
   };
 
   return (
@@ -705,6 +709,20 @@ export default function SettingsPage() {
                 icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth={1.5}><path strokeLinecap="round" strokeLinejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>}
                 label="Theme"
                 sublabel={currentThemeName}
+              />
+            </Card>
+          </div>
+
+          {/* Privacy */}
+          <div style={{ marginBottom: 18 }}>
+            <SectionLabel>Privacy</SectionLabel>
+            <Card>
+              <SettingRow
+                active={activePanel === "muted"}
+                onClick={() => togglePanel("muted")}
+                icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth={1.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>}
+                label="Muted accounts"
+                sublabel={mutedAccounts.length === 0 ? "None" : `${mutedAccounts.length} muted`}
               />
             </Card>
           </div>
@@ -918,6 +936,12 @@ export default function SettingsPage() {
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {activePanel === "muted" && (
+          <div style={{ flex: 1, minWidth: 0, width: mobileShowingPanel ? "100%" : undefined }}>
+            <MutedAccountsPanel hideTitle={isMobile} />
           </div>
         )}
 
