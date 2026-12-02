@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchFeed, fetchChannelFeed, getHypersnapReadDiagnostics } from '@/lib/hypersnap';
 import { getCommunityTrendingParams, rankCommunityPage } from '@/lib/community-feed';
+import { fetchCircleFeed, getInteractionCircle, MIN_CIRCLE_SIZE } from '@/lib/interaction-circle';
 import { handleApiError } from '@/lib/errors';
 import { createApiLogger } from '@/lib/logger';
 import { validateFid, validateLimit } from '@/lib/validation';
@@ -53,6 +54,20 @@ export async function GET(req: NextRequest) {
     }
     let data: any;
 
+    // Community = people the viewer interacts with most, from node data.
+    // Falls back to the ranked trending page when there isn't enough history yet.
+    let circleSize = 0;
+    if (isCommunity && fid && (!cursor || cursor.startsWith('circle:'))) {
+      const members = await getInteractionCircle(Number(fid)).catch(() => []);
+      circleSize = members.length;
+      if (members.length >= MIN_CIRCLE_SIZE) {
+        const circle = await fetchCircleFeed(members, { limit: Math.min(limit, 50), cursor });
+        if (circle.casts.length || cursor) {
+          return NextResponse.json({ data: circle.casts, cursor: circle.cursor, meta: { source: 'hypersnap', feedType, checkedAt: new Date().toISOString(), automatedSpamFiltering: false, ranking: { version: 'community-circle-v1', scope: 'viewer-interactions', candidateSource: 'circle-member-casts', circleSize: members.length, signals: ['replies', 'mentions', 'quotes', 'likes', 'recasts', 'inbound-notifications'], order: 'chronological', authenticityVerified: false } } }, { headers: { 'Cache-Control': 'no-store' } });
+        }
+      }
+    }
+
     if (channel) {
       data = await fetchChannelFeed(channel, { limit, cursor: cursor || undefined, viewerFid: fid ? Number(fid) : undefined });
     } else {
@@ -86,7 +101,7 @@ export async function GET(req: NextRequest) {
 
     const rawCursor = data?.next?.cursor || null;
     const cursor_out = rawCursor === '5b6e756c6c2c6e756c6c5d' ? null : rawCursor;
-    return NextResponse.json({ data: casts, cursor: cursor_out, meta: { source: 'hypersnap', feedType: channel ? 'channel' : feedType, checkedAt: new Date().toISOString(), readNode: getHypersnapReadDiagnostics(data), automatedSpamFiltering: false, ...(isCommunity ? { ranking: { version: 'community-v1', scope: 'node-page', candidateSource: 'hypersnap-trending', candidateWindow: getCommunityTrendingParams().time_window, pageLimit: 50, personalization: 'device-local-recent-likes', history: 'recent-50-cast-sample', authenticityVerified: false, clientFilterRequested: Boolean(process.env.HOMIEHOUSE_COMMUNITY_INCLUDE_SIGNER_FIDS?.trim() || process.env.HOMIEHOUSE_COMMUNITY_EXCLUDE_SIGNER_FIDS?.trim()) } } : {}) } }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ data: casts, cursor: cursor_out, meta: { source: 'hypersnap', feedType: channel ? 'channel' : feedType, checkedAt: new Date().toISOString(), readNode: getHypersnapReadDiagnostics(data), automatedSpamFiltering: false, ...(isCommunity ? { ranking: { version: 'community-v1', scope: 'node-page', fallbackReason: fid ? (circleSize < MIN_CIRCLE_SIZE ? 'not-enough-interactions' : 'circle-empty') : 'signed-out', candidateSource: 'hypersnap-trending', candidateWindow: getCommunityTrendingParams().time_window, pageLimit: 50, personalization: 'device-local-recent-likes', history: 'recent-50-cast-sample', authenticityVerified: false, clientFilterRequested: Boolean(process.env.HOMIEHOUSE_COMMUNITY_INCLUDE_SIGNER_FIDS?.trim() || process.env.HOMIEHOUSE_COMMUNITY_EXCLUDE_SIGNER_FIDS?.trim()) } } : {}) } }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error: any) {
     logger.error('Failed to fetch feed', error);
     return handleApiError(error, 'GET /feed');

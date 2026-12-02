@@ -514,7 +514,9 @@ export default function FeedList({
         if (initialFeedRequestRef.current === request) initialFeedRequestRef.current = null;
 
         res = json?.data ?? json;
-        if (Array.isArray(res) && (feedType === 'community' || feedType === 'global') && !selectedChannel) res = personalizePage(res, fid);
+        // The interaction-circle Community feed is chronological; don't reorder it.
+        const isCircleFeed = json?.meta?.ranking?.version === 'community-circle-v1';
+        if (Array.isArray(res) && (feedType === 'community' || feedType === 'global') && !selectedChannel && !isCircleFeed) res = personalizePage(res, fid);
         nextCursor = json?.cursor || null;
       } catch (e) {
         initialFeedRequestRef.current = null;
@@ -603,7 +605,8 @@ export default function FeedList({
       if (feedRes.ok) {
         const json = await feedRes.json();
         const rawItems = json?.data ?? json;
-        const newItems = Array.isArray(rawItems) && (feedType === 'community' || feedType === 'global') && !selectedChannel ? personalizePage(rawItems, fid) : rawItems;
+        const isCircleFeed = json?.meta?.ranking?.version === 'community-circle-v1';
+        const newItems = Array.isArray(rawItems) && (feedType === 'community' || feedType === 'global') && !selectedChannel && !isCircleFeed ? personalizePage(rawItems, fid) : rawItems;
         const nextCursor = json?.cursor || null;
         if (Array.isArray(newItems)) {
           setItems(prev => {
@@ -1506,33 +1509,18 @@ export default function FeedList({
       {/* Quote Cast Modal */}
       {showQuoteModal && (
         <div
+          className="hh-quote-overlay"
           onClick={() => setShowQuoteModal(null)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'rgba(0,0,0,0.8)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '20px'
-          }}
+          style={{ zIndex: 1000 }}
         >
           <div
+            className="hh-quote-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quote cast"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              background: 'var(--surface)',
-              borderRadius: '16px',
-              padding: '24px',
-              maxWidth: '500px',
-              width: '100%',
-              maxHeight: '80vh',
-              overflow: 'auto'
-            }}
           >
+            <div className="hh-quote-body">
             <h3 style={{ margin: '0 0 16px 0', fontSize: '18px', fontWeight: 600 }}>Quote Cast</h3>
             
             {/* Cast Preview */}
@@ -1621,44 +1609,29 @@ export default function FeedList({
                 background: 'var(--background)',
                 color: 'var(--text)',
                 resize: 'vertical',
-                marginBottom: '16px',
-                fontFamily: 'inherit'
+                fontFamily: 'inherit',
+                boxSizing: 'border-box'
               }}
               autoFocus
             />
-            
-            <div style={{ display: 'flex', gap: '12px', flexDirection: 'column' }}>
-              <button
-                onClick={() => handleQuoteCast(showQuoteModal)}
-                disabled={quoteLoading || !quoteText.trim()}
-                className="btn primary"
-                style={{
-                  width: '100%',
-                  padding: '14px',
-                  fontSize: '15px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px'
-                }}
-              >
-                {quoteLoading ? 'Posting...' : <><AppIcon name="quote" className="w-4 h-4 inline-block mr-2" />Post Quote Cast</>}
-              </button>
-              
+            </div>
+
+            <div className="hh-quote-actions">
               <button
                 onClick={() => {
                   setShowQuoteModal(null);
                   setQuoteText("");
                 }}
                 className="btn"
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  fontSize: '14px',
-                  opacity: 0.7
-                }}
               >
                 Cancel
+              </button>
+              <button
+                onClick={() => handleQuoteCast(showQuoteModal)}
+                disabled={quoteLoading || !quoteText.trim()}
+                className="btn primary"
+              >
+                {quoteLoading ? 'Posting...' : <><AppIcon name="quote" className="w-4 h-4" />Post Quote Cast</>}
               </button>
             </div>
           </div>

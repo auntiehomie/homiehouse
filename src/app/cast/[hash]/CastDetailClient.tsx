@@ -1300,30 +1300,18 @@ export default function CastDetailClient() {
       {/* Quote Cast Modal */}
       {showQuoteModal && (
         <div
+          className="hh-quote-overlay"
           onClick={() => setShowQuoteModal(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.8)",
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "center",
-            zIndex: 9000,
-            padding: "0 0 env(safe-area-inset-bottom, 0px)",
-          }}
+          style={{ zIndex: 9000 }}
         >
           <div
+            className="hh-quote-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quote cast"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              background: "var(--surface, #1a1a1a)",
-              borderRadius: "16px 16px 0 0",
-              padding: "24px 20px",
-              width: "100%",
-              maxWidth: 600,
-              maxHeight: "80vh",
-              overflow: "auto",
-            }}
           >
+            <div className="hh-quote-body">
             <h3 style={{ margin: "0 0 12px 0", fontSize: 17, fontWeight: 600 }}>
               Quote Cast
             </h3>
@@ -1350,16 +1338,10 @@ export default function CastDetailClient() {
               onChange={setQuoteText}
               placeholder="Add your thoughts…"
               autoFocus
-              style={{ minHeight: 100, fontSize: 15, width: "100%" }}
+              style={{ minHeight: 100, fontSize: 15, width: "100%", boxSizing: "border-box" }}
             />
-            <div
-              style={{
-                display: "flex",
-                gap: 10,
-                marginTop: 12,
-                justifyContent: "flex-end",
-              }}
-            >
+            </div>
+            <div className="hh-quote-actions">
               <button
                 className="btn"
                 onClick={() => {

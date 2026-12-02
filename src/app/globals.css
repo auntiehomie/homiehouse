@@ -1272,3 +1272,32 @@ nav a:not(.no-underline):hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .hh-compose-success-exit { animation: none; }
 }
+
+/* Quote-cast sheet: sized to the visual viewport so the iPad/iPhone keyboard
+   can't push the Post button off-screen. Body scrolls; actions stay pinned. */
+.hh-quote-overlay {
+  position: fixed; left: 0; right: 0; bottom: auto;
+  top: var(--hh-viewport-top, 0px);
+  height: var(--hh-viewport-height, 100dvh);
+  display: flex; align-items: center; justify-content: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  background: rgba(0,0,0,0.8);
+}
+.hh-quote-sheet {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 560px;
+  max-height: 100%; min-height: 0;
+  box-sizing: border-box;
+  background: var(--surface, #1a1a1a);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.hh-quote-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 20px 8px; }
+.hh-quote-actions {
+  flex-shrink: 0; display: flex; gap: 10px; justify-content: flex-end;
+  padding: 12px 20px 16px; border-top: 1px solid var(--border, rgba(255,255,255,0.1));
+  background: var(--surface, #1a1a1a);
+}
+.hh-quote-actions .btn { min-height: 44px; }
+.hh-quote-actions .btn.primary { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
