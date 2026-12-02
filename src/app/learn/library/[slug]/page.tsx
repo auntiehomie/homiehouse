@@ -80,6 +80,9 @@ export default async function PublicLessonPage({ params }: { params: Promise<{ s
           </div>
           <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{lesson.module.title}</h1>
           <p className="mt-5 text-lg leading-8 text-[var(--muted-on-dark)]">{lesson.module.description}</p>
+          {lesson.module.tags.includes('network-states') && (
+            <div className="mt-6"><StartNetworkStateCourse moduleId={lesson.module.id} /></div>
+          )}
         </header>
 
         <LessonCardDeck
@@ -93,9 +96,9 @@ export default async function PublicLessonPage({ params }: { params: Promise<{ s
           finish={
             <div className="flex flex-col gap-3">
               <p className="m-0 leading-7 text-[var(--muted-on-dark)]">{lesson.summary}</p>
-              {lesson.module.tags.includes('network-states')
-                ? <StartNetworkStateCourse moduleId={lesson.module.id} />
-                : <Link href="/learn?track=survival" className="rounded-xl bg-[var(--accent)] px-5 py-3 text-center font-semibold text-white no-underline">Take the interactive track</Link>}
+              {!lesson.module.tags.includes('network-states') && (
+                <Link href="/learn?track=survival" className="rounded-xl bg-[var(--accent)] px-5 py-3 text-center font-semibold text-white no-underline">Take the interactive track</Link>
+              )}
               <Link href={`/compose?text=${encodeURIComponent(shareText)}`} className="rounded-xl border border-[var(--border)] px-5 py-3 text-center font-semibold text-[var(--text-on-dark)] no-underline">Share what you learned</Link>
               <a href="#sources" className="text-center text-sm text-[var(--accent)]">Sources and further reading ↓</a>
             </div>

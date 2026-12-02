@@ -39,6 +39,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 
       await expect(page.getByText('You have full access to all premium content.', { exact: false })).toBeVisible();
       await page.getByText(module.title, { exact: true }).click();
       await expect(page).toHaveURL(`/learn/premium/${module.id}`);
+      // Premium lessons are a swipeable deck: move through cards to the first concept.
+      for (let step = 0; step < 6; step++) {
+        if (await page.getByText('Paid lesson content', { exact: true }).isVisible()) break;
+        await page.getByRole('button', { name: 'Continue →', exact: true }).click();
+      }
       await expect(page.getByText('Paid lesson content', { exact: true })).toBeVisible();
       await page.goto('/messages', { waitUntil: 'domcontentloaded' });
       await expect(page.getByRole('heading', { name: 'Encrypted message test' })).toBeVisible();
