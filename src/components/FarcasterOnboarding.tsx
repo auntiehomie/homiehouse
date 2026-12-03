@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics-events";
 import { useState, useEffect, useRef } from "react";
 import { useAccount, useSwitchChain } from "wagmi";
 import { useConnectModal } from "@rainbow-me/rainbowkit";
@@ -244,6 +245,7 @@ export default function FarcasterOnboarding() {
       };
       localStorage.setItem("hh_profile", JSON.stringify(newProfile));
       window.dispatchEvent(new Event("hh:auth:changed"));
+      trackEvent("sign_in", { method: "new_account" });
 
       try {
         const signer = await registerHypersnapSigner(

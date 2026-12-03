@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { buildLessonCards, type LessonCardOptions } from '@/lib/lesson-cards';
+import { trackEvent } from '@/lib/analytics-events';
 import type { LessonContent, LessonQuizQuestion } from '@/lib/lesson-client-cache';
 import { ActionsCard, CardBody, ConceptCard, ExampleCard, IntroCard, ObjectivesCard, QuizCard, SummaryCard, WhyCard } from './LessonCards';
 import styles from './LessonCardDeck.module.css';
@@ -73,6 +74,24 @@ export default function LessonCardDeck({
 
   const quizCards = cards.filter(c => c.type === 'quiz');
   const score = quizCards.filter(c => c.type === 'quiz' && answers[c.qIndex] === c.question.correctIndex).length;
+  // Analytics milestones, once per visit. Single courses use the same 75% quiz
+  // bar as the interactive path.
+  const surface = deckId.startsWith('premium:') ? 'premium' : 'library';
+  const course = deckId.replace(/^premium:/, '');
+  const tracked = useRef({ started: false, completed: false });
+  useEffect(() => {
+    if (index > 0 && !tracked.current.started) {
+      tracked.current.started = true;
+      trackEvent('course_started', { surface, course });
+    }
+    if (card.type === 'complete' && !tracked.current.completed) {
+      tracked.current.completed = true;
+      const scorePercent = quizCards.length ? Math.round((score / quizCards.length) * 100) : null;
+      trackEvent('course_completed', { surface, course, score: scorePercent });
+      if (scorePercent !== null && scorePercent >= 75) trackEvent('quiz_passed', { surface, course, score: scorePercent });
+    }
+  }, [index, card.type, surface, course, score, quizCards.length]);
+
   const quizResult = card.type === 'quiz' && checked[card.qIndex]
     ? { right: answers[card.qIndex] === card.question.correctIndex, explanation: card.question.explanation }
     : null;

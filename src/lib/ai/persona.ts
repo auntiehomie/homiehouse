@@ -200,7 +200,7 @@ export function postInstruction(
   const kbUrl = sourceUrl ? ` Source link: ${sourceUrl}.` : '';
 
   const learningInvitation = opts.promoteLearning
-    ? '\n\nAfter delivering a useful insight, add one short, natural invitation to explore the related AI, creator, finance, or decentralization track in the Homiehouse Learning Hub: https://homiehouse.app/learn. Keep the URL intact and stay within the character limit. Do not claim that a course about this specific article already exists. No reward or income promises.'
+    ? '\n\nAfter delivering a useful insight, add one short, natural invitation to explore the related AI, creator, finance, or decentralization track in the Homiehouse Learning Hub: https://homiehouse.app/learn?utm_source=farcaster&utm_medium=bot&utm_campaign=homie_reply. Keep the URL exactly as written, including the part after the question mark, and stay within the character limit. Do not claim that a course about this specific article already exists. No reward or income promises.'
     : '';
   const appliedLearning = '\nConnect the source idea to a practical skill, informed decision, or creative possibility for someone learning AI or crypto when relevant. Expand the explanation with analogies or clearly hypothetical examples, without inventing source facts.';
 
