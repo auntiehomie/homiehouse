@@ -1,4 +1,5 @@
 import LessonCardDeck from '@/components/learning/LessonCardDeck';
+import { withUtm } from '@/lib/share-links';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -62,9 +63,9 @@ export default async function PublicLessonPage({ params }: { params: Promise<{ s
     provider: { '@type': 'Organization', name: 'HomieHouse', url: BASE_URL },
   };
 
-  const shareText = `I’m learning on HomieHouse: ${lesson.module.title}\n\n${BASE_URL}/learn/library/${slug}\n\n#HomieHouseLearning #StayInTheGame`;
+  const shareText = `I’m learning on HomieHouse: ${lesson.module.title}\n\n${withUtm(`${BASE_URL}/learn/library/${slug}`, 'course', { content: slug })}\n\n#HomieHouseLearning #StayInTheGame`;
 
-  const quizShareText = `Quick Learn Hub quiz: What permissions should an AI agent have?\n\n${LEARN_QUIZ_URL}`;
+  const quizShareText = `Quick Learn Hub quiz: What permissions should an AI agent have?\n\n${withUtm(LEARN_QUIZ_URL, 'quiz')}`;
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
