@@ -1,5 +1,6 @@
 'use client';
 
+import { trackEvent } from '@/lib/analytics-events';
 import { useEffect } from 'react';
 import SignInButton from '@/components/SignInButton';
 import SignerManager from '@/components/SignerManager';
@@ -42,6 +43,7 @@ export default function IOSConnectPage() {
         localStorage.setItem(`signer_${account.fid}`, account.signer);
         localStorage.setItem('hh_profile', account.profile);
         window.dispatchEvent(new Event('hh:auth:changed'));
+        trackEvent('sign_in', { method: 'ios_app' });
         window.dispatchEvent(new Event('hh:signer:approved'));
         return true;
       },

@@ -5,6 +5,7 @@
  * signer and submitted to HomieHouse's Hypersnap relay.
  */
 
+import { trackEvent } from '@/lib/analytics-events';
 import { useCallback, useEffect, useState } from 'react';
 import { castTypeForText } from '@/lib/cast-text';
 import { fetchChannelParentUrl, fetchUserByUsername } from '@/lib/hypersnap';
@@ -242,6 +243,11 @@ export function useFarcasterWrites(): UseFarcasterWritesReturn {
         optimistic: true,
       });
     }
+    trackEvent('cast_posted', {
+      kind: embeds.some((e) => 'url' in e && /\/(conversations|cast)\/0x[0-9a-f]/i.test(e.url)) ? 'quote' : 'cast',
+      in_channel: Boolean(resolvedParentUrl),
+      has_media: Boolean(params.galleryImages?.length) || embeds.length > 0,
+    });
     return { castHash, galleryFallback: published.galleryFallback };
   }, [getSigner, fid, username, displayName, pfpUrl]);
 
@@ -340,6 +346,7 @@ export function useFarcasterWrites(): UseFarcasterWritesReturn {
         optimistic: true,
       });
     }
+    trackEvent('cast_posted', { kind: 'reply', in_channel: false, has_media: embeds.length > 0 });
     return { castHash, galleryFallback: published.galleryFallback };
   }, [getSigner, fid, username, displayName, pfpUrl]);
 

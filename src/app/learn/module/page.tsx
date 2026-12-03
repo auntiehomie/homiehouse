@@ -10,6 +10,8 @@ import { base as baseChain } from 'wagmi/chains';
 import { ensureAuthHeaders, getAuthHeaders, getStoredFid } from '@/lib/client-auth';
 import { CardBody, IntroCard, WhyCard, ConceptCard, ExampleCard, ActionsCard, SummaryCard, QuizCard } from '@/components/learning/LessonCards';
 import { buildLessonCards, type LessonCardDef } from '@/lib/lesson-cards';
+import { withUtm } from '@/lib/share-links';
+import { trackEvent } from '@/lib/analytics-events';
 import { storyboardForText } from '@/lib/lesson-storyboard';
 import { loadExistingLessonScene } from '@/lib/lesson-scene-client';
 import { sceneForExistingText } from '@/lib/lesson-scene';
@@ -446,6 +448,7 @@ function ModuleLessonContent() {
     }
     setRewardEarned(verified);
     setRewardVerificationDone(true);
+    if (verified) trackEvent('hh2_earned', { surface: 'path', amount: 100 });
 
     try {
       const raw = localStorage.getItem(LS_PROGRESS_KEY);
@@ -656,6 +659,22 @@ function ModuleLessonContent() {
   const scorePercent = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
   const quizPassed = scorePercent >= 75;
 
+  // Analytics: one event per milestone per visit (no personal data).
+  const trackedMilestones = useRef({ started: false, completed: false });
+  useEffect(() => {
+    if (cardIndex > 0 && moduleId && !trackedMilestones.current.started) {
+      trackedMilestones.current.started = true;
+      trackEvent('course_started', { surface: 'path', course: moduleId });
+    }
+  }, [cardIndex, moduleId]);
+  useEffect(() => {
+    if (currentCard?.type === 'complete' && quizPassed && moduleId && !trackedMilestones.current.completed) {
+      trackedMilestones.current.completed = true;
+      trackEvent('quiz_passed', { surface: 'path', course: moduleId, score: scorePercent });
+      trackEvent('course_completed', { surface: 'path', course: moduleId, repeat: alreadyDone });
+    }
+  }, [currentCard, quizPassed, moduleId, scorePercent, alreadyDone]);
+
   const handleRetryQuiz = useCallback(() => {
     setQuizAnswers({});
     setQuizChecked({});
@@ -671,7 +690,9 @@ function ModuleLessonContent() {
 
   const handleShare = () => {
     if (!mod) return;
-    const text = `Just completed "${mod.title}" on HomieHouse! 🎓\n\nBuilding my Web3 knowledge one module at a time. 🏡\n\nhomiehouse.lol`;
+    const learnUrl = withUtm(`${window.location.origin}/learn`, 'course_complete', { content: mod.id });
+    const text = `Just completed "${mod.title}" on HomieHouse! 🎓\n\nBuilding my Web3 knowledge one module at a time. 🏡\n\n${learnUrl}`;
+    trackEvent('link_shared', { kind: 'course_complete', method: 'compose' });
     router.push(`/compose?text=${encodeURIComponent(text)}&returnTo=${encodeURIComponent(buildLearningModuleReturnTo(moduleId || mod.id))}`);
   };
 
@@ -680,7 +701,9 @@ function ModuleLessonContent() {
     const takeaway = currentCard.content.length > 180
       ? `${currentCard.content.slice(0, 177).trimEnd()}…`
       : currentCard.content;
-    const text = `One thing I learned in “${mod.title}”:\n\n${takeaway}\n\nWhat would you add? #HomieHouseLearning`;
+    const learnUrl = withUtm(`${window.location.origin}/learn`, 'takeaway', { content: mod.id });
+    const text = `One thing I learned in “${mod.title}”:\n\n${takeaway}\n\nWhat would you add? #HomieHouseLearning\n\n${learnUrl}`;
+    trackEvent('link_shared', { kind: 'takeaway', method: 'compose' });
     router.push(`/compose?text=${encodeURIComponent(text)}&returnTo=${encodeURIComponent(buildLearningModuleReturnTo(moduleId || mod.id))}`);
   };
 

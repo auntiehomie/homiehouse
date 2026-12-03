@@ -26,6 +26,9 @@ import { useFarcasterWrites } from "@/hooks/useFarcasterWrites";
 import { buildReplyTree } from "@/lib/cast-thread";
 import { profileHref } from "@/lib/profile-links";
 import { getStoredFid } from "@/lib/client-auth";
+import CastJoinCard from "@/components/CastJoinCard";
+import { withUtm } from "@/lib/share-links";
+import { trackEvent } from "@/lib/analytics-events";
 
 function ActionBtn({
   onClick,
@@ -372,13 +375,17 @@ export default function CastDetailClient() {
   };
 
   const handleShareCast = async (castHash: string) => {
-    const url = new URL(
+    const baseUrl = new URL(
       `/cast/${encodeURIComponent(castHash)}`,
       window.location.origin,
     ).href;
-    if (typeof navigator.share === "function") {
+    const canShare = typeof navigator.share === "function";
+    // Tag the link so Analytics can attribute visits that come from it.
+    const url = withUtm(baseUrl, "cast", { source: canShare ? "share_sheet" : "copy_link" });
+    if (canShare) {
       try {
         await navigator.share({ url });
+        trackEvent("link_shared", { kind: "cast", method: "share_sheet" });
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError")
@@ -388,6 +395,7 @@ export default function CastDetailClient() {
 
     try {
       await navigator.clipboard.writeText(url);
+      trackEvent("link_shared", { kind: "cast", method: "copy_link" });
       showToast("Cast link copied!", true);
     } catch {
       showToast("Could not copy the cast link.", false);
@@ -1261,6 +1269,12 @@ export default function CastDetailClient() {
               </div>
             )}
           </article>
+
+          {/* Signed-out visitors arriving from a shared link: invite them in. */}
+          <CastJoinCard
+            authorName={authorName !== "Unknown" ? authorName : undefined}
+            replyCount={cast.replies?.count ?? replies.length}
+          />
 
           {/* Replies stay in the same conversation surface and indent beneath
             the cast they answer, like Quorum's parent → focus → reply stack. */}

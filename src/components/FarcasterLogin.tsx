@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/analytics-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { createPortal } from "react-dom";
@@ -183,6 +184,7 @@ export default function FarcasterLogin({
         }),
       );
       window.dispatchEvent(new Event("hh:auth:changed"));
+      trackEvent("sign_in", { method: "wallet" });
       if (requestPostingOnLogin)
         window.dispatchEvent(
           new CustomEvent("hh:request:signer", {
