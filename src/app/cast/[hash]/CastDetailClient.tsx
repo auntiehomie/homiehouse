@@ -27,6 +27,7 @@ import { buildReplyTree } from "@/lib/cast-thread";
 import { profileHref } from "@/lib/profile-links";
 import { getStoredFid } from "@/lib/client-auth";
 import CastJoinCard from "@/components/CastJoinCard";
+import TrendingCastList from "@/components/TrendingCastList";
 import { withUtm } from "@/lib/share-links";
 import { trackEvent } from "@/lib/analytics-events";
 
@@ -1312,6 +1313,11 @@ export default function CastDetailClient() {
             </div>
           )}
         </section>
+
+        {/* Something to tap next once the conversation ends (signed in or not). */}
+        <div style={{ marginBottom: 20 }}>
+          <TrendingCastList surface="cast" limit={3} excludeHash={cast.hash} title="More to explore" />
+        </div>
       </div>
 
       {/* Quote Cast Modal */}
