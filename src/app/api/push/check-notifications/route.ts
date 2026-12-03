@@ -9,6 +9,8 @@ import { fetchCastsByFid, fetchFeed, fetchNotifications } from '@/lib/hypersnap'
 import { ensureCastAlertTable, ensurePushTable, MAX_CAST_ALERTS } from '@/lib/push-storage';
 import { DEFAULT_PUSH_PREFERENCES, parsePushPreferences } from '@/lib/push-preferences';
 import { selectPushDigest } from '@/lib/push-events';
+import { mutedAccountsByUser } from '@/lib/mutes';
+import { filterMutedNotifications, isAuthorMuted, muteSetsFrom } from '@/lib/mute-filter';
 
 export const maxDuration = 60;
 let vapidInitialized = false;
@@ -55,6 +57,8 @@ export async function GET(req: NextRequest) {
     if (set.size < MAX_CAST_ALERTS) set.add(row.target_fid);
     alertsByUser.set(row.user_fid, set);
   }
+  // Muted accounts never trigger a push, even for belled authors.
+  const mutesByUser = await mutedAccountsByUser(userFids);
   const authorCasts = new Map<number, Promise<unknown[]>>();
   const castsBy = (authorFid: number) => {
     if (!authorCasts.has(authorFid)) authorCasts.set(authorFid, fetchCastsByFid(authorFid, 10));
@@ -90,9 +94,11 @@ export async function GET(req: NextRequest) {
         console.warn(`[push/check] fid=${sub.user_fid} source failed notifications=${notificationOk} casts=${castOk}`);
       }
       // Independent sources can deliver independently. A failed source never advances its watermark.
+      const muteSets = muteSetsFrom(mutesByUser.get(sub.user_fid) ?? []);
       const digest = selectPushDigest(
-        notificationOk ? notifications : [],
-        castOk && castResult.status === 'fulfilled' ? castResult.value.casts ?? [] : [], preferences,
+        notificationOk ? filterMutedNotifications(notifications, muteSets) : [],
+        (castOk && castResult.status === 'fulfilled' ? castResult.value.casts ?? [] : [])
+          .filter((cast: any) => !isAuthorMuted(cast?.author, muteSets)), preferences,
         new Date(sub.last_notified_at).toISOString(), new Date(sub.last_cast_notified_at).toISOString(), sub.user_fid,
         alertFids,
       );

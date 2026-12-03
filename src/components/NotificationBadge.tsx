@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AppIcon from './AppIcon';
+import { filterMutedNotifications, getMutesSnapshot, initMutes } from '@/lib/client-mutes';
 
 interface NotificationBadgeProps {
   className?: string;
@@ -39,7 +40,8 @@ export default function NotificationBadge({ className = '', onView }: Notificati
       if (!res.ok) return;
 
       const data = await res.json();
-      const unread = (data.notifications || []).filter((n: any) => {
+      initMutes(fid);
+      const unread = filterMutedNotifications(data.notifications || [], getMutesSnapshot()).filter((n: any) => {
         const t = new Date(n.timestamp || n.most_recent_timestamp || 0);
         return t > lastViewedTime;
       }).length;

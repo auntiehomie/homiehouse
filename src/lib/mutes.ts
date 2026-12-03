@@ -101,3 +101,22 @@ export async function countMutedAccounts(userFid: number): Promise<number> {
   const [row] = await sql`SELECT COUNT(*)::int AS n FROM muted_accounts WHERE user_fid = ${userFid}`;
   return Number(row?.n ?? 0);
 }
+
+/** Muted accounts for many users at once (push digests). Never throws. */
+export async function mutedAccountsByUser(userFids: number[]): Promise<Map<number, { fid: number; username: string | null }[]>> {
+  const result = new Map<number, { fid: number; username: string | null }[]>();
+  if (!userFids.length) return result;
+  try {
+    await ensureMutesTable();
+    const sql = getSql();
+    const rows = await sql`SELECT user_fid, muted_fid, username FROM muted_accounts WHERE user_fid = ANY(${userFids}::int[])`;
+    for (const row of rows) {
+      const list = result.get(Number(row.user_fid)) ?? [];
+      list.push({ fid: Number(row.muted_fid), username: row.username ?? null });
+      result.set(Number(row.user_fid), list);
+    }
+  } catch (error) {
+    console.warn('[mutes] could not load muted accounts for push:', error instanceof Error ? error.message : error);
+  }
+  return result;
+}

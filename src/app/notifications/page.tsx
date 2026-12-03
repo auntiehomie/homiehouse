@@ -8,6 +8,7 @@ import DevicePushSettings from '@/components/DevicePushSettings';
 import SidebarNav from '@/components/SidebarNav';
 import AppIcon, { type AppIconName } from '@/components/AppIcon';
 import { profileHref } from '@/lib/profile-links';
+import { filterMutedNotifications, useMutedAccounts } from '@/lib/client-mutes';
 
 interface Actor {
   fid: number;
@@ -80,6 +81,7 @@ function fmtTime(ts: string) {
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const muted = useMutedAccounts();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<NotificationFilter>('all');
@@ -153,13 +155,16 @@ export default function NotificationsPage() {
     }
   }, []);
 
-  const filteredNotifications = notifications.filter(notif => {
+  // Muted accounts never appear in notifications (grouped ones keep everyone else).
+  const visibleNotifications = filterMutedNotifications(notifications, muted);
+
+  const filteredNotifications = visibleNotifications.filter(notif => {
     if (filter === 'all') return true;
     return FILTER_TYPES[filter]?.includes(notif.type) ?? false;
   });
 
   const countFor = (f: NotificationFilter) =>
-    f === 'all' ? notifications.length : notifications.filter(n => FILTER_TYPES[f]?.includes(n.type)).length;
+    f === 'all' ? visibleNotifications.length : visibleNotifications.filter(n => FILTER_TYPES[f]?.includes(n.type)).length;
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-dark)', color: 'var(--text-on-dark)' }}>

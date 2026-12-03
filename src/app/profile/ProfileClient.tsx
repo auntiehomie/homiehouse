@@ -10,6 +10,7 @@ import HH2Badge from "@/components/HH2Badge";
 import { useFarcasterWrites } from "@/hooks/useFarcasterWrites";
 import { useFarcasterAuth } from "@/lib/farcaster-auth";
 import CastAlertBell from "@/components/CastAlertBell";
+import { muteAccount, unmuteAccount, useMutedAccounts } from "@/lib/client-mutes";
 import { profileApiUrl } from "@/lib/profile-links";
 import CastText from "@/components/CastText";
 
@@ -502,6 +503,7 @@ function ProfileContent() {
   const [pendingCastReturn, setPendingCastReturn] =
     useState<ProfileCastReturn | null>(null);
   const { fid: viewerFid } = useFarcasterAuth();
+  const muted = useMutedAccounts(viewerFid ?? null);
   const [isFollowing, setIsFollowing] = useState<boolean | null>(null);
   const [followStatusLoading, setFollowStatusLoading] = useState(false);
   const [followStatusError, setFollowStatusError] = useState(false);
@@ -1071,7 +1073,52 @@ function ProfileContent() {
                 name={profile.display_name || `@${profile.username}`}
               />
             )}
+            {viewerFid && viewerFid !== profile.fid && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (muted.fids.has(profile.fid)) void unmuteAccount(profile.fid);
+                  else void muteAccount({ fid: profile.fid, username: profile.username || null, displayName: profile.display_name || null, pfpUrl: profile.pfp_url || null });
+                }}
+                aria-pressed={muted.fids.has(profile.fid)}
+                title={muted.fids.has(profile.fid) ? "Show their casts in your feeds again" : "Hide their casts and notifications without unfollowing"}
+                style={{
+                  flexShrink: 0,
+                  marginTop: "0.35rem",
+                  padding: "8px 14px",
+                  borderRadius: 20,
+                  border: "1.5px solid color-mix(in srgb, var(--text-on-dark) 35%, var(--surface))",
+                  background: "var(--surface)",
+                  color: "var(--text-on-dark)",
+                  fontWeight: 600,
+                  fontSize: "0.9rem",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {muted.fids.has(profile.fid) ? "Unmute" : "Mute"}
+              </button>
+            )}
           </div>
+
+          {viewerFid && viewerFid !== profile.fid && muted.fids.has(profile.fid) && (
+            <div
+              role="status"
+              style={{
+                margin: "0 0 1rem",
+                padding: "10px 14px",
+                borderRadius: 12,
+                background: "var(--surface)",
+                border: "1px solid var(--border)",
+                fontSize: 13,
+                color: "var(--muted-on-dark)",
+                lineHeight: 1.5,
+              }}
+            >
+              You muted @{profile.username}. Their casts, replies and notifications are hidden.{" "}
+              <Link href="/settings?panel=muted" style={{ color: "var(--accent)" }}>Manage muted accounts</Link>
+            </div>
+          )}
 
           {/* Stats */}
           <div
