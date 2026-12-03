@@ -1674,6 +1674,28 @@
       "publishedAt": "2026-11-13",
       "addedAt": "2026-11-14",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "decentralization-net-key-concepts-definitions",
+      "title": "1.2 Decentralization: Key concepts and definitions",
+      "url": "https://decentralization.net/resources/decentralization-mlg-and-intergovernmental-relations-a-primer-1/1-2-decentralization-key-concepts-and-definitions/",
+      "source": "decentralization.net",
+      "tags": [
+        "decentralization",
+        "governance",
+        "public policy",
+        "local government",
+        "multilevel governance"
+      ],
+      "summary": "Section 1.2 of the Local Public Sector Alliance's primer on decentralization, multilevel governance and intergovernmental relations. It starts from Rondinelli's classic definition (transferring authority, responsibility and resources for public functions away from the central government), separates the forms of decentralization (deconcentration, delegation, devolution) from its political, administrative and fiscal dimensions, and explains why these must be balanced. It closes by tracing how the field moved from decentralization as a goal toward multilevel governance and newer definitions focused on empowering people through their local public sector.",
+      "learningPoints": [
+        "Forms describe who receives power: deconcentration goes to central field offices, delegation to semi-autonomous bodies, and devolution to (elected) local governments.",
+        "Dimensions describe what kind of power moves: political, administrative and fiscal. Reforms work best when the three are balanced; fiscal power without political accountability or administrative control rarely improves services.",
+        "Decentralization is often wrongly equated with devolution, and a local government is usually defined by four traits: separate legal status, its own decision-making authority and leadership, control of its staff, and its own budget.",
+        "Since the 2004 World Development Report, the question has shifted from whether to decentralize to how to coordinate across levels of government (multilevel governance)."
+      ],
+      "addedAt": "2026-11-29",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
