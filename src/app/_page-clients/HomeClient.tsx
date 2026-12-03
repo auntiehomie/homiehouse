@@ -138,52 +138,56 @@ export default function HomeClient() {
 
       <main className={styles.main}>
 
-        {/* ── Hero ── */}
-        <section className={styles.hero}>
+        {/* Desktop: pitch on the left, live casts on the right, so the first
+            screen shows the real app. Stacks on phones. */}
+        <div className={styles.heroRow}>
+          {/* ── Hero ── */}
+          <section className={styles.hero}>
 
-          {/* Live badge */}
-          <div className={styles.eyebrow}>
-            <span className={styles.eyebrowDot} aria-hidden="true" />
-            {learnerCount > 0 ? `${learnerCount.toLocaleString()} people learning here` : 'Learn from casts, no experience needed'}
-          </div>
-
-          <h1 className={styles.title}>
-            Learn. Cast. Grow.<br />Understand what’s behind the casts.
-          </h1>
-
-          <p className={styles.description}>
-            Turn casts into personalized lessons. Explore AI, crypto, Web3, decentralization, privacy, encryption, and decentralized social with Homiehouse, a Hypersnap client built to help you understand the conversation.
-          </p>
-
-          <div className={styles.actions}>
-            <div className={styles.actionRow}>
-              {/* A ready-made course opens instantly; the personalized path
-                  (AI-generated) stays one tap away for people who want it. */}
-              <Link
-                href="/learn/library/wallet-basics"
-                className={styles.primaryAction}
-                onClick={() => trackEvent('join_cta_clicked', { surface: 'home', action: 'start_course' })}
-              >
-                Start your first lesson <span aria-hidden="true">→</span>
-              </Link>
+            {/* Live badge */}
+            <div className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} aria-hidden="true" />
+              {learnerCount > 0 ? `${learnerCount.toLocaleString()} people learning here` : 'Learn from casts, no experience needed'}
             </div>
-            <span className={styles.reassurance}>
-              Free · 12 minutes · no sign-in needed ·{' '}
-              <Link href="/learn?track=survival" style={{ color: 'inherit', textDecoration: 'underline' }}>or build a personalized path</Link>
-            </span>
-          </div>
-        </section>
 
-        {/* ── Live trending casts: see the app before signing in ── */}
-        <section style={{ width: '100%', maxWidth: 720, padding: '0 20px 48px' }}>
-          <TrendingCastList surface="home" limit={4} title="What people are casting right now" />
-          <div style={{ textAlign: 'center', marginTop: 18 }}>
-            <p style={{ fontSize: 13, color: '#71717a', marginBottom: 12 }}>
-              Sign in with Farcaster to reply, like and get your own feed
+            <h1 className={styles.title}>
+              Learn. Cast. Grow.<br />Understand what’s behind the casts.
+            </h1>
+
+            <p className={styles.description}>
+              Turn casts into personalized lessons. Explore AI, crypto, Web3, decentralization, privacy, encryption, and decentralized social with Homiehouse, a Hypersnap client built to help you understand the conversation.
             </p>
-            <SignInButton />
-          </div>
-        </section>
+
+            <div className={styles.actions}>
+              <div className={styles.actionRow}>
+                {/* A ready-made course opens instantly; the personalized path
+                    (AI-generated) stays one tap away for people who want it. */}
+                <Link
+                  href="/learn/library/wallet-basics"
+                  className={styles.primaryAction}
+                  onClick={() => trackEvent('join_cta_clicked', { surface: 'home', action: 'start_course' })}
+                >
+                  Start your first lesson <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+              <span className={styles.reassurance}>
+                Free · 12 minutes · no sign-in needed ·{' '}
+                <Link href="/learn?track=survival" style={{ color: 'inherit', textDecoration: 'underline' }}>or build a personalized path</Link>
+              </span>
+            </div>
+          </section>
+
+          {/* ── Live trending casts: see the app before signing in ── */}
+          <section className={styles.heroCasts}>
+            <TrendingCastList surface="home" limit={4} title="What people are casting right now" />
+            <div style={{ textAlign: 'center', marginTop: 18 }}>
+              <p style={{ fontSize: 13, color: '#71717a', marginBottom: 12 }}>
+                Sign in with Farcaster to reply, like and get your own feed
+              </p>
+              <SignInButton />
+            </div>
+          </section>
+        </div>
 
         {/* ── "What is this?" explainer for newcomers ── */}
         <section className={styles.explainer}>

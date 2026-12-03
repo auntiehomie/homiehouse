@@ -233,3 +233,51 @@
     transition: none;
   }
 }
+
+/* Hero + live casts. Stacked on phones; side by side on desktop. */
+.heroRow {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.heroCasts {
+  width: 100%;
+  max-width: 720px;
+  padding: 0 20px 48px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 1024px) {
+  .heroRow {
+    max-width: 1200px;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 40px;
+    padding: 0 32px;
+    box-sizing: border-box;
+  }
+
+  .heroRow > .hero {
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: flex-start;
+    text-align: left;
+    padding-top: 72px;
+  }
+
+  .heroRow .actions {
+    align-items: flex-start;
+  }
+
+  .heroRow .reassurance {
+    text-align: left;
+  }
+
+  .heroRow > .heroCasts {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 48px 0;
+  }
+}
