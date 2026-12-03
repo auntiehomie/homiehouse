@@ -3,7 +3,7 @@ import { withUtm } from '@/lib/share-links';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CURATED_CURRICULUM, getCuratedLesson } from '@/lib/curated-curriculum';
+import { CURATED_CURRICULUM, getCuratedLesson, nextCuratedLesson } from '@/lib/curated-curriculum';
 
 import { LEARN_QUIZ_LESSON_ID, LEARN_QUIZ_URL } from '@/lib/learn-quiz';
 import StartNetworkStateCourse from '@/components/learning/StartNetworkStateCourse';
@@ -45,6 +45,7 @@ export default async function PublicLessonPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const lesson = getCuratedLesson(slug);
   if (!lesson) notFound();
+  const next = nextCuratedLesson(slug);
   const relatedLessons = (lesson.relatedLessons ?? []).flatMap((id) => {
     const related = getCuratedLesson(id);
     return related ? [related] : [];
@@ -97,6 +98,12 @@ export default async function PublicLessonPage({ params }: { params: Promise<{ s
           finish={
             <div className="flex flex-col gap-3">
               <p className="m-0 leading-7 text-[var(--muted-on-dark)]">{lesson.summary}</p>
+              {next && (
+                <Link href={`/learn/library/${next.module.id}`} className="rounded-xl border border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] px-5 py-3 text-[var(--text-on-dark)] no-underline">
+                  <span className="block text-xs font-bold uppercase tracking-[0.12em] text-[var(--accent)]">Up next · {next.module.estimatedMinutes} min</span>
+                  <span className="mt-1 block font-semibold">{next.module.title} →</span>
+                </Link>
+              )}
               {!lesson.module.tags.includes('network-states') && (
                 <Link href="/learn?track=survival" className="rounded-xl bg-[var(--accent)] px-5 py-3 text-center font-semibold text-white no-underline">Take the interactive track</Link>
               )}
