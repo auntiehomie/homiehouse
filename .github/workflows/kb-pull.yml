@@ -59,7 +59,11 @@ jobs:
           git switch -C "$branch"
           git add src/content/knowledge-base/articles.json
           git commit -m "Sync knowledge base from auntiehomie/knowledge-base"
-          git push --force-with-lease origin "$branch"
+          # The checkout has no tracking ref for an existing sync branch, so a
+          # bare --force-with-lease rejects the push as "stale info". Lease
+          # against the branch's current remote SHA instead (empty = must not exist).
+          expected="$(git ls-remote origin "refs/heads/$branch" | cut -f1)"
+          git push --force-with-lease="refs/heads/$branch:$expected" origin "$branch"
           if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')" ]; then
             gh pr create --head "$branch" --title "Sync knowledge base" \
               --body "Automated pull of \`homiehouse/articles.json\` from auntiehomie/knowledge-base. Review the new or changed articles before merging; merging deploys them to the Learn Hub and the hourly kb-sync."
