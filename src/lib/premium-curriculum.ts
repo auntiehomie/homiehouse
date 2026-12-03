@@ -188,6 +188,7 @@ const CREATOR_MODULES: PremiumModule[] = [
     whyItMatters:
       'A direct creator-audience relationship on social platforms eliminates platform rent-seeking. Learning monetization tools lets you capture value you already create.',
     objectives: [
+      'Place today\'s tools in the history of creator pay, from patronage to subscriptions',
       'Compare Hypersub, tipping, and token-gating revenue models',
       'Price subscriptions and gated content based on audience size',
       'Build a content funnel: free → follower → subscriber → patron',
@@ -393,6 +394,11 @@ const PREMIUM_LESSONS: Record<string, PremiumLesson> = {
   },
   'prem-creator-monetization': {
     concepts: [
+      {
+        title: 'How We Got Here: A Short History of Getting Paid',
+        explanation: 'For most of history, creators were paid by patrons, publishers and record labels that controlled distribution and kept most of the value. In 2007 YouTube opened its Partner Program and began sharing ad revenue, so income followed platform ad rates and algorithms. In 2008 Kevin Kelly\'s essay "1,000 True Fans" argued a creator could live on a small base of direct supporters. Kickstarter (2009) let fans pre-fund projects, Patreon (2013) made monthly patronage normal, and Substack (2017) let writers own a paid subscriber list. The 2021 NFT boom promised sales plus resale royalties, and later creator coins tied income to trading. Each model fixed the last one\'s gatekeeper and created a new dependency. Subscriptions and tips on social platforms are the latest step in that direct-support line.',
+        analogy: 'It is the same arc as a musician who once needed a label to press records, then needed a streaming service to be heard, and now sells directly to the fans who already know their name.',
+      },
       {
         title: 'The Creator Monetization Funnel',
         explanation: 'Successful social creators build a monetization ladder: free content (casts, threads) builds audience → free subscribers (follows, channel membership) deepen engagement → paid subscribers (Hypersub) provide recurring revenue → high-value patrons (token-gated content, 1:1 consultations) deliver premium income. Each step filters for higher intent and willingness to pay. The key insight: do not rush the monetization. Build credibility with free content first.',
