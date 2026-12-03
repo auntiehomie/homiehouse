@@ -1,6 +1,6 @@
 'use client';
 
-import LessonIllustration from '@/components/learning/LessonIllustration';
+import LessonCardDeck from '@/components/learning/LessonCardDeck';
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -60,9 +60,6 @@ export default function PremiumModulePage() {
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [isPro, setIsPro] = useState(false);
-  const [showQuiz, setShowQuiz] = useState(false);
-  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
-  const [quizSubmitted, setQuizSubmitted] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -222,225 +219,32 @@ export default function PremiumModulePage() {
         </ul>
       </Section>
 
-      {/* Lesson Content — Pro only */}
-      {isPro && concepts?.length && (
-        <Section title="📖 Core Concepts" icon={null}>
-          {concepts!.map((concept, i) => (
-            <div key={i} style={{ marginBottom: i < concepts!.length - 1 ? 20 : 0 }}>
-              <h3 style={{
-                fontSize: 15, fontWeight: 700, color: 'var(--text-on-dark)',
-                margin: '0 0 8px',
-              }}>
-                {concept.title}
-              </h3>
-              <p style={{
-                fontSize: 14, color: 'var(--muted-on-dark)', lineHeight: 1.7, margin: '0 0 12px',
-              }}>
-                {concept.explanation}
-              </p>
-              <LessonIllustration text={`${concept.title} ${concept.explanation}`} />
-              {concept.analogy && (
-                <div style={{
-                  background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
-                  borderRadius: 10, padding: '14px 16px',
-                }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#818cf8' }}>
-                    💭 Analogy
-                  </span>
-                  <p style={{ fontSize: 13, color: 'var(--text-on-dark)', lineHeight: 1.6, margin: '6px 0 0' }}>
-                    {concept.analogy}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))}
-        </Section>
-      )}
-
-      {/* Practical Example — Pro only */}
-      {isPro && module.practicalExample && (
-        <Section title="🔬 Real-World Example" icon={null}>
-          <div style={{
-            background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.2)',
-            borderRadius: 10, padding: '16px',
-          }}>
-            <p style={{ fontSize: 14, color: 'var(--text-on-dark)', lineHeight: 1.7, margin: 0 }}>
-              {module.practicalExample}
-            </p>
-          </div>
-        </Section>
-      )}
-
-      {/* Quick Actions — Pro only */}
-      {isPro && module.quickActions && module.quickActions.length > 0 && (
-        <Section title="⚡ Try It Now" icon={null}>
-          <ul style={{ margin: 0, paddingLeft: 0, listStyle: 'none' }}>
-            {module.quickActions.map((action, i) => (
-              <li key={i} style={{
-                fontSize: 14, color: 'var(--text-on-dark)', lineHeight: 1.7,
-                padding: '10px 14px', borderRadius: 8,
-                background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)',
-                marginBottom: i < module.quickActions!.length - 1 ? 8 : 0,
-              }}>
-                {action}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
-      {/* Summary — Pro only */}
-      {isPro && module.summary && (
-        <Section title="📝 Key Takeaway" icon={null}>
-          <div style={{
-            background: 'rgba(232,119,34,0.08)', border: '1px solid rgba(232,119,34,0.2)',
-            borderRadius: 10, padding: '16px',
-          }}>
-            <p style={{ fontSize: 14, color: 'var(--text-on-dark)', lineHeight: 1.7, margin: 0 }}>
-              {module.summary}
-            </p>
-          </div>
-        </Section>
-      )}
-
-      {/* Quiz — Pro only */}
-      {isPro && module.quiz && module.quiz.length > 0 && (
-        <div style={{
-          background: 'var(--surface)', border: '1px solid var(--border)',
-          borderRadius: 14, padding: '20px', marginTop: 24,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: showQuiz ? 16 : 0 }}>
-            <div>
-              <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-on-dark)', margin: '0 0 4px' }}>
-                🧠 Test Your Knowledge
-              </h3>
-              <p style={{ fontSize: 12, color: 'var(--muted-on-dark)', margin: 0 }}>
-                {module.quiz.length} question{module.quiz.length > 1 ? 's' : ''} · Prove you understand the material
-              </p>
-            </div>
-            {!showQuiz && (
-              <button
-                onClick={() => setShowQuiz(true)}
-                style={{
-                  padding: '8px 20px', borderRadius: 8, border: 'none',
-                  background: 'var(--accent)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer',
-                }}
-              >
-                Start Quiz
-              </button>
-            )}
-          </div>
-
-          {showQuiz && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              {module.quiz.map((q, qi) => {
-                const selected = quizAnswers[qi];
-                const isCorrect = quizSubmitted ? selected === q.correctIndex : null;
-                return (
-                  <div key={qi} style={{
-                    padding: '16px', borderRadius: 10,
-                    background: 'var(--bg-dark)', border: '1px solid var(--border)',
-                  }}>
-                    <div style={{
-                      fontSize: 13, fontWeight: 700, color: 'var(--text-on-dark)',
-                      marginBottom: 12,
-                    }}>
-                      {qi + 1}. {q.question}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {q.options.map((opt, oi) => {
-                        let bg = 'var(--surface)';
-                        let border = '1px solid var(--border)';
-                        if (quizSubmitted) {
-                          if (oi === q.correctIndex) {
-                            bg = 'rgba(34,197,94,0.1)';
-                            border = '1px solid rgba(34,197,94,0.4)';
-                          } else if (oi === selected) {
-                            bg = 'rgba(239,68,68,0.1)';
-                            border = '1px solid rgba(239,68,68,0.4)';
-                          }
-                        } else if (oi === selected) {
-                          bg = 'rgba(99,102,241,0.1)';
-                          border = '1px solid rgba(99,102,241,0.4)';
-                        }
-                        return (
-                          <button
-                            key={oi}
-                            disabled={quizSubmitted}
-                            onClick={() => setQuizAnswers(prev => ({ ...prev, [qi]: oi }))}
-                            style={{
-                              textAlign: 'left', padding: '10px 14px', borderRadius: 8,
-                              background: bg, border, fontSize: 13,
-                              color: 'var(--text-on-dark)', cursor: quizSubmitted ? 'default' : 'pointer',
-                              lineHeight: 1.5,
-                            }}
-                          >
-                            {String.fromCharCode(65 + oi)}. {opt}
-                            {quizSubmitted && oi === q.correctIndex && ' ✅'}
-                            {quizSubmitted && isCorrect === false && oi === selected && ' ❌'}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {quizSubmitted && (
-                      <div style={{
-                        marginTop: 10, fontSize: 12, color: isCorrect ? '#4ade80' : '#f87171',
-                        lineHeight: 1.5,
-                      }}>
-                        {isCorrect ? '✅ Correct! ' : '❌ Not quite. '}
-                        {q.explanation}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {!quizSubmitted && (
-                <button
-                  onClick={() => setQuizSubmitted(true)}
-                  disabled={Object.keys(quizAnswers).length !== module.quiz.length}
-                  style={{
-                    padding: '10px 20px', borderRadius: 8, border: 'none',
-                    background: Object.keys(quizAnswers).length === module.quiz.length
-                      ? 'var(--accent)' : 'var(--border)',
-                    color: '#fff', fontSize: 14, fontWeight: 700, cursor: Object.keys(quizAnswers).length === module.quiz.length ? 'pointer' : 'default',
-                    opacity: Object.keys(quizAnswers).length === module.quiz.length ? 1 : 0.5,
-                  }}
-                >
-                  Submit Answers
-                </button>
-              )}
-
-              {quizSubmitted && (
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <button
-                    onClick={() => {
-                      setQuizAnswers({});
-                      setQuizSubmitted(false);
-                    }}
-                    style={{
-                      padding: '8px 18px', borderRadius: 8, border: '1px solid var(--border)',
-                      background: 'transparent', color: 'var(--text-on-dark)', fontSize: 13,
-                      fontWeight: 600, cursor: 'pointer',
-                    }}
-                  >
-                    Retake Quiz
-                  </button>
-                  <button
-                    onClick={() => router.push('/learn')}
-                    style={{
-                      padding: '8px 18px', borderRadius: 8, border: 'none',
-                      background: 'var(--accent)', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer',
-                    }}
-                  >
-                    Back to Hub →
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+      {/* Lesson — Pro only. Same swipeable cards and quiz as every other course. */}
+      {isPro && concepts?.length ? (
+        <LessonCardDeck
+          deckId={`premium:${module.id}`}
+          title={module.title}
+          lesson={{
+            intro: module.description,
+            concepts,
+            practicalExample: module.practicalExample ?? '',
+            quickActions: module.quickActions ?? [],
+            summary: module.summary ?? '',
+            quiz: module.quiz ?? [],
+          }}
+          options={{ whyItMatters: module.whyItMatters }}
+          summaryDisclaimer="Educational content only, not individualized financial advice. Verify current information and never risk essential funds."
+          finish={
+            <button
+              type="button"
+              onClick={() => router.push('/learn')}
+              style={{ minHeight: 48, borderRadius: 14, border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}
+            >
+              Back to Learn →
+            </button>
+          }
+        />
+      ) : null}
 
       {/* Bottom nav */}
       <div style={{
