@@ -1696,6 +1696,28 @@
       ],
       "addedAt": "2026-11-29",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "aiweekly-ai-labs-unpublished-crypto-bombshells",
+      "title": "AI labs hold unpublished crypto 'bombshells,' a top theorist says",
+      "url": "https://aiweekly.co/issues/ai-labs-hold-unpublished-crypto-bombshells-a-top-theorist",
+      "source": "aiweekly.co",
+      "tags": [
+        "ai",
+        "cryptography",
+        "post-quantum",
+        "computer science",
+        "security"
+      ],
+      "summary": "An AI Weekly issue (Nov. 26, 2026) that untangles a month of AI-driven math news and what it means for encryption. Computer scientist Scott Aaronson wrote that he is nearly certain, from multiple sources, that AI labs hold unpublished cryptography results, though he does not know what they are. The issue separates what is proved (a Lean-checked proof of the Riemann hypothesis), what is claimed and still under review (a refutation of the Exponential Time Hypothesis, VP ≠ VNP, a matrix multiplication exponent of 2.25, a provable factoring method), and what is only rumor (that labs secretly showed P = NP). Its conclusion: none of the public results weakens today's encryption, and the realistic risk is a specific AI-found shortcut against RSA or elliptic-curve cryptography, which is why post-quantum migration and crypto agility matter.",
+      "learningPoints": [
+        "Proved, claimed and rumored are different categories. The Riemann proof was machine-checked in Lean, the complexity results are still awaiting expert review, and no one has claimed P = NP.",
+        "Big theory results rarely break real encryption by themselves. The claimed faster 3-SAT method only beats brute force on astronomically large inputs, and the new factoring method is too slow at real key sizes.",
+        "The practical threat is narrower than P = NP: a specific shortcut against RSA or elliptic-curve cryptography would be enough to endanger banking connections, software updates and crypto wallets.",
+        "The defense is crypto agility: being able to swap encryption methods quickly, plus migrating to post-quantum cryptography on the NIST and US federal timelines (deprecation after 2030)."
+      ],
+      "addedAt": "2026-12-03",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
