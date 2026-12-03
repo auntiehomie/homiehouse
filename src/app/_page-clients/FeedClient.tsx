@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useFarcasterAuth } from "@/lib/farcaster-auth";
+import DesktopRail from "@/components/DesktopRail";
+import { useMediaQuery, WIDE_DESKTOP_QUERY } from "@/hooks/useMediaQuery";
 import FeedTrendingTabs from "@/components/FeedTrendingTabs";
 import SidebarNav from "@/components/SidebarNav";
 // LearningHeroCard removed — feed page is pure Farcaster feed only.
@@ -19,6 +21,7 @@ export default function FeedClient() {
   const searchParams = useSearchParams();
   const forceFollowing = searchParams.get("feed_type") === "following";
   const { isAuthenticated } = useFarcasterAuth();
+  const wideDesktop = useMediaQuery(WIDE_DESKTOP_QUERY);
   const { fid: viewerFid } = useFarcasterAuth();
   const { isPro } = useProStatus();
 
@@ -279,6 +282,8 @@ export default function FeedClient() {
               <FeedTrendingTabs key="guest" defaultFeedScope="global" />
             )}
           </div>
+          {/* Wide desktop: next steps beside the feed instead of empty space. */}
+          {wideDesktop && <DesktopRail surface="feed" stickyTop={72} />}
         </div>
       </main>
     </div>

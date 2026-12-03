@@ -28,6 +28,8 @@ import { profileHref } from "@/lib/profile-links";
 import { getStoredFid } from "@/lib/client-auth";
 import CastJoinCard from "@/components/CastJoinCard";
 import TrendingCastList from "@/components/TrendingCastList";
+import DesktopRail from "@/components/DesktopRail";
+import { useMediaQuery, WIDE_DESKTOP_QUERY } from "@/hooks/useMediaQuery";
 import { withUtm } from "@/lib/share-links";
 import { trackEvent } from "@/lib/analytics-events";
 
@@ -615,6 +617,7 @@ export default function CastDetailClient() {
 
   const replyCasts = cast?.replies?.casts ?? cast?.direct_replies ?? [];
   const muted = useMutedAccounts();
+  const wideDesktop = useMediaQuery(WIDE_DESKTOP_QUERY);
   // Replies from muted accounts are hidden (the muted person's own cast still opens).
   const replyTree = useMemo(
     () => buildReplyTree(replyCasts.filter((reply: any) => !isAuthorMuted(reply?.author, muted)), cast?.hash ?? ""),
@@ -901,8 +904,22 @@ export default function CastDetailClient() {
         </div>
       )}
 
+      {/* Wide desktop: conversation plus a right-hand column of next steps. */}
       <div
-        style={{ maxWidth: 680, margin: "0 auto", padding: "20px 16px 100px" }}
+        style={
+          wideDesktop
+            ? { display: "flex", gap: 32, justifyContent: "center", alignItems: "flex-start", padding: "0 24px" }
+            : undefined
+        }
+      >
+      <div
+        style={{
+          maxWidth: 680,
+          margin: wideDesktop ? 0 : "0 auto",
+          flex: wideDesktop ? "1 1 680px" : undefined,
+          minWidth: 0,
+          padding: "20px 16px 100px",
+        }}
       >
         {/* Back */}
         <button
@@ -1314,10 +1331,19 @@ export default function CastDetailClient() {
           )}
         </section>
 
-        {/* Something to tap next once the conversation ends (signed in or not). */}
-        <div style={{ marginBottom: 20 }}>
-          <TrendingCastList surface="cast" limit={3} excludeHash={cast.hash} title="More to explore" />
+        {/* Something to tap next once the conversation ends (signed in or not).
+            On wide screens this lives in the right-hand column instead. */}
+        {!wideDesktop && (
+          <div style={{ marginBottom: 20 }}>
+            <TrendingCastList surface="cast" limit={3} excludeHash={cast.hash} title="More to explore" />
+          </div>
+        )}
+      </div>
+      {wideDesktop && (
+        <div style={{ paddingTop: 20 }}>
+          <DesktopRail surface="cast" excludeHash={cast.hash} />
         </div>
+      )}
       </div>
 
       {/* Quote Cast Modal */}

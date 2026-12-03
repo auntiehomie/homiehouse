@@ -48,7 +48,7 @@ export default function TrendingCastList({
   excludeHash?: string;
   title?: string;
   /** Analytics label for where the list is shown. */
-  surface: 'home' | 'cast';
+  surface: 'home' | 'cast' | 'feed';
   showFeedLink?: boolean;
 }) {
   const [casts, setCasts] = useState<TrendingCast[] | null>(null);
