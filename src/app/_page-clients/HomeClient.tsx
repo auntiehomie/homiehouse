@@ -6,6 +6,8 @@ import { useFarcasterUser } from "@/hooks/useFarcasterUser";
 import SignInButton from "@/components/SignInButton";
 import HHLogo from "@/components/HHLogo";
 import AuthenticatedHome from "@/components/AuthenticatedHome";
+import TrendingCastList from "@/components/TrendingCastList";
+import { trackEvent } from "@/lib/analytics-events";
 import styles from "./HomeClient.module.css";
 
 // ─── Static sample module (shows value before auth) ───────────────────────────
@@ -88,63 +90,18 @@ const EXPLAINER_STEPS = [
   },
 ];
 
-// ─── Cast preview card ────────────────────────────────────────────────────────
-
-function CastCard({ cast }: { cast: any }) {
-  const author = cast.author || {};
-  const text = cast.text || '';
-  return (
-    <div style={{
-      padding: '14px 16px', borderRadius: 12,
-      background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-        {author.pfp_url ? (
-          <img
-            src={author.pfp_url} alt=""
-            style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
-          />
-        ) : (
-          <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', flexShrink: 0 }} />
-        )}
-        <div>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#e4e4e7' }}>{author.display_name || author.username || 'anon'}</div>
-          <div style={{ fontSize: 11, color: '#52525b' }}>@{author.username || '—'}</div>
-        </div>
-      </div>
-      <p style={{ fontSize: 13, color: '#a1a1aa', lineHeight: 1.6, margin: 0 }}>
-        {text.length > 180 ? text.slice(0, 180) + '…' : text}
-      </p>
-      {cast.reactions && (
-        <div style={{ display: 'flex', gap: 14, marginTop: 10, fontSize: 12, color: '#52525b' }}>
-          <span>❤️ {cast.reactions.likes_count ?? cast.reactions.likes ?? 0}</span>
-          <span>🔁 {cast.reactions.recasts_count ?? cast.reactions.recasts ?? 0}</span>
-          <span>💬 {cast.replies?.count ?? 0}</span>
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function HomeClient() {
   const [mounted, setMounted] = useState(false);
   const { isAuthenticated } = useFarcasterUser();
-  const [casts, setCasts] = useState<any[]>([]);
   const [learnerCount, setLearnerCount] = useState(0);
-  const [castsLoading, setCastsLoading] = useState(true);
   const [showExplainer, setShowExplainer] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     if (!mounted) return;
-    fetch('/api/casts/search?q=DeFi web3&limit=6')
-      .then(r => r.json())
-      .then(d => setCasts((d.casts || []).filter((c: any) => c.text?.length > 40).slice(0, 4)))
-      .catch(() => {})
-      .finally(() => setCastsLoading(false));
     fetch('/api/learner-count')
       .then(r => r.json())
       .then(d => setLearnerCount(d.count || 0))
@@ -200,13 +157,31 @@ export default function HomeClient() {
 
           <div className={styles.actions}>
             <div className={styles.actionRow}>
-              <Link href="/learn?track=survival" className={styles.primaryAction}>
+              {/* A ready-made course opens instantly; the personalized path
+                  (AI-generated) stays one tap away for people who want it. */}
+              <Link
+                href="/learn/library/wallet-basics"
+                className={styles.primaryAction}
+                onClick={() => trackEvent('join_cta_clicked', { surface: 'home', action: 'start_course' })}
+              >
                 Start your first lesson <span aria-hidden="true">→</span>
               </Link>
             </div>
             <span className={styles.reassurance}>
-              Free lessons · Explore casts with Hypersnap
+              Free · 12 minutes · no sign-in needed ·{' '}
+              <Link href="/learn?track=survival" style={{ color: 'inherit', textDecoration: 'underline' }}>or build a personalized path</Link>
             </span>
+          </div>
+        </section>
+
+        {/* ── Live trending casts: see the app before signing in ── */}
+        <section style={{ width: '100%', maxWidth: 720, padding: '0 20px 48px' }}>
+          <TrendingCastList surface="home" limit={4} title="What people are casting right now" />
+          <div style={{ textAlign: 'center', marginTop: 18 }}>
+            <p style={{ fontSize: 13, color: '#71717a', marginBottom: 12 }}>
+              Sign in with Farcaster to reply, like and get your own feed
+            </p>
+            <SignInButton />
           </div>
         </section>
 
@@ -292,47 +267,6 @@ export default function HomeClient() {
             </div>
           </div>
           </Link>
-        </section>
-
-        {/* ── Real conversations preview ── */}
-        <section style={{ width: '100%', maxWidth: 720, padding: '0 20px 56px' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#52525b', marginBottom: 14, textAlign: 'center' }}>
-            Real conversations happening now
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, position: 'relative' }}>
-            {castsLoading && [0, 1, 2].map(i => (
-              <div key={i} style={{
-                height: 90, borderRadius: 12,
-                background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)',
-                animation: 'hh-shimmer 1.5s ease-in-out infinite',
-              }}>
-                <style>{`@keyframes hh-shimmer{0%,100%{opacity:0.4}50%{opacity:0.8}}`}</style>
-              </div>
-            ))}
-            {!castsLoading && casts.length === 0 && (
-              // Fallback static previews if API is slow / empty
-              [{
-                text: "Learning about Hyperliquid today — the first perps DEX that did a community-only airdrop with no VC allocation. This is what decentralized finance is supposed to look like.",
-                author: { display_name: "web3learner", username: "web3learner" },
-                reactions: { likes_count: 47, recasts_count: 12 }, replies: { count: 8 },
-              }, {
-                text: "If you don't understand DeFi yet, start with this: your bank earns ~4% on your deposits and gives you 0.5%. On-chain lending protocols pass most of that yield directly to you.",
-                author: { display_name: "defi.daily", username: "defi_daily" },
-                reactions: { likes_count: 134, recasts_count: 31 }, replies: { count: 22 },
-              }, {
-                text: "Base chain has gone from 0 to millions of daily active addresses in under 2 years. Coinbase quietly building the onramp to decentralized apps for the next billion users.",
-                author: { display_name: "onchain builder", username: "builder" },
-                reactions: { likes_count: 89, recasts_count: 19 }, replies: { count: 15 },
-              }].map((c, i) => <CastCard key={i} cast={c} />)
-            )}
-            {casts.map((cast, i) => <CastCard key={i} cast={cast} />)}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: 20 }}>
-            <p style={{ fontSize: 13, color: '#71717a', marginBottom: 12 }}>
-              Sign in to join the conversation and see your personalized feed
-            </p>
-            <SignInButton />
-          </div>
         </section>
 
         {/* ── Feature pillars ── */}

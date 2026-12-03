@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { trackEvent } from '@/lib/analytics-events';
 
 export interface CourseCatalogItem {
   id: string;
@@ -15,6 +16,9 @@ export interface CourseCatalogItem {
 
 export type CatalogTrack = 'ai' | 'finance' | 'creator' | 'decentralization' | 'all';
 export type CatalogLevel = 'beginner' | 'intermediate' | 'advanced';
+
+// First course for newcomers: short, beginner, public (no sign-in).
+export const START_HERE_COURSE_ID = 'wallet-basics';
 
 const TRACKS: Array<{ id: CatalogTrack; icon: string; title: string; summary: string }> = [
   { id: 'ai', icon: '🤖', title: 'AI', summary: 'AI agents, language models, and the AI–crypto frontier.' },
@@ -33,6 +37,8 @@ export default function CourseCatalog({
   courses: CourseCatalogItem[];
   onSelectPath?: (track: CatalogTrack, level: CatalogLevel) => void;
 }) {
+  const startHere = courses.find(course => course.id === START_HERE_COURSE_ID)
+    ?? courses.find(course => course.difficulty === 'beginner' && !course.href);
   const aiCourses = courses.filter(course => course.section === 'ai' || course.tags.includes('ai'));
   const safetyCourses = courses.filter(course => !aiCourses.includes(course) && (course.section ?? (course.tags.includes('network-states') ? 'network' : 'safety')) === 'safety');
   const networkCourses = courses.filter(course => (course.section ?? (course.tags.includes('network-states') ? 'network' : 'safety')) === 'network');
@@ -73,6 +79,21 @@ export default function CourseCatalog({
         <h1 className="mt-2 text-3xl font-bold text-[var(--text-on-dark)] sm:text-4xl">Course Catalog</h1>
         <p className="mt-3 leading-7 text-[var(--muted-on-dark)]">Choose a standalone course, or build an interactive path at the level that fits you.</p>
       </header>
+
+      {/* One obvious first step before the 18 path/level choices. */}
+      {startHere && <section aria-labelledby="start-here-heading" className="mt-6 max-w-3xl rounded-2xl border border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))] p-5">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">New here? Start with this</p>
+        <h2 id="start-here-heading" className="mt-2 text-xl font-bold text-[var(--text-on-dark)]">{startHere.title}</h2>
+        <p className="mt-2 text-sm leading-6 text-[var(--muted-on-dark)]">{startHere.description}</p>
+        <p className="mt-2 text-xs text-[var(--muted-on-dark)]">Beginner · {startHere.estimatedMinutes} min · swipeable cards + a short quiz · no sign-in needed</p>
+        <Link
+          href={startHere.href ?? `/learn/library/${startHere.id}`}
+          onClick={() => trackEvent('join_cta_clicked', { surface: 'learn', action: 'start_here' })}
+          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-5 font-semibold text-white no-underline"
+        >
+          Start the course →
+        </Link>
+      </section>}
 
       <section aria-labelledby="interactive-paths-heading" className="mt-8">
         <div className="mb-4">
