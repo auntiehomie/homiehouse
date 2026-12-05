@@ -27,6 +27,8 @@ Add new articles in `auntiehomie/knowledge-base` first, then pull them here. Eac
 - `addedAt`: ISO date the entry was added to the corpus, or `null`.
 - `publishedAt` (optional): the source publication date as `YYYY-MM-DD`, or `YYYY` if only the year is known. @thehomie uses this field to frame posts. Leave it absent when unverified.
 - `reviewStatus`: currently `curated-summary`.
+- `reviewBy` (optional): the next date the article should be reviewed, as `YYYY-MM-DD`. The knowledge-base repo's monthly Learn review issue lists articles past this date.
+- `status`, `retiredAt`, `retiredReason` (optional): set `status` to `retired` with a date and reason to retire an article. Learn stops offering it and kb-sync removes it from Neon, but the record stays here so older lesson links still resolve. See `src/lib/kb-corpus.ts`.
 
 Do not add credentials, personal notes, private annotations, or full copyrighted articles. Keep the entry tied to a public source, and add a focused test or update the existing corpus assertions when the schema or selection behavior changes.
 
