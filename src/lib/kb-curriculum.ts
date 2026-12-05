@@ -9,6 +9,7 @@
  */
 
 import knowledgeBase from '@/content/knowledge-base/articles.json';
+import { liveArticles, type ArticleLifecycle } from '@/lib/kb-corpus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -26,7 +27,7 @@ interface KBArticle {
   caveats?: string;
 }
 
-interface RepositoryKBArticle {
+interface RepositoryKBArticle extends ArticleLifecycle {
   id: string;
   title: string;
   url: string;
@@ -120,7 +121,7 @@ export async function getKBModulesForTrack(
   const tags = TRACK_TAGS[track] ?? [];
   if (!tags.length) return [];
 
-  const articles = knowledgeBase.articles as RepositoryKBArticle[];
+  const articles = liveArticles(knowledgeBase.articles as RepositoryKBArticle[]);
   const matching = articles
     .filter((article) => Boolean(article.summary?.trim()) && article.learningPoints.length > 0)
     .map((article) => {

@@ -68,6 +68,7 @@ export function validateCorpus(data) {
     if (!Array.isArray(a.tags) || a.tags.length === 0) errors.push(`${at}: needs at least one tag`);
     if (!Array.isArray(a.learningPoints) || a.learningPoints.length < 2) errors.push(`${at}: needs at least two learningPoints`);
   }
+  if (data.articles.every((a) => a.status === 'retired')) errors.push('every article is retired; Learn would be empty');
   return errors;
 }
 
