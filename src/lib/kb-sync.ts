@@ -6,6 +6,7 @@
 import { sql } from '@/lib/db';
 import { indexKnowledgeBaseArticles } from '@/lib/agent-context';
 import knowledgeBase from '@/content/knowledge-base/articles.json';
+import { liveArticles, type ArticleLifecycle } from '@/lib/kb-corpus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -47,7 +48,7 @@ async function ensureTable(): Promise<void> {
   }
 }
 
-export interface CuratedKBArticle {
+export interface CuratedKBArticle extends ArticleLifecycle {
   id: string;
   title: string;
   url: string;
@@ -77,7 +78,9 @@ export interface SyncResult {
  */
 export async function syncKnowledgeBase(options: { dryRun?: boolean; skipIndex?: boolean } = {}): Promise<SyncResult> {
   const errors: string[] = [];
-  const entries = knowledgeBase.articles as CuratedKBArticle[];
+  // Retired articles are dropped here, so the reconcile step below removes
+  // them from Neon as well.
+  const entries = liveArticles(knowledgeBase.articles as CuratedKBArticle[]);
   const validEntries = entries.filter((article) =>
     Boolean(article.id && article.title && article.url && article.source && article.summary) &&
     Array.isArray(article.tags) && article.tags.length > 0 &&
