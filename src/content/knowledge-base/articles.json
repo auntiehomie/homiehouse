@@ -1718,6 +1718,72 @@
       ],
       "addedAt": "2026-12-03",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "pqc101-post-quantum-cryptography-explained",
+      "title": "Post-Quantum Cryptography, Explained",
+      "url": "https://pqc101.com/",
+      "source": "pqc101.com",
+      "tags": [
+        "post-quantum",
+        "cryptography",
+        "security",
+        "bitcoin",
+        "learning"
+      ],
+      "summary": "A free, plain-English guide by Dr. Alvaro Cintas (updated Dec. 3, 2026) to why quantum computers threaten today's public-key cryptography and what replaces it. It covers cryptography basics, how Shor's algorithm breaks RSA and elliptic curves while Grover's only weakens symmetric encryption, 'harvest now, decrypt later' and Mosca's inequality, the NIST post-quantum standards (ML-KEM, ML-DSA and SLH-DSA, FIPS 203–205), the plan to deprecate RSA and ECC after 2030 and disallow them after 2035, Bitcoin's exposure and proposals such as BIP-360, and a step-by-step migration checklist. No quantum computer can break today's keys yet, but because migration takes years, the guide urges starting now.",
+      "learningPoints": [
+        "Quantum computers threaten public-key cryptography (RSA, elliptic curves) far more than symmetric encryption: AES-256 and SHA-256 stay adequate, so the migration is about key exchange and signatures.",
+        "Mosca's inequality: if how long your data must stay secret plus how long migration takes is longer than the time until a capable quantum computer, you are already exposed, because attackers can record traffic now and decrypt it later.",
+        "The new NIST algorithms are ordinary software, but their keys and signatures are measured in kilobytes rather than bytes, so testing for size-related breakage and using hybrid key exchange (classical plus post-quantum) are the safe first steps.",
+        "Crypto-agility, the ability to swap algorithms through configuration instead of rewrites, is the long-term defense, since even new math can be attacked."
+      ],
+      "addedAt": "2026-12-04",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "google-chrome-keeping-https-connections-safe",
+      "title": "Keeping HTTPS Connections Safe in Chrome",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+      "source": "blog.google",
+      "tags": [
+        "post-quantum",
+        "cryptography",
+        "web security",
+        "tls",
+        "certificates"
+      ],
+      "summary": "A Dec. 3, 2026 announcement from Google's Chrome Security Team. Chrome intends to stop trusting certificate authority keys that use the ECDSA P-256 elliptic curve from March 15, 2027; after that, sites whose certificates chain to such a CA will show a full-page warning unless they install a replacement certificate, ideally from a CNSA 1.0 compliant CA. The post asks site operators to check their certificate chains, move their own keys off P-256, and adopt hybrid post-quantum key agreement (X25519MLKEM768). For post-quantum authentication, Chrome will support Merkle Tree Certificates, an IETF draft, with CAs expected to offer them in early 2027 and most other major browsers also planning support.",
+      "learningPoints": [
+        "Browsers can set hard migration deadlines: a trust-store change with a full-page warning forces affected websites to replace certificates by a fixed date (March 15, 2027 for ECDSA P-256 CAs in Chrome).",
+        "HTTPS has two jobs that migrate separately: agreeing on a session key, where hybrid X25519MLKEM768 can be turned on today, and proving the site's identity, which needs new post-quantum certificate infrastructure.",
+        "Merkle Tree Certificates are Chrome's planned answer to large post-quantum signatures, batching certificates under one signed tree so connections carry short proofs instead of long signature chains.",
+        "The first practical step for any organization is an inventory of its full certificate chains, not just its own certificate."
+      ],
+      "addedAt": "2026-12-04",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "anthropic-galactic-quantum-lattice-algorithms",
+      "title": "Galactic quasi-polynomial quantum algorithms for integral and module lattices",
+      "url": "https://github.com/anthropics/formal-math/blob/main/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf",
+      "source": "github.com / Anthropic",
+      "tags": [
+        "quantum computing",
+        "post-quantum",
+        "cryptography",
+        "lattices",
+        "research"
+      ],
+      "summary": "A November 2026 research paper from Anthropic, published in its formal-math repository. It gives quantum algorithms that run in quasi-polynomial time, much faster than the exponential time usually assumed, for several structured lattice problems: finding short and close vectors in module lattices over power-of-two cyclotomic rings, solving random instances of search Module-LWE (the problem behind ML-KEM) in some parameter ranges, finding the submodule that contains short NTRU keys, and finding short vectors in ideals. The authors call the algorithms galactic: they are only faster at astronomically large sizes and are not practical against the ML-KEM and ML-DSA parameter sets. General lattices, plain LWE and SIS are not covered. This summary is based on the paper's abstract, overview and limitation sections, not its full proofs.",
+      "learningPoints": [
+        "The extra algebraic structure that makes module and ideal lattices efficient for encryption is what these quantum algorithms exploit; unstructured LWE gets no speed-up from this work.",
+        "A better asymptotic growth rate is not a practical break: the paper estimates some steps for ML-KEM-512 would run on lattices of rank above 2^10400.",
+        "Module-LWE's hardness depends on the noise-to-modulus ratio; the algorithms need small noise relative to the modulus and exclude noise rates of about 1/sqrt(n) and above.",
+        "Results like this strengthen the case for crypto-agility, building systems that can switch algorithms if theory keeps advancing, even when deployed standards are not affected today."
+      ],
+      "addedAt": "2026-12-04",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
