@@ -5,6 +5,9 @@ on:
     branches: [master, main]
   pull_request:
     branches: [master, main]
+  # Lets the "Sync knowledge base" workflow start CI on its PR branch: pull
+  # requests opened with GITHUB_TOKEN do not trigger pull_request runs.
+  workflow_dispatch:
 
 jobs:
   contracts:

@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: kb-pull
@@ -68,3 +69,7 @@ jobs:
             gh pr create --head "$branch" --title "Sync knowledge base" \
               --body "Automated pull of \`homiehouse/articles.json\` from auntiehomie/knowledge-base. Review the new or changed articles before merging; merging deploys them to the Learn Hub and the hourly kb-sync."
           fi
+          # Pushes and PRs made with GITHUB_TOKEN do not start other workflows,
+          # but workflow_dispatch does. Run CI on the branch so its checks show
+          # on the PR's head commit.
+          gh workflow run ci.yml --ref "$branch"
