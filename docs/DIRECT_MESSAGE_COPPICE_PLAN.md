@@ -34,7 +34,7 @@ commit `af46f04` (initial commit, Nov 27, 2026), MIT or Apache-2.0.
 | Safari and iOS not tested            | Only Chromium and Node have run the module. Firefox, Safari, storage quotas and eviction are listed as remaining work.                                                                                                                                                                                  | Most of our traffic is the iPhone PWA. We have to prove OPFS sync handles, Web Locks and the 8.3 MB module work in installed iOS PWAs before anyone relies on them.                                                           |
 | Web key storage is weaker            | Any script running on our origin can use the master key (through XSS, a compromised dependency, or an extension). Restoring all of the origin's storage isn't detected. Evicted storage means a lost device.                                                                                            | We need a strict CSP on `/messages`, ideally a separate messaging origin with few dependencies, plus `navigator.storage.persist()` and a recovery flow for lost devices.                                                      |
 | Owner availability                   | A conversation's owner (the device that created it) answers governance requests only while its page is open. Background hosting needs Web Push wakes.                                                                                                                                                   | One-to-one chats can send asynchronously from cached membership (`sync_before_send: false`), but changing devices waits for the owner. We'd need a push wake for owners.                                                      |
-| Another recovery phrase              | The account root comes from a BIP39 seed. Users sign in with Farcaster, and their wallets won't hand us a seed.                                                                                                                                                                                         | We have to generate a messaging recovery phrase on the device, show it once, and make clear that losing it means new device enrollment, not recovered history.                                                                |
+| Another recovery phrase              | The account root comes from a BIP39 seed. Users sign in with Farcaster, and their wallets won't hand us a seed.                                                                                                                                                                                         | Default to passkey-encrypted backup plus a wallet-signed binding (see Recovery and identity). A phrase stays optional.                                                                                                        |
 | Size                                 | 8.3 MB (2.4 MB gzip) and about 0.5 s to start in Node.                                                                                                                                                                                                                                                  | Load it only on `/messages`, from the service worker cache.                                                                                                                                                                   |
 
 We couldn't build the WebAssembly module here: the session couldn't download Rust's
@@ -52,6 +52,29 @@ We couldn't build the WebAssembly module here: the session couldn't download Rus
 | Delivery and owner routes                       | A delivery service that is credential-free and cross-origin isolated (Atomics fetch, no cookies). It's ours, next to the Hypersnap node, or Quilibrium's if they allow it.                                                                               |
 | First contact                                   | Each device publishes an introduction offer through `/api/dm`. A sender's first message uses it, and the recipient accepts or blocks it (consent).                                                                                                       |
 | Message bytes                                   | Opaque to Coppice. Our format is versioned JSON `{v:1, kind:'text', body, sentAt}`, with replies and reactions added later.                                                                                                                              |
+
+## Recovery and identity
+
+The Coppice recovery phrase restores the messaging **identity**: contacts keep recognizing
+you, and you can add devices. It does not restore **messages**. History lives only on
+devices and moves to a new device only through a history grant from a device that has it.
+
+Users sign in with a wallet signature (SIWE), which proves control of an address but
+gives us no secret to rebuild keys from. So we split the jobs:
+
+| Job                                                     | Mechanism                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prove the messaging identity belongs to this person     | The wallet signs a binding of `{fid, address, coppiceAccount, rootPublicKey, deployment}`. Clients verify it against the address and FID they already know.                                                                                                                      |
+| Restore the identity without a written phrase (default) | The phrase is generated on the device and encrypted with a passkey-derived key (WebAuthn PRF). Only the ciphertext is stored on our server. On iPhone the passkey syncs through iCloud Keychain, so restoring takes Face ID. Needs PRF support, which goes on the iOS test list. |
+| A paper backup for people who want one                  | An optional "Show my recovery phrase" screen.                                                                                                                                                                                                                                    |
+| Total loss (no phrase, passkey or device)               | Set messaging up again and sign a new binding with the same wallet. Contacts see "set up messaging again, confirmed by their wallet" instead of an unexplained key change. Old history is gone.                                                                                  |
+
+**Not used:** deriving the seed from a wallet signature. Any site that gets the user to
+sign the same message would get their messaging identity. Smart wallets and passkey
+wallets also don't produce the same signature twice, so the phrase couldn't be rebuilt.
+
+UI copy has to say plainly that old messages live on your devices (keep two if history
+matters), and that a total loss means a fresh start.
 
 ## Phased plan
 
