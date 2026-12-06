@@ -58,7 +58,8 @@ export async function GET(req: NextRequest) {
     alertsByUser.set(row.user_fid, set);
   }
   // Muted accounts never trigger a push, even for belled authors.
-  const mutesByUser = await mutedAccountsByUser(userFids);
+  const mutesByUser = await mutedAccountsByUser(userFids).catch(() => null);
+  if (!mutesByUser) return NextResponse.json({ error: "Mute preferences unavailable" }, { status: 503 });
   const authorCasts = new Map<number, Promise<unknown[]>>();
   const castsBy = (authorFid: number) => {
     if (!authorCasts.has(authorFid)) authorCasts.set(authorFid, fetchCastsByFid(authorFid, 10));

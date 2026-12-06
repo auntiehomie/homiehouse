@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyFarcasterSignerAuth } from '@/lib/auth';
 import { AuthError } from '@/lib/errors';
 import { rateLimit } from '@/lib/ratelimit';
-import { countMutedAccounts, listMutedAccounts, MAX_MUTES, muteAccount, parseMutedAccountInput, unmuteAccount } from '@/lib/mutes';
+import { listMutedAccounts, MAX_MUTES, muteAccount, parseMutedAccountInput, unmuteAccount } from '@/lib/mutes';
 
 const noStore = { 'Cache-Control': 'private, no-store' };
 
@@ -34,10 +34,11 @@ export async function POST(req: NextRequest) {
     const account = parseMutedAccountInput(await req.json().catch(() => null));
     if (!account) return NextResponse.json({ error: 'A valid account FID is required' }, { status: 400 });
     if (account.fid === fid) return NextResponse.json({ error: "You can't mute yourself" }, { status: 400 });
-    if (await countMutedAccounts(fid) >= MAX_MUTES) {
+    const muted = await muteAccount(fid, account);
+    if (!muted) {
       return NextResponse.json({ error: `You can mute up to ${MAX_MUTES} accounts` }, { status: 409 });
     }
-    return NextResponse.json({ account: await muteAccount(fid, account) }, { headers: noStore });
+    return NextResponse.json({ account: muted }, { headers: noStore });
   } catch (error) { return fail(error, 'POST'); }
 }
 

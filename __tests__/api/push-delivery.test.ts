@@ -67,3 +67,10 @@ it('never pushes for muted accounts, even belled ones', async () => {
  expect(mutedAccountsByUser).toHaveBeenCalledWith([12]);
  expect(safeFetchPublicUrl).not.toHaveBeenCalled();
 });
+
+it('defers delivery before claiming subscriptions when mute lookup fails', async () => {
+ mutedAccountsByUser.mockRejectedValueOnce(new Error('unavailable'));
+ expect((await GET(new NextRequest('http://localhost/api/push/check-notifications'))).status).toBe(503);
+ expect(safeFetchPublicUrl).not.toHaveBeenCalled();
+ expect(query.mock.calls.some(([sql]) => /UPDATE push_subscriptions/i.test(sql))).toBe(false);
+});

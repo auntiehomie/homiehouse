@@ -182,6 +182,26 @@ export async function getInteractionCircle(viewerFid: number): Promise<CircleMem
 export const MIN_CIRCLE_SIZE = 3;
 const PER_MEMBER = 15;
 
+// Shared across concurrent feed requests on this worker.
+const memberPages = new Map<number, { casts: any[]; until: number }>();
+const pendingPages = new Map<number, Promise<any[]>>();
+async function memberPage(fid: number) {
+  const cached = memberPages.get(fid);
+  if (cached && cached.until > Date.now()) return cached.casts;
+  const pending = pendingPages.get(fid);
+  if (pending) return pending;
+  if (pendingPages.size >= 12) throw new Error('Circle feed busy');
+  const read = fetchUserCastsPage(fid, PER_MEMBER).then(page => {
+    const casts = page?.casts ?? [];
+    memberPages.delete(fid);
+    memberPages.set(fid, { casts, until: Date.now() + 30_000 });
+    if (memberPages.size > 512) memberPages.delete(memberPages.keys().next().value!);
+    return casts;
+  }).finally(() => pendingPages.delete(fid));
+  pendingPages.set(fid, read);
+  return read;
+}
+
 /**
  * Chronological feed of the circle's recent casts. The cursor is the oldest
  * timestamp already shown, so pages never repeat.
@@ -197,7 +217,7 @@ export async function fetchCircleFeed(members: CircleMember[], options: { limit?
   await Promise.all(Array.from({ length: Math.min(6, members.length) }, async () => {
     while (next < members.length) {
       const i = next++;
-      try { pages[i] = (await fetchUserCastsPage(members[i].fid, PER_MEMBER))?.casts ?? []; } catch { pages[i] = []; }
+      try { pages[i] = await memberPage(members[i].fid); } catch { pages[i] = []; }
     }
   }));
 

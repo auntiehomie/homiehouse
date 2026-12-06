@@ -17,6 +17,7 @@ jest.mock('@/lib/hypersnap-signer-auth', () => ({}));
 jest.mock('@/lib/fc-message-builder', () => ({}));
 jest.mock('@/lib/signer-crypto', () => ({}));
 jest.mock('@/lib/db', () => ({ getDb: jest.fn(), sql: jest.fn() }));
+jest.mock('@/lib/mutes', () => ({ mutedAccountsByUser: async () => new Map() }));
 jest.mock('@/lib/hypersnap', () => ({ fetchNotifications: jest.fn() }));
 jest.mock('@/lib/llm', () => ({ getLLMProviders: jest.fn() }));
 jest.mock('@/lib/safe-public-fetch', () => ({ safeFetchPublicUrl: jest.fn() }));
