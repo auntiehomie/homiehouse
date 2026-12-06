@@ -35,6 +35,10 @@
     {
       "path": "/api/agent/x-mention",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/agent/course-cast",
+      "schedule": "10 * * * *"
     }
   ]
 }
