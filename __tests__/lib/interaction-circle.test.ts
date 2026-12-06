@@ -73,11 +73,12 @@ describe('fetchCircleFeed', () => {
     const second = await fetchCircleFeed(members, { limit: 4, cursor: first.cursor });
     expect(second.casts.map(c => c.hash)).toEqual(['1-2', '2-2']);
     expect(second.cursor).toBeNull();
+    expect(casts).toHaveBeenCalledTimes(2);
   });
   it('drops casts from non-members and survives member fetch failures', async () => {
     casts.mockReset();
-    casts.mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce({ casts: [{ hash: 'x', timestamp: iso(1), author: { fid: 50 } }, { hash: 'y', timestamp: iso(1), author: { fid: 2 } }] });
-    const result = await fetchCircleFeed([{ fid: 1, score: 1, counts: {} }, { fid: 2, score: 1, counts: {} }]);
+    casts.mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce({ casts: [{ hash: 'x', timestamp: iso(1), author: { fid: 50 } }, { hash: 'y', timestamp: iso(1), author: { fid: 102 } }] });
+    const result = await fetchCircleFeed([{ fid: 101, score: 1, counts: {} }, { fid: 102, score: 1, counts: {} }]);
     expect(result.casts.map(c => c.hash)).toEqual(['y']);
   });
 });
