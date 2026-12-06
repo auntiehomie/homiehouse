@@ -1,4 +1,5 @@
-import LessonCardDeck from "@/components/learning/LessonCardDeck";
+import CourseModes from "@/components/learning/CourseModes";
+import { lessonHook, quickLesson } from "@/lib/quick-lesson";
 import { withUtm } from "@/lib/share-links";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -137,21 +138,36 @@ export default async function PublicLessonPage({
           />
         </header>
 
-        <LessonCardDeck
-          deckId={lesson.module.id}
+        <CourseModes
+          courseId={lesson.module.id}
           title={lesson.module.title}
-          lesson={lesson}
+          minutes={lesson.module.estimatedMinutes}
+          fullLesson={lesson}
+          quickLesson={quickLesson(lesson)}
           options={{
             objectives: lesson.module.objectives,
             whyItMatters: lesson.module.whyItMatters,
             isNetworkState: lesson.module.tags.includes("network-states"),
+            hook: lessonHook(lesson),
           }}
+          quickOptions={{
+            isNetworkState: lesson.module.tags.includes("network-states"),
+            hook: lessonHook(lesson),
+          }}
+          quickExtra={
+            <CourseShareCallout
+              variant="compact"
+              courseId={lesson.module.id}
+              title={lesson.module.title}
+              path={`/learn/library/${slug}`}
+            />
+          }
           summaryDisclaimer={
             lesson.module.tags.includes("network-states")
               ? "Proposals and critiques are attributed perspectives. Examples are fictional exercises; evaluate the reasoning without having to agree with an author."
               : "Educational content only, not individualized financial advice. Verify current information and never risk essential funds."
           }
-          finish={
+          fullFinish={
             <div className="flex flex-col gap-3">
               <p className="m-0 leading-7 text-[var(--muted-on-dark)]">
                 {lesson.summary}
