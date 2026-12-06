@@ -13,7 +13,20 @@ export type AnimatedActor = {
     | "lock"
     | "phone"
     | "phrase"
-    | "network";
+    | "network"
+    | "ballot"
+    | "people"
+    | "ownership"
+    | "multisig"
+    | "link"
+    | "warning"
+    | "agent"
+    | "vault"
+    | "gavel"
+    | "globe"
+    | "server"
+    | "clock"
+    | "spark";
 };
 export type ActorState = {
   id: string;
@@ -30,7 +43,7 @@ export type LessonStoryboard = {
   frames: { narration: string; states: ActorState[] }[];
 };
 
-export const STORYBOARD_INSTRUCTIONS = `Use layout "storyboard" to explain the mechanism of the exact card text through a timed animation. Return {source,layout,actors,frames}. source copies the complete input text verbatim. actors is 2-6 objects {id,label,shape}, label at most 36 characters, shape coin|block|person|document|shield|bar|wallet|key|lock|phone|phrase|network. Pick the shape that literally matches the thing: wallet for a wallet, key for private keys or signing authority, phrase for a recovery or seed phrase, lock for cold storage or locked access, phone for an app or device, network for a blockchain, nodes or validators; use block only for an actual block of transactions. frames is 3-6 ordered objects {narration,states}. Narration at most 220 characters explains what changes and why, grounded in the input. Every frame states every actor as {id,x,y,amount,visible,tone}. x is 8-92, y is 15-80, amount is 1-5, visible is boolean, tone neutral|good|bad. Demonstrate every point in the card with meaningful motion and state changes: transactions travel, competing spends are rejected, copies distribute, documents transform, costs accumulate, permissions block an action. Use spatial relationships and object quantities, not a row of boxes with changing words. Each consecutive frame must change position, amount, or visibility of an actor. For bars amount controls height. Amounts are illustrative, never invented real measurements. End with the outcome and its reason. Never invent facts or promise outcomes that the text does not support. No code, URLs or markup.`;
+export const STORYBOARD_INSTRUCTIONS = `Use layout "storyboard" to explain the mechanism of the exact card text through a timed animation. Return {source,layout,actors,frames}. source copies the complete input text verbatim. actors is 2-6 objects {id,label,shape}, label at most 36 characters, shape coin|block|person|document|shield|bar|wallet|key|lock|phone|phrase|network|ballot|people|ownership|multisig|link|warning|agent|vault|gavel|globe|server|clock|spark. Pick the shape that literally matches the thing: wallet for a wallet, key for private keys or signing authority, multisig for shared or threshold signing, phrase for a recovery or seed phrase, ballot for votes, proposals or elections, ownership for holding tokens or a stake, people for a community, members or a DAO, person for one individual, link for coordination or agreement between parties, warning for a scam, attack or risk, agent for an AI agent or bot, vault for a treasury or reserve, gavel for rules or governance, globe for a country, state or territory, server for an API or service, clock for time or delays, lock for locked access, phone for an app or device, network for a blockchain, nodes, validators or decentralization, document for a contract or record, coin for money or tokens. Use bar only for a measured quantity such as a cost, fee, rate, supply or vote count; never for an idea. Use block only for an actual block of transactions. Use spark only when nothing else fits. Give each actor a different shape unless they are the same kind of thing. frames is 3-6 ordered objects {narration,states}. Narration at most 220 characters explains what changes and why, grounded in the input. Every frame states every actor as {id,x,y,amount,visible,tone}. x is 8-92, y is 15-80, amount is 1-5, visible is boolean, tone neutral|good|bad. Demonstrate every point in the card with meaningful motion and state changes: transactions travel, competing spends are rejected, copies distribute, documents transform, costs accumulate, permissions block an action. Use spatial relationships and object quantities, not a row of boxes with changing words. Each consecutive frame must change position, amount, or visibility of an actor. For bars amount controls height. Amounts are illustrative, never invented real measurements. End with the outcome and its reason. Never invent facts or promise outcomes that the text does not support. No code, URLs or markup.`;
 
 export function normalizeStoryboard(
   value: Record<string, unknown>,
@@ -204,6 +217,19 @@ const SHAPES: AnimatedActor["shape"][] = [
   "phone",
   "phrase",
   "network",
+  "ballot",
+  "people",
+  "ownership",
+  "multisig",
+  "link",
+  "warning",
+  "agent",
+  "vault",
+  "gavel",
+  "globe",
+  "server",
+  "clock",
+  "spark",
 ];
 const TONES: ActorState["tone"][] = ["neutral", "good", "bad"];
 
