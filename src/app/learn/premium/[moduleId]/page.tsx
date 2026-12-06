@@ -387,7 +387,10 @@ export default function PremiumModulePage() {
             summary: module.summary ?? "",
             quiz: module.quiz ?? [],
           }}
-          options={{ whyItMatters: module.whyItMatters }}
+          options={{
+            whyItMatters: module.whyItMatters,
+            hook: module.quiz?.[0],
+          }}
           summaryDisclaimer="Educational content only, not individualized financial advice. Verify current information and never risk essential funds."
           finish={
             <>
