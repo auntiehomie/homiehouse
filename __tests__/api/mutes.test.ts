@@ -21,11 +21,11 @@ beforeEach(() => {
   mockSql.mockResolvedValue([]);
   auth.mockReset();
   auth.mockResolvedValue(123);
-  (getSql as jest.Mock).mockReturnValue(mockSql);
+  (getSql as jest.Mock).mockReturnValue(Object.assign(mockSql, { transaction: (queries: Promise<unknown>[]) => Promise.all(queries) }));
 });
 
 it('lists the signed-in user\'s muted accounts with a read session', async () => {
-  mockSql.mockResolvedValueOnce([]).mockResolvedValueOnce([row]);
+  mockSql.mockResolvedValueOnce([row]);
   const res = await GET(req('GET'));
   expect(res.status).toBe(200);
   expect(auth).toHaveBeenCalledWith(expect.anything(), 'read:all');
@@ -35,7 +35,6 @@ it('lists the signed-in user\'s muted accounts with a read session', async () =>
 it('mutes an account for the authenticated FID only', async () => {
   mockSql.mockImplementation(async (strings: TemplateStringsArray) => {
     const text = strings.join('?');
-    if (text.includes('COUNT(*)')) return [{ n: 0 }];
     if (text.includes('INSERT INTO muted_accounts')) return [row];
     return [];
   });
@@ -49,7 +48,7 @@ it('mutes an account for the authenticated FID only', async () => {
 it('rejects invalid FIDs, self-mutes and full lists', async () => {
   expect((await POST(req('POST', { fid: 'abc' }))).status).toBe(400);
   expect((await POST(req('POST', { fid: 123 }))).status).toBe(400);
-  mockSql.mockImplementation(async (strings: TemplateStringsArray) => strings.join('?').includes('COUNT(*)') ? [{ n: 1000 }] : []);
+  mockSql.mockImplementation(async (strings: TemplateStringsArray) => []);
   expect((await POST(req('POST', { fid: 789 }))).status).toBe(409);
 });
 
