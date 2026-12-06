@@ -10,6 +10,8 @@ This is for private messages, not public casts. Publishing ciphertext as a publi
 
 ## Design decisions
 
+> **December 2026:** Quilibrium's Coppice client is the leading candidate for the engine behind rules 1–4. See [DIRECT_MESSAGE_COPPICE_PLAN.md](DIRECT_MESSAGE_COPPICE_PLAN.md) for what fits, what blocks shipping (it is unaudited), and the phased plan.
+
 1. **Use a reviewed messaging protocol.** For 1:1 asynchronous sessions, evaluate a maintained Signal Protocol implementation (asynchronous prekey setup plus Double Ratchet). For group conversations, evaluate MLS (RFC 9420). Do not implement a new ratchet or cipher in Homiehouse. Choose a browser-compatible implementation only after checking maintenance, audit history, licensing, and support for secure key storage.
 2. **Keep identity and encryption keys separate.** A wallet/custody identity may authorize a device's public encryption key, but existing cast-signing keys must not be repurposed as encryption keys. Device private keys and ratchet state remain on-device.
 3. **Make device enrollment explicit and verifiable.** Each device gets its own encryption identity and prekeys. Device records bind account ID, device ID, public identity key, signed prekey, expiry, and protocol version. The account's verified identity key signs enrollment/revocation records. A key transparency log or equivalent append-only audit is required to detect silent key substitution; users can compare a QR safety code when higher assurance is needed.
@@ -43,14 +45,14 @@ This is for private messages, not public casts. Publishing ciphertext as a publi
 
 ## Threat model
 
-| Threat | Expected protection | Remaining exposure |
-| --- | --- | --- |
-| Curious or compromised relay/storage node | Cannot read or alter authenticated ciphertext without detection; cannot derive message keys | Can see routing metadata, withhold, delay, replay, or delete its copies |
-| Network observer | Message body and attachments remain encrypted in transit and at rest | Timing, size, IP/network endpoints, and public routing data may identify relationships |
-| Malicious or compromised key directory | Signed enrollment records and transparency checks make substitution detectable | First-contact verification and compromised account identity keys remain risks |
-| Stolen or malware-infected device | Ratchets can limit exposure of past/future messages after key evolution and revocation | Plaintext visible on a compromised device; copied messages cannot be recalled |
-| Malicious recipient | No confidentiality guarantee against an intended recipient | Recipient can screenshot, export, or forward plaintext |
-| Account/service ban or relay outage | Multiple relays and local encrypted exports can preserve some access | No protocol can force a relay to serve data or prevent network-level censorship |
+| Threat                                    | Expected protection                                                                         | Remaining exposure                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Curious or compromised relay/storage node | Cannot read or alter authenticated ciphertext without detection; cannot derive message keys | Can see routing metadata, withhold, delay, replay, or delete its copies                |
+| Network observer                          | Message body and attachments remain encrypted in transit and at rest                        | Timing, size, IP/network endpoints, and public routing data may identify relationships |
+| Malicious or compromised key directory    | Signed enrollment records and transparency checks make substitution detectable              | First-contact verification and compromised account identity keys remain risks          |
+| Stolen or malware-infected device         | Ratchets can limit exposure of past/future messages after key evolution and revocation      | Plaintext visible on a compromised device; copied messages cannot be recalled          |
+| Malicious recipient                       | No confidentiality guarantee against an intended recipient                                  | Recipient can screenshot, export, or forward plaintext                                 |
+| Account/service ban or relay outage       | Multiple relays and local encrypted exports can preserve some access                        | No protocol can force a relay to serve data or prevent network-level censorship        |
 
 Out of scope for this draft: anonymity, traffic-analysis resistance, disappearing-message guarantees, verified group membership UX, spam prevention without plaintext inspection, and legal/operational retention requirements.
 
