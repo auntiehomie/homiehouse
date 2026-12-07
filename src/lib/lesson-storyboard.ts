@@ -36,14 +36,62 @@ export type ActorState = {
   visible: boolean;
   tone: "neutral" | "good" | "bad";
 };
+/** Something travelling from one actor to another during a frame (a request, data, a vote, payment). */
+export type ActorFlow = { from: string; to: string };
+export type StoryboardFrame = {
+  narration: string;
+  states: ActorState[];
+  flows?: ActorFlow[];
+};
 export type LessonStoryboard = {
   source: string;
   layout: "storyboard";
   actors: AnimatedActor[];
-  frames: { narration: string; states: ActorState[] }[];
+  frames: StoryboardFrame[];
 };
 
-export const STORYBOARD_INSTRUCTIONS = `Use layout "storyboard" to explain the mechanism of the exact card text through a timed animation. Return {source,layout,actors,frames}. source copies the complete input text verbatim. actors is 2-6 objects {id,label,shape}, label at most 36 characters, shape coin|block|person|document|shield|bar|wallet|key|lock|phone|phrase|network|ballot|people|ownership|multisig|link|warning|agent|vault|gavel|globe|server|clock|spark. Pick the shape that literally matches the thing: wallet for a wallet, key for private keys or signing authority, multisig for shared or threshold signing, phrase for a recovery or seed phrase, ballot for votes, proposals or elections, ownership for holding tokens or a stake, people for a community, members or a DAO, person for one individual, link for coordination or agreement between parties, warning for a scam, attack or risk, agent for an AI agent or bot, vault for a treasury or reserve, gavel for rules or governance, globe for a country, state or territory, server for an API or service, clock for time or delays, lock for locked access, phone for an app or device, network for a blockchain, nodes, validators or decentralization, document for a contract or record, coin for money or tokens. Use bar only for a measured quantity such as a cost, fee, rate, supply or vote count; never for an idea. Use block only for an actual block of transactions. Use spark only when nothing else fits. Give each actor a different shape unless they are the same kind of thing. frames is 3-6 ordered objects {narration,states}. Narration at most 220 characters explains what changes and why, grounded in the input. Every frame states every actor as {id,x,y,amount,visible,tone}. x is 8-92, y is 15-80, amount is 1-5, visible is boolean, tone neutral|good|bad. Demonstrate every point in the card with meaningful motion and state changes: transactions travel, competing spends are rejected, copies distribute, documents transform, costs accumulate, permissions block an action. Use spatial relationships and object quantities, not a row of boxes with changing words. Each consecutive frame must change position, amount, or visibility of an actor. For bars amount controls height. Amounts are illustrative, never invented real measurements. End with the outcome and its reason. Never invent facts or promise outcomes that the text does not support. No code, URLs or markup.`;
+const MAX_FLOWS = 3;
+
+/**
+ * Keep only flows between two different actors that are both on stage in this
+ * frame. A bad flow is dropped rather than failing the whole animation.
+ */
+function cleanFlows(
+  raw: unknown,
+  states: ActorState[],
+  mapId: (id: string) => string | undefined = (id) => id,
+): ActorFlow[] | undefined {
+  if (!Array.isArray(raw)) return;
+  const flows: ActorFlow[] = [];
+  for (const item of raw) {
+    if (flows.length >= MAX_FLOWS) break;
+    if (!item || typeof item !== "object") continue;
+    const f = item as Record<string, unknown>;
+    const fromRaw =
+      typeof f.from === "string" || typeof f.from === "number"
+        ? String(f.from)
+        : "";
+    const toRaw =
+      typeof f.to === "string" || typeof f.to === "number" ? String(f.to) : "";
+    const from = mapId(fromRaw);
+    const to = mapId(toRaw);
+    if (!from || !to || from === to) continue;
+    const a = states.find((s) => s.id === from);
+    const b = states.find((s) => s.id === to);
+    if (!a?.visible || !b?.visible) continue;
+    if (flows.some((x) => x.from === from && x.to === to)) continue;
+    flows.push({ from, to });
+  }
+  return flows.length ? flows : undefined;
+}
+
+export const STORYBOARD_INSTRUCTIONS = `Use layout "storyboard" to explain the mechanism of the exact card text through a timed animation that a learner could follow with the sound off. Return {source,layout,actors,frames}. source copies the complete input text verbatim.
+
+ACTORS: 2-5 objects {id,label,shape}, label at most 36 characters. Each actor is a concrete thing the card names (a node, a file, a wallet, a vote), never an outcome or a quality: show "verified", "rejected" or "secure" with tone on the actor it happens to, not as an extra actor. shape is coin|block|person|document|shield|bar|wallet|key|lock|phone|phrase|network|ballot|people|ownership|multisig|link|warning|agent|vault|gavel|globe|server|clock|spark. Pick the shape that literally matches the thing: server for one node, computer, peer, API or service; network only for a whole blockchain, peer-to-peer network or set of validators; document for a file, record, contract, request or piece of content; block for data chunks or an actual block of transactions; wallet for a wallet; key for private keys or signing authority; lock for a hash, fingerprint, check or locked access; multisig for shared or threshold signing; phrase for a recovery or seed phrase; ballot for votes, proposals or elections; ownership for holding tokens or a stake; people for a community, members or a DAO; person for one individual; link for coordination or agreement between parties; warning for a scam, attack or risk; agent for an AI agent or bot; vault for a treasury or reserve; gavel for rules or governance; globe for a country, state or territory; clock for time or delays; phone for an app or device; coin for money or tokens; shield only for a protection the card names. Use bar only for a measured quantity such as a cost, fee, rate, supply or vote count; never for an idea. Use spark only when nothing else fits. Never give two actors the same shape unless they are the same kind of thing.
+
+LAYOUT: place actors so the picture reads as the process, in the order things happen: the starting actor on the left (x 12-25), the destination or result on the right (x 75-88), anything in between in the middle. Keep related actors on one row (same y) unless something moves up or down for a reason. Leave at least 22 units of x between actors on the same row.
+
+FRAMES: 3-5 ordered objects {narration,states,flows}. One frame = one step of the card, in the card's order. Narration at most 160 characters says what happens in this step and why, in plain words grounded in the input. Every frame states every actor as {id,x,y,amount,visible,tone}: x is 8-92, y is 15-80, amount is 1-5, visible is boolean, tone neutral|good|bad. Reveal actors progressively: an actor is visible only from the frame where it first matters, so the first frame shows just the starting point. flows is 0-3 objects {from,to} with actor ids, drawn as an arrow with something travelling along it: use one whenever something passes between actors in that step (a request goes out, data comes back, a vote is cast, payment is sent). Both actors in a flow must be visible. Each consecutive frame must change position, amount or visibility of an actor, or add a flow; move an actor only when the thing itself moves. For bars amount controls height; otherwise amount is how many copies or pieces there are. Amounts are illustrative, never invented real measurements. The last frame shows the outcome and its reason with tone. Never invent facts or promise outcomes the text does not support. No code, URLs or markup.`;
 
 export function normalizeStoryboard(
   value: Record<string, unknown>,
@@ -130,10 +178,16 @@ export function normalizeStoryboard(
           s.amount !== p.amount ||
           s.visible !== p.visible
         );
-      })
+      }) &&
+      !cleanFlows(frame.flows, states)
     )
       return;
-    frames.push({ narration: frame.narration, states });
+    const flows = cleanFlows(frame.flows, states);
+    frames.push(
+      flows
+        ? { narration: frame.narration, states, flows }
+        : { narration: frame.narration, states },
+    );
   }
   return { source: value.source, layout: "storyboard", actors, frames };
 }
@@ -390,10 +444,12 @@ export function repairStoryboard(
         tone,
       };
     });
+    const flows = cleanFlows(f.flows, states, (id) => idMap.get(id));
     // A frame that changes nothing on stage would stall the animation; keep
     // its narration by folding it into the previous frame instead.
     if (
       previous &&
+      !flows &&
       !states.some((s) => {
         const p = previous.states.find((ps) => ps.id === s.id)!;
         return (
@@ -408,7 +464,7 @@ export function repairStoryboard(
         previous.narration = `${previous.narration} ${narration}`;
       continue;
     }
-    frames.push({ narration, states });
+    frames.push(flows ? { narration, states, flows } : { narration, states });
   }
   if (frames.length < 3) return;
   return normalizeStoryboard(
