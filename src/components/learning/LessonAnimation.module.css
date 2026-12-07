@@ -15,7 +15,16 @@
 .controls button:disabled { opacity:.4; cursor:default; }
 .controls button:focus-visible { outline:3px solid #34d399; outline-offset:2px; }
 .controls small { margin-left:auto; }
-@media(prefers-reduced-motion:reduce) { .actor,.bar { transition:none; } .quantity i, .moving::before { animation:none; } }
+.flows { position:absolute; inset:0; pointer-events:none; z-index:2; overflow:visible; }
+.flowPath { fill:none; stroke:#c4b8ff; stroke-width:2.5; stroke-dasharray:6 6; stroke-linecap:round; opacity:.85; animation:flowDash 1s linear infinite; }
+.flows g { animation:flowIn .4s ease-out 1.1s both; }
+@keyframes flowIn { from { opacity:0; } to { opacity:1; } }
+.flowDot { fill:#34d399; filter:drop-shadow(0 0 4px #34d399); }
+.resting { filter:saturate(.4); }
+.resting > *:not(span) { opacity:.45; }
+.resting span { opacity:.7; }
+@keyframes flowDash { to { stroke-dashoffset:-12; } }
+@media(prefers-reduced-motion:reduce) { .actor,.bar { transition:none; } .quantity i, .moving::before, .flowPath, .flows g { animation:none; } .flowDot { display:none; } }
 @media(max-width:480px) { .stage { height:270px; } .narration { min-height:0; font-size:14px; margin:10px 0; } .controls button { min-height:40px; padding:6px 12px; } }
 @media(max-width:380px) { .animation { padding:10px; } .stage { height:220px; } .actor { min-width:56px; max-width:88px; } }
 

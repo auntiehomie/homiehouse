@@ -109,6 +109,61 @@ export default function LessonAnimation({ plan }: { plan: LessonStoryboard }) {
     );
     return new Map([...hidden, ...resolved]);
   }, [metrics, frame, plan.actors, compact]);
+  // Arrows for anything travelling between actors in this frame, measured
+  // from icon centre to icon centre and trimmed so they don't cover the icons.
+  const iconHalf = compact ? 17 : 22;
+  const flowLines = (frame.flows ?? []).flatMap((flow, i) => {
+    const a = positions?.get(flow.from);
+    const b = positions?.get(flow.to);
+    const fromActor = plan.actors.find((actor) => actor.id === flow.from);
+    const toActor = plan.actors.find((actor) => actor.id === flow.to);
+    if (!a || !b || !fromActor || !toActor) return [];
+    const centre = (p: { x: number; y: number }, actor: AnimatedActor) => ({
+      x: p.x,
+      y: drawsAsBar(actor) ? p.y - 20 : p.y + iconHalf,
+    });
+    const start = centre(a, fromActor);
+    const end = centre(b, toActor);
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const length = Math.hypot(dx, dy);
+    const trim = iconHalf + 10;
+    if (length < trim * 2 + 8) return [];
+    const ux = dx / length;
+    const uy = dy / length;
+    // Curve slightly so a request and its reply between the same pair don't overlap.
+    const bend = 18;
+    const x1 = start.x + ux * trim;
+    const y1 = start.y + uy * trim;
+    const x2 = end.x - ux * trim;
+    const y2 = end.y - uy * trim;
+    const cx = (x1 + x2) / 2 - uy * bend;
+    const cy = (y1 + y2) / 2 + ux * bend;
+    return [
+      {
+        key: `${index}-${i}-${flow.from}-${flow.to}`,
+        d: `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`,
+      },
+    ];
+  });
+  // Actors taking part in this step stay bright; the rest step back.
+  const active = new Set<string>();
+  for (const flow of frame.flows ?? []) {
+    active.add(flow.from);
+    active.add(flow.to);
+  }
+  for (const state of frame.states) {
+    const before = previous?.states.find((s) => s.id === state.id);
+    if (
+      !before ||
+      before.tone !== state.tone ||
+      before.amount !== state.amount ||
+      before.visible !== state.visible ||
+      before.x !== state.x ||
+      before.y !== state.y
+    )
+      active.add(state.id);
+  }
   return (
     <section
       className={styles.animation}
@@ -121,6 +176,44 @@ export default function LessonAnimation({ plan }: { plan: LessonStoryboard }) {
         className={`${styles.stage} ${compact ? styles.compact : ""}`}
         aria-hidden="true"
       >
+        {metrics && flowLines.length > 0 && (
+          <svg
+            className={styles.flows}
+            width={metrics.width}
+            height={metrics.height}
+            viewBox={`0 0 ${metrics.width} ${metrics.height}`}
+          >
+            <defs>
+              <marker
+                id="lesson-flow-head"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0,0 L10,5 L0,10 z" fill="#c4b8ff" />
+              </marker>
+            </defs>
+            {flowLines.map((line) => (
+              <g key={line.key} data-flow={line.key}>
+                <path
+                  d={line.d}
+                  className={styles.flowPath}
+                  markerEnd="url(#lesson-flow-head)"
+                />
+                <circle r="5" className={styles.flowDot}>
+                  <animateMotion
+                    dur="1.6s"
+                    repeatCount="indefinite"
+                    path={line.d}
+                  />
+                </circle>
+              </g>
+            ))}
+          </svg>
+        )}
         {plan.actors.map((actor) => {
           const state = frame.states.find((state) => state.id === actor.id)!;
           const color =
@@ -168,7 +261,8 @@ export default function LessonAnimation({ plan }: { plan: LessonStoryboard }) {
               }}
               data-actor={actor.id}
               data-changed={changed ? "true" : undefined}
-              className={`${styles.actor} ${moved && state.visible ? styles.moving : ""}`}
+              data-active={active.has(actor.id) ? "true" : undefined}
+              className={`${styles.actor} ${moved && state.visible ? styles.moving : ""} ${state.visible && !active.has(actor.id) ? styles.resting : ""}`}
               style={{
                 left: pos
                   ? pos.x
