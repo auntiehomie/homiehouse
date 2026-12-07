@@ -38,6 +38,14 @@ describe("iconShapeFor", () => {
     expect(icon("Voter", "person")).toBe("ballot");
   });
 
+  it("draws a business branch as a building that can open, not a server", () => {
+    expect(icon("New Branch", "server")).toBe("building");
+    expect(icon("Bank Branch", "block")).toBe("building");
+    expect(icon("Head Office", "server")).toBe("building");
+    expect(icon("Git Branch", "server")).toBe("server");
+    expect(icon("Store of Value", "coin")).toBe("coin");
+  });
+
   it("keeps people as people and unmatched labels as declared", () => {
     expect(icon("Account Holder", "person")).toBe("person");
     expect(icon("Block 101", "block")).toBe("block");

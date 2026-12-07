@@ -67,6 +67,10 @@ const RULES: Array<[RegExp, IconShape]> = [
   ],
   [/\block(ed|s)?\b|password|access control/i, "lock"],
   [/\bphone\b|\bapps?\b|device|browser|extension/i, "phone"],
+  [
+    /^(?![\s\S]*\b(?:git|code|repo|repository|commit|merge)\b)[\s\S]*\b(branch(es)?|offices?|shops?|storefronts?|headquarters|hq|buildings?|outlets?|franchises?|premises)\b/i,
+    "building",
+  ],
   [/\b(api|server|service|endpoint|http|cloud|infrastructure)\b/i, "server"],
   [
     /\b(time|deadline|delay|timelock|wait(ing)?|clock|schedule|duration|period)\b/i,
