@@ -329,6 +329,53 @@ function glyph(shape: IconShape, tone: "neutral" | "good" | "bad") {
         </>
       );
     }
+    case "search":
+      // A magnifying glass sweeps across what it is checking.
+      return (
+        <g className={styles.scan}>
+          <circle cx="20" cy="20" r="12" fill="var(--icon-fill, #121122)" />
+          <path d="M29 29l13 13" strokeWidth="4" />
+          <path d="M14 17a7 7 0 0 1 6-5" strokeWidth="2" />
+        </g>
+      );
+    case "chart":
+      // Axes, then the price line draws in left to right.
+      return (
+        <>
+          <path d="M6 5v37h37" />
+          <path
+            className={styles.trend}
+            d={
+              tone === "bad"
+                ? "M11 14l8 7 6-4 7 11 8 6"
+                : "M11 34l8-9 6 4 7-11 8-6"
+            }
+          />
+        </>
+      );
+    case "bill":
+      // A bill or IOU: a torn-off slip with an amount owed.
+      return (
+        <g className={styles.bob}>
+          <path
+            d="M10 4h28v39l-4.7-3-4.6 3-4.7-3-4.6 3-4.7-3-4.7 3Z"
+            fill="var(--icon-fill, #121122)"
+          />
+          <path className={`${styles.word} ${styles.w1}`} d="M16 13h16" />
+          <path className={`${styles.word} ${styles.w2}`} d="M16 20h10" />
+          <text
+            x="24"
+            y="36"
+            textAnchor="middle"
+            fontSize="13"
+            fontWeight="700"
+            fill="currentColor"
+            stroke="none"
+          >
+            -$
+          </text>
+        </g>
+      );
     case "clock":
       return (
         <>

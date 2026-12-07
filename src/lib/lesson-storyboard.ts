@@ -26,6 +26,9 @@ export type AnimatedActor = {
     | "globe"
     | "server"
     | "building"
+    | "search"
+    | "chart"
+    | "bill"
     | "clock"
     | "spark";
 };
@@ -88,7 +91,7 @@ function cleanFlows(
 
 export const STORYBOARD_INSTRUCTIONS = `Use layout "storyboard" to explain the mechanism of the exact card text through a timed animation that a learner could follow with the sound off. Return {source,layout,actors,frames}. source copies the complete input text verbatim.
 
-ACTORS: 2-5 objects {id,label,shape}, label at most 36 characters. Each actor is a concrete thing the card names (a node, a file, a wallet, a vote), never an outcome or a quality: show "verified", "rejected" or "secure" with tone on the actor it happens to, not as an extra actor. shape is coin|block|person|document|shield|bar|wallet|key|lock|phone|phrase|network|ballot|people|ownership|multisig|link|warning|agent|vault|gavel|globe|server|building|clock|spark. Pick the shape that literally matches the thing: building for a branch, office, store, bank, company or other physical location (never server); server for one node, computer, peer, API or service; network only for a whole blockchain, peer-to-peer network or set of validators; document for a file, record, contract, request or piece of content; block for data chunks or an actual block of transactions; wallet for a wallet; key for private keys or signing authority; lock for a hash, fingerprint, check or locked access; multisig for shared or threshold signing; phrase for a recovery or seed phrase; ballot for votes, proposals or elections; ownership for holding tokens or a stake; people for a community, members or a DAO; person for one individual; link for coordination or agreement between parties; warning for a scam, attack or risk; agent for an AI agent or bot; vault for a treasury or reserve; gavel for rules or governance; globe for a country, state or territory; clock for time or delays; phone for an app or device; coin for money or tokens; shield only for a protection the card names. Use bar only for a measured quantity such as a cost, fee, rate, supply or vote count; never for an idea. Use spark only when nothing else fits. Never give two actors the same shape unless they are the same kind of thing.
+ACTORS: 2-5 objects {id,label,shape}, label at most 36 characters. Each actor is a concrete thing the card names (a node, a file, a wallet, a vote), never an outcome or a quality: show "verified", "rejected" or "secure" with tone on the actor it happens to, not as an extra actor. shape is coin|block|person|document|shield|bar|wallet|key|lock|phone|phrase|network|ballot|people|ownership|multisig|link|warning|agent|vault|gavel|globe|server|building|search|chart|bill|clock|spark. Be literal: each icon must be a picture of the thing itself that a learner would recognise with the label covered, and the label is the plain noun the card uses for it ("New Branch", "Hidden Liabilities", "Financial Records"), never a verb or summary. Pick the shape that literally matches the thing: search for an audit, investigation, inspection, review or due diligence; chart for a price chart, market data or a trend; bill for a debt, liability, loan, obligation or anything owed; building for a branch, office, store, bank, company or other physical location (never server); server for one node, computer, peer, API or service; network only for a whole blockchain, peer-to-peer network or set of validators; document for a file, record, contract, request or piece of content; block for data chunks or an actual block of transactions; wallet for a wallet; key for private keys or signing authority; lock for a hash, fingerprint, check or locked access; multisig for shared or threshold signing; phrase for a recovery or seed phrase; ballot for votes, proposals or elections; ownership for holding tokens or a stake; people for a community, members or a DAO; person for one individual; link for coordination or agreement between parties; warning for a scam, attack or risk; agent for an AI agent or bot; vault for a treasury or reserve; gavel for rules or governance; globe for a country, state or territory; clock for time or delays; phone for an app or device; coin for money or tokens; shield only for a protection the card names. Use bar only for a measured quantity such as a cost, fee, rate, supply or vote count; never for an idea. Use spark only when nothing else fits. Never give two actors the same shape unless they are the same kind of thing.
 
 LAYOUT: place actors so the picture reads as the process, in the order things happen: the starting actor on the left (x 12-25), the destination or result on the right (x 75-88), anything in between in the middle. Keep related actors on one row (same y) unless something moves up or down for a reason. Leave at least 22 units of x between actors on the same row.
 
@@ -284,6 +287,9 @@ const SHAPES: AnimatedActor["shape"][] = [
   "globe",
   "server",
   "building",
+  "search",
+  "chart",
+  "bill",
   "clock",
   "spark",
 ];
