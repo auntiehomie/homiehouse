@@ -267,6 +267,68 @@ function glyph(shape: IconShape, tone: "neutral" | "good" | "bad") {
           ))}
         </>
       );
+    case "building": {
+      // A branch opening: walls go up while it is planned or checked
+      // (neutral), then the lights come on and the door opens (good).
+      // A bad branch stays dark.
+      const open = tone === "good";
+      const dark = tone === "bad";
+      return (
+        <>
+          <path
+            className={open ? undefined : styles.wall}
+            d="M6 44V18L24 6l18 12v26Z"
+            fill="var(--icon-fill, #121122)"
+          />
+          <path d="M3 44h42" />
+          {[
+            [11, 21],
+            [31, 21],
+            [11, 31],
+            [31, 31],
+          ].map(([x, y], i) => (
+            <rect
+              key={`${x}-${y}`}
+              className={
+                dark
+                  ? styles.winDark
+                  : `${open ? styles.winOn : styles.winDim} ${styles["wn" + (i + 1)]}`
+              }
+              x={x}
+              y={y}
+              width="6"
+              height="5"
+              rx="1"
+              strokeWidth="2"
+              fill="currentColor"
+            />
+          ))}
+          <rect
+            x="20.5"
+            y="31"
+            width="7"
+            height="13"
+            rx="1"
+            strokeWidth="2"
+            fill={open ? "currentColor" : "var(--icon-fill, #121122)"}
+            fillOpacity={open ? 0.9 : 1}
+          />
+          {open && (
+            // The door panel swings aside to show the lit doorway.
+            <rect
+              className={styles.door}
+              x="20.5"
+              y="31"
+              width="7"
+              height="13"
+              rx="1"
+              strokeWidth="2"
+              fill="var(--icon-fill, #121122)"
+            />
+          )}
+        </>
+      );
+    }
     case "clock":
       return (
         <>
