@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import LearnClient from '@/app/_page-clients/LearnClient';
 import SentryErrorBoundary from '@/components/SentryErrorBoundary';
-import { CURATED_MODULES } from '@/lib/curated-curriculum';
+import { CURATED_MODULES, NEW_COURSE_IDS, catalogSection } from '@/lib/curated-curriculum';
 import { PREMIUM_TRACKS } from '@/lib/premium-curriculum';
 import type { CourseCatalogItem } from '@/components/learning/CourseCatalog';
 
@@ -59,7 +59,8 @@ export default function LearnPage() {
     estimatedMinutes: module.estimatedMinutes,
     difficulty: module.difficulty,
     tags: module.tags,
-    section: module.tags.includes('ai') ? 'ai' : module.tags.includes('network-states') ? 'network' : 'safety',
+    section: catalogSection(module.tags),
+    isNew: NEW_COURSE_IDS.has(module.id),
   })).concat(PREMIUM_TRACKS.flatMap(track => track.modules.map((module): CourseCatalogItem => ({
     id: module.id,
     title: module.title,

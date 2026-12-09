@@ -10,8 +10,10 @@ export interface CourseCatalogItem {
   estimatedMinutes: number;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   tags: string[];
-  section?: 'ai' | 'safety' | 'network' | 'premium';
+  section?: 'ai' | 'safety' | 'network' | 'creator' | 'defi' | 'frontier' | 'premium';
   href?: string;
+  /** Recently added; shown in "Just added" and badged on its card. */
+  isNew?: boolean;
 }
 
 export type CatalogTrack = 'ai' | 'finance' | 'creator' | 'decentralization' | 'all';
@@ -24,7 +26,7 @@ const TRACKS: Array<{ id: CatalogTrack; icon: string; title: string; summary: st
   { id: 'ai', icon: '🤖', title: 'AI', summary: 'AI agents, language models, and the AI–crypto frontier.' },
   { id: 'finance', icon: '💰', title: 'Finance and DeFi', summary: 'Tokens, decentralized finance, and on-chain systems.' },
   { id: 'creator', icon: '🛠️', title: 'Creator Economy', summary: 'Zora, creator coins, and sustainable ways to build.' },
-  { id: 'decentralization', icon: '🌐', title: 'Decentralization', summary: 'Blockchains, wallets, governance, and decentralized social.' },
+  { id: 'decentralization', icon: '🌐', title: 'Decentralization', summary: 'Blockchains, wallets, nodes, post-quantum security, and decentralized social.' },
   { id: 'all', icon: '✨', title: 'All topics', summary: 'Connect the ideas across the whole ecosystem.' },
 ];
 
@@ -39,17 +41,22 @@ export default function CourseCatalog({
 }) {
   const startHere = courses.find(course => course.id === START_HERE_COURSE_ID)
     ?? courses.find(course => course.difficulty === 'beginner' && !course.href);
-  const aiCourses = courses.filter(course => course.section === 'ai' || course.tags.includes('ai'));
-  const safetyCourses = courses.filter(course => !aiCourses.includes(course) && (course.section ?? (course.tags.includes('network-states') ? 'network' : 'safety')) === 'safety');
-  const networkCourses = courses.filter(course => (course.section ?? (course.tags.includes('network-states') ? 'network' : 'safety')) === 'network');
+  const shelf = (course: CourseCatalogItem) => course.section ?? (course.tags.includes('ai') ? 'ai' : course.tags.includes('network-states') ? 'network' : 'safety');
+  const aiCourses = courses.filter(course => shelf(course) === 'ai');
+  const safetyCourses = courses.filter(course => shelf(course) === 'safety');
+  const networkCourses = courses.filter(course => shelf(course) === 'network');
+  const creatorCourses = courses.filter(course => shelf(course) === 'creator');
+  const defiCourses = courses.filter(course => shelf(course) === 'defi');
+  const frontierCourses = courses.filter(course => shelf(course) === 'frontier');
+  const newCourses = courses.filter(course => course.isNew);
   const premiumCourses = courses.filter(course => course.section === 'premium');
 
-  const renderCourses = (title: string, items: CourseCatalogItem[]) => (
+  const renderCourses = (title: string, items: CourseCatalogItem[], blurb = 'start any course on its own') => items.length > 0 && (
     <section aria-label={title} className="mt-10">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-[var(--text-on-dark)]">{title}</h2>
-          <p className="mt-1 text-sm text-[var(--muted-on-dark)]">{items.length} courses · start any course on its own</p>
+          <p className="mt-1 text-sm text-[var(--muted-on-dark)]">{items.length} {items.length === 1 ? 'course' : 'courses'} · {blurb}</p>
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -60,7 +67,10 @@ export default function CourseCatalog({
             className="group rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 no-underline transition hover:border-[var(--accent)]"
           >
             <div className="flex items-center justify-between gap-3 text-xs capitalize text-[var(--muted-on-dark)]">
-              <span>{course.difficulty}</span>
+              <span className="flex items-center gap-2">
+                {course.isNew && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>}
+                {course.difficulty}
+              </span>
               <span>{course.estimatedMinutes} min</span>
             </div>
             <h3 className="mt-3 font-bold leading-snug text-[var(--text-on-dark)] group-hover:text-[var(--accent)]">{course.title}</h3>
@@ -135,7 +145,11 @@ export default function CourseCatalog({
         </div>
       </section>
 
+      {renderCourses('Just added', newCourses, 'free, beginner-friendly, about 12 minutes each')}
       {renderCourses('AI and agentic economy', aiCourses)}
+      {renderCourses('Post-quantum and decentralized social', frontierCourses)}
+      {renderCourses('Creator economy', creatorCourses)}
+      {renderCourses('DeFi basics', defiCourses)}
       {renderCourses('Crypto safety', safetyCourses)}
       {renderCourses('Network States: proposal and counterpoints', networkCourses)}
       {renderCourses('Premium courses', premiumCourses)}

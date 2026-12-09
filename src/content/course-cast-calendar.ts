@@ -133,4 +133,144 @@ export const COURSE_CAST_CALENDAR: CourseCast[] = [
     followUp:
       "Know someone who just set up their first wallet? Send this their way.",
   },
+  {
+    date: "2027-01-04",
+    course: "post-quantum-basics",
+    text: "Will quantum computers break crypto?\n\nA) Yes, all of it, tomorrow\nB) Some public-key math, once a big enough machine exists\nC) Never, it's all hype\n\nAnswer below. New free lesson 👇",
+    followUp:
+      "B. Signatures like the ones most wallets use are the target. Hashes are far less exposed, and no machine that big exists today.",
+  },
+  {
+    date: "2027-01-05",
+    course: "who-keeps-your-casts",
+    text: "When you cast, who keeps your post?\n\nA) One company's server\nB) Many independent nodes holding signed copies\nC) Nobody, it disappears\n\nHomieHouse runs on its own Hypersnap node. New lesson 👇",
+    followUp:
+      "B. Your cast is a signed message copied across nodes, so no single app can quietly rewrite your history.",
+  },
+  {
+    date: "2027-01-06",
+    course: "how-language-models-answer",
+    text: "A chatbot gives you a confident answer with a source link.\n\nWhat's your next move?\n\nA) Trust it, it cited something\nB) Open the source and check it says that\nC) Ask again until it agrees\n\n👇",
+    followUp:
+      "B. Models can invent sources that look real. Open the link before you act on anything about money or security.",
+  },
+  {
+    date: "2027-01-07",
+    course: "defi-first-swap",
+    text: "Your swap screen says 9% price impact.\n\nWhat does that mean?\n\nA) A 9% network fee\nB) Your trade moves the pool price about 9%\nC) 9% cashback\n\nNew beginner DeFi lesson 👇",
+    followUp:
+      "B. Big trade, small pool. Try a smaller size or a deeper pool, and keep slippage tight.",
+  },
+  {
+    date: "2027-01-08",
+    course: "creator-first-100-fans",
+    text: "Creators: what matters more in year one?\n\nA) 10,000 followers who scroll past\nB) 100 people who show up every week\n\nWe made a free lesson on building your first true fans 👇",
+    followUp:
+      "B. A small group who actually engage is the base every payment model, from tips to subscriptions, depends on.",
+  },
+  {
+    date: "2027-01-11",
+    course: "post-quantum-basics",
+    text: "\"Harvest now, decrypt later\"\n\nSomeone records encrypted data today and waits for a machine that can break it.\n\nThat's why long-lived secrets are moving to post-quantum crypto first. 12-minute lesson 👇",
+    followUp:
+      "NIST finalized its first post-quantum standards in 2024: ML-KEM for key exchange, ML-DSA and SLH-DSA for signatures.",
+  },
+  {
+    date: "2027-01-12",
+    course: "who-keeps-your-casts",
+    text: "Quick account check: how many apps can post as you right now?\n\nEvery app you approved holds a signer. Old ones are like spare keys you forgot about.\n\nReview them in 2 minutes 👇",
+    followUp:
+      "Remove signers for apps you no longer use. It's the decentralized-social version of revoking old token approvals.",
+  },
+  {
+    date: "2027-01-13",
+    course: "defi-first-swap",
+    text: "Two tokens share the same name and ticker. Which is real?\n\nA) The cheaper one\nB) The first search result\nC) The one whose contract address matches the official site\n\n👇",
+    followUp:
+      "C. Anyone can copy a name. Save official contract addresses for tokens you trade.",
+  },
+  {
+    date: "2027-01-14",
+    course: "agent-permissions-and-oversight",
+    text: "Your AI agent can post for you. What should happen before it publishes?\n\nA) Nothing, speed wins\nB) A person reviews the exact post\nC) It asks another AI\n\nLesson 👇",
+    followUp:
+      "B. Public and hard to undo means human approval. Let the agent draft, you decide.",
+  },
+  {
+    date: "2027-01-15",
+    course: "creator-first-100-fans",
+    text: "Tip, subscription, mint, or creator coin?\n\nOnly one ties your supporters to a market price that can fall.\n\nWhich one? Answer below 👇",
+    followUp:
+      "Creator coin. That brings liquidity, expectation, legal and tax questions. Start with the simplest model your fans understand.",
+  },
+  {
+    date: "2027-01-18",
+    course: "how-language-models-answer",
+    text: "How does a chatbot write its reply?\n\nA) It looks it up in a hidden encyclopedia\nB) It predicts the next piece of text, over and over\nC) A person types it\n\n👇",
+    followUp:
+      "B. That's why fluent isn't the same as correct. Give it the facts it needs and check what matters.",
+  },
+  {
+    date: "2027-01-19",
+    course: "scam-defense",
+    text: "New scam pitch going around: \"the only quantum-proof chain, buy before Q-Day.\"\n\nUrgency + vague tech claim = slow down.\n\n60-second scam lesson 👇",
+    followUp:
+      "Real quantum migrations get announced by the chains and wallets you already use, not by a stranger with a deadline.",
+  },
+  {
+    date: "2027-01-20",
+    course: "who-keeps-your-casts",
+    text: "Thinking about running your own node?\n\nYou get: data without a middleman, no rate limits\nYou need: an always-on machine and lots of SSD\n\nWhat would you build with one? 👇",
+    followUp:
+      "HomieHouse reads and writes through its own Hypersnap node. Ask @thehomie anything about how that works.",
+  },
+  {
+    date: "2027-01-21",
+    course: "defi-first-swap",
+    text: "Slippage tolerance at 49% \"so the trade goes through\"?\n\nThat's also telling bots how much they can take from you.\n\nKeep it as low as the trade allows. Lesson 👇",
+    followUp:
+      "Slippage tolerance is your worst acceptable price, not a speed setting. Past it, the trade fails instead of filling badly.",
+  },
+  {
+    date: "2027-01-22",
+    course: "creator-first-100-fans",
+    text: "Creator challenge for the next 4 weeks:\n1. One-sentence focus\n2. Same posting day every week\n3. Thank your 10 most engaged people\n\nWho's in? 👇",
+    followUp:
+      "Drop your one-sentence focus in the replies. We want to see what you're making.",
+  },
+  {
+    date: "2027-01-25",
+    course: "wallet-basics",
+    text: "Brand new to crypto? Start here:\n• What a wallet really protects\n• Why your recovery phrase stays offline\n• Why a daily wallet is separate from savings\n\nFree, no sign-in, 12 minutes 👇",
+    followUp:
+      "Know someone who just set up their first wallet? Send this their way.",
+  },
+  {
+    date: "2027-01-26",
+    course: "post-quantum-basics",
+    text: "Which is least threatened by a future quantum computer?\n\nA) RSA\nB) Elliptic-curve signatures\nC) Hash functions like SHA-256\n\nAnswer below 👇",
+    followUp:
+      "C. Hashes are affected much less; larger sizes handle it. RSA and elliptic curves are the ones that need new math.",
+  },
+  {
+    date: "2027-01-27",
+    course: "protocol-due-diligence",
+    text: "You just made your first swap. Now a vault offers 40% APY.\n\nFirst question?\n\nA) How fast can I deposit?\nB) Where does the 40% come from?\n\n👇",
+    followUp:
+      "B. Every yield is payment for some risk. Trace it before you deposit.",
+  },
+  {
+    date: "2027-01-28",
+    course: "agent-payments-with-x402",
+    text: "AI agents can now pay for API calls with x402.\n\nWho decides how much an agent can spend?\n\nA) The protocol\nB) You or the app's operator\nC) The API\n\n👇",
+    followUp:
+      "B. x402 handles the payment request. The spending limits, approved services and records are on you.",
+  },
+  {
+    date: "2027-01-29",
+    course: "network-states-foundations",
+    text: "Friday debate: could an online community ever become a country?\n\nThere's a strong case and real counterpoints. We lay out both in a free course.\n\nWhere do you land? 👇",
+    followUp:
+      "The gap between a thriving community and political recognition is the hard part. Explore both sides in the lesson.",
+  },
 ];

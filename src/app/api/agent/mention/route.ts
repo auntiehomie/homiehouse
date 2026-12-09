@@ -26,6 +26,7 @@ import {
   shouldSearchWeb,
 } from '@/lib/agent-context';
 import { searchTopicWeb } from '@/lib/ai/news';
+import { botCourseLink, matchCourse } from '@/lib/course-match';
 
 export const maxDuration = 60;
 
@@ -383,6 +384,8 @@ export async function GET(request: NextRequest) {
         if (threadContext) console.log(`[agent/mention] thread context (${threadContext.split('\n').length} turns)`);
         const userContext = authorFid ? await buildUserMemoryContext(authorFid) : '';
         let reply: string | null = null;
+        // A topic answer links its matching free course, so a question leads to a lesson.
+        let courseEmbed: string | undefined;
 
         if (isSaveCastCommand(castText)) {
           if (!authorFid) {
@@ -455,6 +458,8 @@ export async function GET(request: NextRequest) {
           formatKBContext(kbArticles),
           contextBlocks.join('\n\n'),
         );
+        const course = reply && !reply.startsWith('there’s nothing on my mind') ? matchCourse(castText) : undefined;
+        if (course) courseEmbed = botCourseLink(course);
         }
 
         // Defensive fail-closed path for an unexpected empty result; normal
@@ -489,6 +494,7 @@ export async function GET(request: NextRequest) {
             fid: HOMIEHOUSELOL_FID,
             parentCastHash: parentHash ?? castHash,
             parentCastFid: parentHash ? HOMIEHOUSELOL_FID : authorFid,
+            ...(!parentHash && courseEmbed ? { embeds: [{ url: courseEmbed }] } : {}),
             ...(signerKey ? { signerPrivateKey: signerKey } : {}),
           }));
         } catch (error) {
