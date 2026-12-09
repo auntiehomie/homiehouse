@@ -10,6 +10,12 @@ import {
 } from "react";
 import { buildLessonCards, type LessonCardOptions } from "@/lib/lesson-cards";
 import { trackEvent } from "@/lib/analytics-events";
+import { getAuthHeaders } from "@/lib/client-auth";
+import {
+  recordCompletion,
+  recordCourseOpened,
+  syncCourseCompletion,
+} from "@/lib/course-progress";
 import type {
   LessonContent,
   LessonQuizQuestion,
@@ -151,6 +157,7 @@ export default function LessonCardDeck({
     if (index > 0 && !tracked.current.started) {
       tracked.current.started = true;
       trackEvent("course_started", { surface, course });
+      if (surface === "library") recordCourseOpened(course);
     }
     // Coarse drop-off markers, once each per visit.
     const percent = cards.length > 1 ? (index / (cards.length - 1)) * 100 : 0;
@@ -166,6 +173,11 @@ export default function LessonCardDeck({
         ? Math.round((score / quizCards.length) * 100)
         : null;
       trackEvent("course_completed", { surface, course, score: scorePercent });
+      // Full catalog courses count toward "your progress" and the daily streak.
+      if (surface === "library" && quizCards.length > 0) {
+        recordCompletion(course, score, quizCards.length);
+        void syncCourseCompletion(course, score, quizCards.length, getAuthHeaders());
+      }
       if (scorePercent !== null && scorePercent >= 75)
         trackEvent("quiz_passed", { surface, course, score: scorePercent });
     }
