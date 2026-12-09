@@ -23,6 +23,10 @@ const CREATE_TABLE_SQL = `
     last_seen        TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at       TIMESTAMPTZ  NOT NULL DEFAULT NOW()
   );
+  CREATE TABLE IF NOT EXISTS agent_memory_optouts (
+    fid           INTEGER PRIMARY KEY,
+    opted_out_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
 `;
 
 async function ensureTable(): Promise<void> {
@@ -44,6 +48,55 @@ export interface AgentUserMemory {
  * Fetch what the agent remembers about this user, if anything.
  * Returns null (not throws) if the DB is unavailable or the user is new.
  */
+/** People who told the bot "forget me": it keeps no memory of them and does not index their casts. */
+export async function isMemoryOptedOut(fid: number): Promise<boolean> {
+  try {
+    await ensureTable();
+    const { rows } = await getDb().query('SELECT 1 FROM agent_memory_optouts WHERE fid = $1', [fid]);
+    return rows.length > 0;
+  } catch {
+    // Fail closed: if we cannot check, do not learn.
+    return true;
+  }
+}
+
+/** Which of these fids opted out, for filtering casts before indexing. */
+export async function optedOutFids(fids: number[]): Promise<Set<number>> {
+  const unique = [...new Set(fids.filter(Number.isSafeInteger))];
+  if (!unique.length) return new Set();
+  try {
+    await ensureTable();
+    const { rows } = await getDb().query<{ fid: number }>(
+      'SELECT fid FROM agent_memory_optouts WHERE fid = ANY($1::int[])',
+      [unique],
+    );
+    return new Set(rows.map(row => Number(row.fid)));
+  } catch {
+    return new Set(unique);
+  }
+}
+
+/**
+ * "@thehomie forget me": erase what the bot remembers about this person and
+ * the casts of theirs it indexed for context, and stop learning from now on.
+ */
+export async function forgetUser(fid: number): Promise<void> {
+  await ensureTable();
+  const db = getDb();
+  await db.query('INSERT INTO agent_memory_optouts (fid) VALUES ($1) ON CONFLICT (fid) DO NOTHING', [fid]);
+  await db.query('DELETE FROM agent_user_memory WHERE fid = $1', [fid]);
+  await db.query(
+    `DELETE FROM agent_context_documents WHERE source_type = 'cast' AND metadata->>'fid' = $1`,
+    [String(fid)],
+  ).catch(() => { /* context table may not exist yet */ });
+}
+
+/** "@thehomie remember me": undo an opt-out. Memory starts fresh. */
+export async function allowMemory(fid: number): Promise<void> {
+  await ensureTable();
+  await getDb().query('DELETE FROM agent_memory_optouts WHERE fid = $1', [fid]);
+}
+
 export async function getUserMemory(fid: number): Promise<AgentUserMemory | null> {
   try {
     await ensureTable();
@@ -66,6 +119,7 @@ export async function getUserMemory(fid: number): Promise<AgentUserMemory | null
  */
 export async function recordMention(fid: number, username?: string): Promise<void> {
   try {
+    if (await isMemoryOptedOut(fid)) return;
     await ensureTable();
     const db = getDb();
     await db.query(
@@ -115,6 +169,7 @@ export async function learnFromInteraction(params: {
   agentReply: string;
 }): Promise<void> {
   try {
+    if (await isMemoryOptedOut(params.fid)) return;
     const existing = await getUserMemory(params.fid);
     const previous = existing?.profile_summary || '(none yet — this is the first interaction)';
 

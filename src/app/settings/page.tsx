@@ -8,6 +8,7 @@ import { readPushPreferences } from "@/lib/push-preferences";
 import Image from "next/image";
 import AppShell from "@/components/AppShell";
 import MutedAccountsPanel from "@/components/MutedAccountsPanel";
+import YourDataPanel from "@/components/YourDataPanel";
 import { useMutedAccounts } from "@/lib/client-mutes";
 import { provisionSignerWithMnemonic, CustodyMismatchError } from "@/lib/fc-key-add";
 import { getEli5Mode, setEli5Mode } from "@/lib/eli5";
@@ -725,6 +726,14 @@ export default function SettingsPage() {
                 label="Muted accounts"
                 sublabel={mutedAccounts.length === 0 ? "None" : `${mutedAccounts.length} muted`}
               />
+            </Card>
+          </div>
+
+          {/* Your data: export, delete, and what lives where */}
+          <div style={{ marginBottom: 18 }} id="your-data">
+            <SectionLabel>Your data</SectionLabel>
+            <Card>
+              <YourDataPanel signedIn={isAuthenticated} onDeleted={() => { if (isAuthenticated) signOut(); }} />
             </Card>
           </div>
 

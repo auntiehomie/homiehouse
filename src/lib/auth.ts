@@ -229,7 +229,7 @@ function requiredSessionScope(request: NextRequest): SessionScope | null {
       '/api/stripe/', '/api/hh2-purchase', '/api/hh2-stake', '/api/owned-themes',
       '/api/pro/subscribe-crypto',
     ]],
-    ['write:profile', ['/api/pfp-studio', '/api/push/subscribe']],
+    ['write:profile', ['/api/pfp-studio', '/api/push/subscribe', '/api/my-data']],
   ];
 
   for (const [scope, prefixes] of groups) {

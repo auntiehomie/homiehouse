@@ -48,7 +48,7 @@ async function handlePublishScheduledCasts(req: NextRequest) {
 
         await sql`
           UPDATE scheduled_casts
-          SET status = 'published', published_at = ${nowIso}::timestamptz, cast_hash = ${castHash}, error_message = NULL
+          SET status = 'published', signer_uuid = 'cleared', published_at = ${nowIso}::timestamptz, cast_hash = ${castHash}, error_message = NULL
           WHERE id = ${cast.id}
         `;
 
@@ -58,7 +58,7 @@ async function handlePublishScheduledCasts(req: NextRequest) {
 
         await sql`
           UPDATE scheduled_casts
-          SET status = 'failed', error_message = ${error.message}
+          SET status = 'failed', signer_uuid = 'cleared', error_message = ${error.message}
           WHERE id = ${cast.id}
         `;
 
@@ -117,7 +117,7 @@ export async function PUT(req: NextRequest) {
 
       await sql`
         UPDATE scheduled_casts
-        SET status = 'published', published_at = NOW(), cast_hash = ${castHash}, error_message = NULL
+        SET status = 'published', signer_uuid = 'cleared', published_at = NOW(), cast_hash = ${castHash}, error_message = NULL
         WHERE id = ${id}
       `;
 
@@ -129,7 +129,7 @@ export async function PUT(req: NextRequest) {
     } catch (error: any) {
       await sql`
         UPDATE scheduled_casts
-        SET status = 'failed', error_message = ${error.message}
+        SET status = 'failed', signer_uuid = 'cleared', error_message = ${error.message}
         WHERE id = ${id}
       `;
       return NextResponse.json(
