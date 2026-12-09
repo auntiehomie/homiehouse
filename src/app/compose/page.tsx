@@ -430,7 +430,7 @@ function ComposePageInner() {
 
         body.scheduled_time = scheduledDate.toISOString();
 
-        // Pass the user's signer private key so the server can sign the cast at publish time
+        // Scheduling is the one case the server holds the signer key, encrypted, until the cast posts
         const signerPrivateKey = getPrivateKeyHex();
         const authHeaders = await ensureAuthHeaders('write:casts');
         if (!signerPrivateKey || !authHeaders) {
@@ -438,7 +438,7 @@ function ComposePageInner() {
           setLoading(false);
           return;
         }
-        body.private_key = signerPrivateKey;
+        // The key goes only in the x-signer-key header, where the server encrypts it; never in the body.
 
        const res = await fetch("/api/schedule-cast", {
          method: "POST",

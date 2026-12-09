@@ -9,6 +9,7 @@
 
 import { createHash } from 'node:crypto';
 import { sql } from '@/lib/db';
+import { isMemoryOptedOut, optedOutFids } from '@/lib/agent-user-memory';
 
 const EMBEDDING_DIMENSIONS = 768;
 const EMBEDDING_MODEL = 'gemini-embedding-001';
@@ -163,9 +164,12 @@ function vectorLiteral(values: number[]): string {
 export async function indexFarcasterCasts(
   casts: FarcasterCastInput[],
 ): Promise<number> {
+  // People who said "forget me" are never indexed.
+  const optedOut = await optedOutFids(casts.map(cast => Number(cast.author?.fid)));
   const docs = casts.flatMap((cast): ContextDocument[] => {
     const text = normalizeCastText(cast.text);
     if (!cast.hash || !text) return [];
+    if (optedOut.has(Number(cast.author?.fid))) return [];
     const username = cast.author?.username?.replace(/^@/, '').slice(0, 80) || 'unknown';
     const channel = cast.channel?.id || cast.channel?.name;
     return [{
@@ -194,6 +198,8 @@ export async function rememberMentionInteraction(params: {
 }): Promise<void> {
   const castText = normalizeCastText(params.cast.text);
   if (!params.cast.hash || !castText) return;
+  const authorFid = Number(params.cast.author?.fid);
+  if (Number.isSafeInteger(authorFid) && await isMemoryOptedOut(authorFid)) return;
   const username = params.cast.author?.username?.replace(/^@/, '').slice(0, 80) || 'unknown';
   const context = params.threadContext.slice(0, 1800);
   const content = [

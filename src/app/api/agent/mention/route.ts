@@ -9,7 +9,8 @@ import { handleApiError } from '@/lib/errors';
 import { hasRepliedToAny, recordReplyBatch } from '@/lib/bot-reply-storage';
 import { buildFullMemoryContext, savePost } from '@/lib/agent-memory';
 import { isSaveCastCommand, resolveParentCastHash, saveReplyTargetCast } from '@/lib/agent-cast-save';
-import { recordMention, buildUserMemoryContext, learnFromInteraction } from '@/lib/agent-user-memory';
+import { recordMention, buildUserMemoryContext, learnFromInteraction, forgetUser, allowMemory } from '@/lib/agent-user-memory';
+import { memoryCommand } from '@/lib/agent-memory-command';
 import { llmChat } from '@/lib/llm';
 import { publishCastParts } from '@/lib/cast-text';
 import { finalCastOnly, splitAgentCasts } from '@/lib/agent-post';
@@ -253,7 +254,8 @@ export async function GET(request: NextRequest) {
         console.warn(`[agent/mention] skip: missing or invalid cast text for ${hash}`);
         continue;
       }
-      if (!isQuestion(castText)) {
+      // Commands are not questions but still need an answer.
+      if (!isQuestion(castText) && !isSaveCastCommand(castText) && !memoryCommand(castText)) {
         console.log(`[agent/mention] skip: mention is not a question for ${hash}`);
         continue;
       }
@@ -387,7 +389,25 @@ export async function GET(request: NextRequest) {
         // A topic answer links its matching free course, so a question leads to a lesson.
         let courseEmbed: string | undefined;
 
-        if (isSaveCastCommand(castText)) {
+        const memoryAction = memoryCommand(castText);
+        if (memoryAction) {
+          if (!authorFid) {
+            reply = "I couldn't identify your account, so I couldn't change what I remember.";
+          } else {
+            try {
+              if (memoryAction === 'forget') {
+                await forgetUser(authorFid);
+                reply = "Done. I've erased what I remembered about you and won't learn from our conversations or index your casts. Say “@thehomie remember me” to undo.";
+              } else {
+                await allowMemory(authorFid);
+                reply = "Okay, I'll remember our conversations again, starting fresh. Say “@thehomie forget me” anytime.";
+              }
+            } catch (error) {
+              console.error('[agent/mention] memory command failed:', (error as Error)?.message);
+              reply = "Something went wrong and I couldn't change that. Try again in a few minutes.";
+            }
+          }
+        } else if (isSaveCastCommand(castText)) {
           if (!authorFid) {
             reply = "I couldn't identify your account. Sign in to HomieHouse and try again.";
           } else if (!parentTargetHash) {
