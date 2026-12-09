@@ -13,6 +13,7 @@ import {
 import { LEARN_QUIZ_LESSON_ID, LEARN_QUIZ_URL } from "@/lib/learn-quiz";
 import StartNetworkStateCourse from "@/components/learning/StartNetworkStateCourse";
 import CourseShareCallout from "@/components/learning/CourseShareCallout";
+import CourseCompleteBanner from "@/components/learning/CourseCompleteBanner";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.lol";
 
@@ -169,6 +170,10 @@ export default async function PublicLessonPage({
           }
           fullFinish={
             <div className="flex flex-col gap-3">
+              <CourseCompleteBanner
+                courseId={lesson.module.id}
+                freeCourseIds={CURATED_CURRICULUM.map(({ module }) => module.id)}
+              />
               <p className="m-0 leading-7 text-[var(--muted-on-dark)]">
                 {lesson.summary}
               </p>
