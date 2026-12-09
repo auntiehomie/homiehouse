@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { trackEvent } from '@/lib/analytics-events';
+import ProgressPanel from './ProgressPanel';
+import { useCourseProgress } from './useCourseProgress';
 
 export interface CourseCatalogItem {
   id: string;
@@ -49,6 +51,15 @@ export default function CourseCatalog({
   const defiCourses = courses.filter(course => shelf(course) === 'defi');
   const frontierCourses = courses.filter(course => shelf(course) === 'frontier');
   const newCourses = courses.filter(course => course.isNew);
+  const progress = useCourseProgress();
+  // Suggestion order for "Up next": the start-here course, then new ones, then the rest.
+  const freeCourses = courses.filter(course => !course.href && course.section !== 'premium');
+  const suggestionOrder = [
+    ...freeCourses.filter(course => course.id === startHere?.id),
+    ...freeCourses.filter(course => course.id !== startHere?.id && course.isNew),
+    ...freeCourses.filter(course => course.id !== startHere?.id && !course.isNew),
+  ];
+  const hasProgress = Object.keys(progress.done).length > 0 || !!progress.lastId;
   const premiumCourses = courses.filter(course => course.section === 'premium');
 
   const renderCourses = (title: string, items: CourseCatalogItem[], blurb = 'start any course on its own') => items.length > 0 && (
@@ -68,14 +79,17 @@ export default function CourseCatalog({
           >
             <div className="flex items-center justify-between gap-3 text-xs capitalize text-[var(--muted-on-dark)]">
               <span className="flex items-center gap-2">
-                {course.isNew && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>}
+                {progress.done[course.id] && <span className="rounded-full border border-[var(--accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--accent)]">✓ Done</span>}
+                {course.isNew && !progress.done[course.id] && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">New</span>}
                 {course.difficulty}
               </span>
               <span>{course.estimatedMinutes} min</span>
             </div>
             <h3 className="mt-3 font-bold leading-snug text-[var(--text-on-dark)] group-hover:text-[var(--accent)]">{course.title}</h3>
             <p className="mt-2 text-sm leading-6 text-[var(--muted-on-dark)]">{course.description}</p>
-            <span className="mt-4 block text-sm font-semibold text-[var(--accent)]">Open course →</span>
+            <span className="mt-4 block text-sm font-semibold text-[var(--accent)]">
+              {progress.done[course.id] ? `Review · best ${progress.done[course.id].score}/${progress.done[course.id].total}` : 'Open course'} →
+            </span>
           </Link>
         ))}
       </div>
@@ -90,8 +104,10 @@ export default function CourseCatalog({
         <p className="mt-3 leading-7 text-[var(--muted-on-dark)]">Choose a standalone course, or build an interactive path at the level that fits you.</p>
       </header>
 
-      {/* One obvious first step before the 18 path/level choices. */}
-      {startHere && <section aria-labelledby="start-here-heading" className="mt-6 max-w-3xl rounded-2xl border border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))] p-5">
+      <ProgressPanel courses={suggestionOrder} progress={progress} />
+
+      {/* One obvious first step before the 18 path/level choices; the progress panel takes over once someone starts. */}
+      {startHere && !hasProgress && <section aria-labelledby="start-here-heading" className="mt-6 max-w-3xl rounded-2xl border border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[color-mix(in_srgb,var(--accent)_10%,var(--surface))] p-5">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">New here? Start with this</p>
         <h2 id="start-here-heading" className="mt-2 text-xl font-bold text-[var(--text-on-dark)]">{startHere.title}</h2>
         <p className="mt-2 text-sm leading-6 text-[var(--muted-on-dark)]">{startHere.description}</p>
