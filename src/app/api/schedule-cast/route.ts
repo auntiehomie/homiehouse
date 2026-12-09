@@ -180,7 +180,7 @@ export async function PATCH(req: NextRequest) {
     const castHash = cast_hash || null;
     const rows = await sql`
       UPDATE scheduled_casts
-      SET status = 'published', published_at = NOW(), cast_hash = ${castHash}
+      SET status = 'published', signer_uuid = 'cleared', published_at = NOW(), cast_hash = ${castHash}
       WHERE id = ${id}::uuid AND user_fid = ${userFid} AND status IN ('pending', 'failed')
       RETURNING *
     `;
@@ -238,7 +238,7 @@ export async function DELETE(req: NextRequest) {
     if (cancelAll) {
       const cancelled = await sql`
         UPDATE scheduled_casts
-        SET status = 'cancelled'
+        SET status = 'cancelled', signer_uuid = 'cleared'
         WHERE user_fid = ${userFid}
           AND status IN ('pending', 'processing', 'failed')
           AND scheduled_time <= NOW()
@@ -253,7 +253,7 @@ export async function DELETE(req: NextRequest) {
 
     const rows = await sql`
       UPDATE scheduled_casts
-      SET status = 'cancelled'
+      SET status = 'cancelled', signer_uuid = 'cleared'
       WHERE id = ${id} AND user_fid = ${userFid}
         AND status IN ('pending', 'processing', 'failed')
       RETURNING *
