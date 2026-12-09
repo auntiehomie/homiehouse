@@ -1,8 +1,11 @@
 import { SAFETY_CURRICULUM } from './safety-curriculum';
 import { NETWORK_STATE_CURRICULUM } from './network-state-curriculum';
 import { AGENTIC_ECONOMY_CURRICULUM } from './agentic-economy-curriculum';
+import { FRONTIER_CURRICULUM, NEW_COURSE_IDS } from './frontier-curriculum';
 
-export const CURATED_CURRICULUM = [...SAFETY_CURRICULUM, ...NETWORK_STATE_CURRICULUM, ...AGENTIC_ECONOMY_CURRICULUM];
+export { NEW_COURSE_IDS };
+
+export const CURATED_CURRICULUM = [...SAFETY_CURRICULUM, ...NETWORK_STATE_CURRICULUM, ...AGENTIC_ECONOMY_CURRICULUM, ...FRONTIER_CURRICULUM];
 export const CURATED_MODULES = CURATED_CURRICULUM.map(({ module }) => module);
 
 export function getCuratedLesson(id: string) {
@@ -16,4 +19,16 @@ export function nextCuratedLesson(id: string) {
   const isNetwork = CURATED_CURRICULUM[index].module.tags.includes('network-states');
   const sameSeries = (entry: (typeof CURATED_CURRICULUM)[number]) => entry.module.tags.includes('network-states') === isNetwork;
   return CURATED_CURRICULUM.slice(index + 1).find(sameSeries) ?? CURATED_CURRICULUM.slice(0, index).find(sameSeries);
+}
+
+export type CatalogSection = 'ai' | 'safety' | 'network' | 'creator' | 'defi' | 'frontier' | 'premium';
+
+/** Which catalog shelf a free course sits on, from its tags. */
+export function catalogSection(tags: string[]): Exclude<CatalogSection, 'premium'> {
+  if (tags.includes('ai')) return 'ai';
+  if (tags.includes('network-states')) return 'network';
+  if (tags.includes('creator-economy')) return 'creator';
+  if (tags.includes('defi')) return 'defi';
+  if (tags.includes('post-quantum') || tags.includes('decentralized-social')) return 'frontier';
+  return 'safety';
 }
