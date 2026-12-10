@@ -16,7 +16,8 @@ export type HHEvent =
   | "hh2_earned"
   | "link_shared"
   | "hook_answered"
-  | "course_progress";
+  | "course_progress"
+  | "wallet_browser_handoff";
 
 type Props = Record<string, string | number | boolean | null>;
 
