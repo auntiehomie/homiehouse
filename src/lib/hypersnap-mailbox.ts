@@ -1,15 +1,29 @@
 /**
- * Capability discovery for the Hypersnap encrypted mailbox protocol.
+ * Capability discovery and automatic routing for the Hypersnap encrypted
+ * mailbox protocol.
  *
- * Mail traffic must go only to the selected primary node. It must not use the
- * public-node fallback used for feeds, since that could split a conversation
- * across nodes or disclose mailbox metadata to a different operator.
+ * Routing: `findMailboxRoute()` probes every known node's public capability
+ * endpoint in parallel (no credentials, no FIDs, no message data) and picks
+ * the best one — most mailbox capabilities first, then lowest latency. The
+ * chosen node is pinned in this browser and reused while it still advertises
+ * support, so a conversation is never split across nodes.
+ *
+ * Mail traffic itself goes only to that one routed node. It must not use the
+ * per-request feed fallback, since that could split a conversation across
+ * nodes or disclose mailbox metadata to several operators. A node the user
+ * sets by hand overrides routing completely.
  */
 
 const HYPERSNAP_BASE =
   (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_HYPERSNAP_URL) ||
   'https://haatz.quilibrium.com';
 const MAILBOX_NODE_STORAGE_KEY = 'hh_hypersnap_mailbox_node_v1';
+const MAILBOX_ROUTE_STORAGE_KEY = 'hh_hypersnap_mailbox_route_v1';
+/** Extra public nodes to consider for routing (comma or space separated). */
+const EXTRA_MAILBOX_NODES =
+  (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_HYPERSNAP_MAILBOX_NODES) || '';
+const DEFAULT_NODE = 'https://haatz.quilibrium.com';
+const PROBE_TIMEOUT_MS = 5000;
 
 export const HYPERSNAP_MAILBOX_PROTOCOL = 'hypersnap.mailbox.v1';
 
@@ -41,42 +55,59 @@ function normalizeNodeUrl(value: string): string | null {
   }
 }
 
-/** Resolve the browser-local mailbox node override, then the app's primary. */
-export function getMailboxNodeUrl(): string {
-  if (typeof window !== 'undefined') {
-    try {
-      const saved = window.localStorage.getItem(MAILBOX_NODE_STORAGE_KEY);
-      if (saved) {
-        const normalized = normalizeNodeUrl(saved);
-        if (normalized) return normalized;
-      }
-    } catch { /* Use the app's configured primary node when browser storage is unavailable. */ }
+function readStorage(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const saved = window.localStorage.getItem(key);
+    return saved ? normalizeNodeUrl(saved) : null;
+  } catch {
+    return null;
   }
-  return HYPERSNAP_BASE.replace(/\/+$/, '');
 }
 
-/** Store a mailbox node URL only in this browser. */
-export function saveMailboxNodeUrl(value: string): boolean {
-  const normalized = normalizeNodeUrl(value);
-  if (!normalized || typeof window === 'undefined') return false;
+function writeStorage(key: string, value: string | null): boolean {
+  if (typeof window === 'undefined') return false;
   try {
-    window.localStorage.setItem(MAILBOX_NODE_STORAGE_KEY, normalized);
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
     return true;
   } catch {
     return false;
   }
 }
 
+/** The node the user set by hand in this browser, if any. */
+export function getManualMailboxNodeUrl(): string | null {
+  return readStorage(MAILBOX_NODE_STORAGE_KEY);
+}
+
+/** Resolve the manual override, then the pinned automatic route, then the app's primary. */
+export function getMailboxNodeUrl(): string {
+  return getManualMailboxNodeUrl() ?? readStorage(MAILBOX_ROUTE_STORAGE_KEY) ?? HYPERSNAP_BASE.replace(/\/+$/, '');
+}
+
+/** Forget the manual node so automatic routing takes over again. */
+export function clearManualMailboxNode(): void {
+  writeStorage(MAILBOX_NODE_STORAGE_KEY, null);
+}
+
+/** Store a mailbox node URL only in this browser. */
+export function saveMailboxNodeUrl(value: string): boolean {
+  const normalized = normalizeNodeUrl(value);
+  if (!normalized) return false;
+  return writeStorage(MAILBOX_NODE_STORAGE_KEY, normalized);
+}
+
 /**
- * Detect mailbox support on the configured primary Hypersnap node.
+ * Detect mailbox support on one node (the current route by default).
  * Fail closed: no other node is queried and no legacy DM service is used.
  */
-export async function probeHypersnapMailbox(): Promise<MailboxAvailability> {
+export async function probeHypersnapMailbox(nodeUrl: string = getMailboxNodeUrl()): Promise<MailboxAvailability> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
+  const timeout = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${getMailboxNodeUrl()}/v1/hypersnap/mailbox/capabilities`, {
+    const response = await fetch(`${nodeUrl}/v1/hypersnap/mailbox/capabilities`, {
       method: 'GET',
       cache: 'no-store',
       credentials: 'omit',
@@ -101,4 +132,86 @@ export async function probeHypersnapMailbox(): Promise<MailboxAvailability> {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+// ── Automatic routing ───────────────────────────────────────────────────────
+
+export type MailboxNodeProbe = {
+  url: string;
+  availability: MailboxAvailability;
+  latencyMs: number;
+};
+
+export type MailboxRoute =
+  | { status: 'routed'; url: string; mode: 'auto' | 'manual'; latencyMs: number; capability: HypersnapMailboxCapability; probes: MailboxNodeProbe[] }
+  | { status: 'none'; mode: 'auto' | 'manual'; probes: MailboxNodeProbe[] };
+
+/** Every node worth asking: app primary, configured extras, the public default. De-duplicated. */
+export function getMailboxCandidateNodes(): string[] {
+  const raw = [
+    readStorage(MAILBOX_ROUTE_STORAGE_KEY),
+    HYPERSNAP_BASE,
+    ...EXTRA_MAILBOX_NODES.split(/[\s,]+/),
+    DEFAULT_NODE,
+  ];
+  const seen = new Set<string>();
+  const nodes: string[] = [];
+  for (const value of raw) {
+    const url = value ? normalizeNodeUrl(value) : null;
+    if (url && !seen.has(url)) {
+      seen.add(url);
+      nodes.push(url);
+    }
+  }
+  return nodes;
+}
+
+function capabilityScore(capability: HypersnapMailboxCapability): number {
+  const c = capability.capabilities ?? {};
+  // Device keys and envelopes are required to message at all; the cursor and
+  // live updates make delivery reliable and fast.
+  return (c.encryptedEnvelopes ? 8 : 0) + (c.deviceKeys ? 4 : 0) + (c.inboxCursor ? 2 : 0) + (c.liveUpdates ? 1 : 0);
+}
+
+async function timedProbe(url: string): Promise<MailboxNodeProbe> {
+  const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const availability = await probeHypersnapMailbox(url);
+  const ended = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  return { url, availability, latencyMs: Math.round(ended - started) };
+}
+
+/**
+ * Pick the best node for encrypted mail.
+ *
+ * - A manual node is used as-is (one probe, never replaced).
+ * - Otherwise the pinned route is kept while it still supports mailboxes, so
+ *   an existing conversation stays on one node.
+ * - Otherwise every candidate is probed in parallel and the best supporting
+ *   node (capabilities, then latency) becomes the new pinned route.
+ */
+export async function findMailboxRoute(): Promise<MailboxRoute> {
+  const manual = getManualMailboxNodeUrl();
+  if (manual) return resolveRoute([await timedProbe(manual)], 'manual');
+
+  const pinned = readStorage(MAILBOX_ROUTE_STORAGE_KEY);
+  if (pinned) {
+    const probe = await timedProbe(pinned);
+    if (probe.availability.available) return resolveRoute([probe], 'auto');
+  }
+
+  const probes = await Promise.all(getMailboxCandidateNodes().map(timedProbe));
+  const route = resolveRoute(probes, 'auto');
+  writeStorage(MAILBOX_ROUTE_STORAGE_KEY, route.status === 'routed' ? route.url : null);
+  return route;
+}
+
+function resolveRoute(probes: MailboxNodeProbe[], mode: 'auto' | 'manual'): MailboxRoute {
+  const supporting = probes
+    .filter((probe): probe is MailboxNodeProbe & { availability: { available: true; capability: HypersnapMailboxCapability } } => probe.availability.available)
+    .sort((a, b) =>
+      capabilityScore(b.availability.capability) - capabilityScore(a.availability.capability) ||
+      a.latencyMs - b.latencyMs);
+  const best = supporting[0];
+  if (!best) return { status: 'none', mode, probes };
+  return { status: 'routed', url: best.url, mode, latencyMs: best.latencyMs, capability: best.availability.capability, probes };
 }

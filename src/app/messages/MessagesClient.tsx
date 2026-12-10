@@ -3,37 +3,58 @@
 import { useEffect, useState } from 'react';
 import { useFarcasterAuth } from '@/lib/farcaster-auth';
 import {
-  getMailboxNodeUrl,
-  probeHypersnapMailbox,
+  clearManualMailboxNode,
+  findMailboxRoute,
+  getManualMailboxNodeUrl,
   saveMailboxNodeUrl,
-  type MailboxAvailability,
+  type MailboxRoute,
 } from '@/lib/hypersnap-mailbox';
+
+const inputStyle = { display: 'block', width: '100%', boxSizing: 'border-box', padding: 12, margin: '8px 0', background: 'var(--surface)', color: 'inherit', border: '1px solid var(--border)', borderRadius: 8 } as const;
+
+function hostOf(url: string): string {
+  try { return new URL(url).host; } catch { return url; }
+}
 
 export default function MessagesClient() {
   const { fid } = useFarcasterAuth();
   const [recipientFid, setRecipientFid] = useState('');
-  const [nodeUrl, setNodeUrl] = useState('');
+  const [manualNode, setManualNode] = useState('');
+  const [hasManualNode, setHasManualNode] = useState(false);
   const [nodeUrlMessage, setNodeUrlMessage] = useState<string | null>(null);
-  const [availability, setAvailability] = useState<MailboxAvailability | null>(null);
+  const [route, setRoute] = useState<MailboxRoute | null>(null);
+
+  async function reroute() {
+    setRoute(null);
+    setRoute(await findMailboxRoute());
+  }
 
   useEffect(() => {
-    setNodeUrl(getMailboxNodeUrl());
+    const manual = getManualMailboxNodeUrl();
+    setManualNode(manual ?? '');
+    setHasManualNode(!!manual);
     const recipient = new URLSearchParams(window.location.search).get('recipient');
     if (recipient && /^\d+$/.test(recipient)) setRecipientFid(recipient);
-    void probeHypersnapMailbox().then(setAvailability);
+    void reroute();
   }, []);
 
-  async function saveNodeAndCheck() {
-    if (!saveMailboxNodeUrl(nodeUrl)) {
+  async function saveManualNode() {
+    if (!saveMailboxNodeUrl(manualNode)) {
       setNodeUrlMessage('Enter an HTTPS node URL. HTTP is allowed only for localhost.');
       return;
     }
-    setNodeUrl(getMailboxNodeUrl());
-    setNodeUrlMessage('Node URL saved in this browser. Checking mailbox support…');
-    setAvailability(null);
-    const result = await probeHypersnapMailbox();
-    setAvailability(result);
-    setNodeUrlMessage('');
+    setManualNode(getManualMailboxNodeUrl() ?? manualNode);
+    setHasManualNode(true);
+    setNodeUrlMessage(null);
+    await reroute();
+  }
+
+  async function useAutomaticRouting() {
+    clearManualMailboxNode();
+    setManualNode('');
+    setHasManualNode(false);
+    setNodeUrlMessage(null);
+    await reroute();
   }
 
   const validRecipient = /^\d+$/.test(recipientFid) && Number(recipientFid) > 0;
@@ -43,31 +64,67 @@ export default function MessagesClient() {
       <h1 id="messages-heading" style={{ marginTop: 0 }}>Private messages</h1>
       <p style={{ color: 'var(--muted-on-dark)', lineHeight: 1.6, marginBottom: 0 }}>
         Start and continue conversations here. Messages are planned to be encrypted on your device
-        and carried by your selected Hypersnap node.
+        and carried by the best available Hypersnap node, chosen automatically.
       </p>
     </div>
 
     <div className="surface" style={{ padding: 20 }}>
       <h2 style={{ marginTop: 0 }}>Start a conversation</h2>
-      <label htmlFor="mailbox-node-url">Hypersnap node URL</label>
-      <input
-        id="mailbox-node-url"
-        type="url"
-        inputMode="url"
-        autoComplete="url"
-        value={nodeUrl}
-        onChange={(event) => setNodeUrl(event.target.value)}
-        placeholder="https://your-node.example"
-        style={{ display: 'block', width: '100%', boxSizing: 'border-box', padding: 12, margin: '8px 0', background: 'var(--surface)', color: 'inherit', border: '1px solid var(--border)', borderRadius: 8 }}
-      />
-      <button className="btn" type="button" onClick={() => void saveNodeAndCheck()}>
-        Save node and check support
-      </button>
+      <div role="status" aria-live="polite" style={{ marginBottom: 16, lineHeight: 1.6 }}>
+        <strong>Route: </strong>
+        {route === null && 'Finding the best Hypersnap node for encrypted mail…'}
+        {route?.status === 'routed' && (
+          <>
+            {hostOf(route.url)} ({route.mode === 'manual' ? 'your node' : `automatic, ${route.latencyMs} ms`})
+          </>
+        )}
+        {route?.status === 'none' && (
+          route.mode === 'manual'
+            ? `${hostOf(route.probes[0]?.url ?? manualNode)} (your node) does not support encrypted mailboxes`
+            : `no node supports encrypted mailboxes yet (checked ${route.probes.length})`
+        )}
+        {route !== null && (
+          <button className="btn" type="button" onClick={() => void reroute()} style={{ marginLeft: 10, padding: '4px 10px', fontSize: 13 }}>
+            Check again
+          </button>
+        )}
+      </div>
+
+      <details open={hasManualNode}>
+        <summary style={{ cursor: 'pointer', color: 'var(--muted-on-dark)', fontSize: 14 }}>
+          {hasManualNode ? 'Using your own node' : 'Advanced: use a specific node'}
+        </summary>
+        <label htmlFor="mailbox-node-url" style={{ display: 'block', marginTop: 10 }}>Hypersnap node URL</label>
+        <input
+          id="mailbox-node-url"
+          type="url"
+          inputMode="url"
+          autoComplete="url"
+          value={manualNode}
+          onChange={(event) => setManualNode(event.target.value)}
+          placeholder="https://your-node.example"
+          style={inputStyle}
+        />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" type="button" onClick={() => void saveManualNode()}>
+            Use this node
+          </button>
+          {hasManualNode && (
+            <button className="btn" type="button" onClick={() => void useAutomaticRouting()}>
+              Switch back to automatic
+            </button>
+          )}
+        </div>
+        <p style={{ color: 'var(--muted-on-dark)', fontSize: 13, lineHeight: 1.5 }}>
+          Saved in this browser only. A node you set here replaces automatic routing.
+        </p>
+        {nodeUrlMessage && <p role="alert">{nodeUrlMessage}</p>}
+      </details>
       <p style={{ color: 'var(--muted-on-dark)', fontSize: 13, lineHeight: 1.5 }}>
-        This URL is saved in this browser only. Mailbox requests will go directly to this node;
-        Homiehouse will not send messages through its server or switch to another node.
+        Homiehouse checks the known Hypersnap nodes and picks the fastest one that supports
+        encrypted mail. Your conversation then stays on that node; messages never go through
+        Homiehouse&apos;s server.
       </p>
-      {nodeUrlMessage && <p role="status">{nodeUrlMessage}</p>}
 
       <label htmlFor="message-recipient">Recipient FID</label>
       <input
@@ -77,7 +134,7 @@ export default function MessagesClient() {
         onChange={(event) => setRecipientFid(event.target.value)}
         placeholder="Enter a recipient’s account ID"
         aria-describedby="message-recipient-help"
-        style={{ display: 'block', width: '100%', boxSizing: 'border-box', padding: 12, margin: '8px 0', background: 'var(--surface)', color: 'inherit', border: '1px solid var(--border)', borderRadius: 8 }}
+        style={inputStyle}
       />
       <p id="message-recipient-help" style={{ color: 'var(--muted-on-dark)', fontSize: 13 }}>
         Your account: {fid ? `FID ${fid}` : 'sign in to continue'}.
@@ -89,35 +146,22 @@ export default function MessagesClient() {
         Encrypted messaging is not available yet
       </button>
 
-      <div role="status" aria-live="polite" style={{ marginTop: 18, color: 'var(--muted-on-dark)', lineHeight: 1.6 }}>
-        {availability === null && 'Checking the selected Hypersnap node for encrypted mailbox support…'}
-        {availability && !availability.available && availability.reason === 'unsupported' && (
-          <>
-            <strong>This node does not support encrypted mailboxes yet.</strong>{' '}
-            Update the Hypersnap node before sending or receiving private messages. This screen will
-            not send message content through public casts or another messaging service.
-          </>
-        )}
-        {availability && !availability.available && availability.reason === 'unreachable' && (
-          <>
-            <strong>Could not reach the selected Hypersnap node.</strong>{' '}
-            Check the node URL and connection, then try again.
-          </>
-        )}
-        {availability && !availability.available && availability.reason === 'invalid-response' && (
-          <>
-            <strong>The node returned an unsupported mailbox response.</strong>{' '}
-            The encrypted mailbox protocol version could not be verified.
-          </>
-        )}
-        {availability?.available && (
-          <>
-            <strong>The node advertises encrypted mailbox support.</strong>{' '}
-            Device-key setup and encrypted conversation sync are not enabled in this Homiehouse
-            client yet. The send action will remain unavailable until both are ready.
-          </>
-        )}
-      </div>
+      {route?.status === 'none' && (
+        <p style={{ marginTop: 18, color: 'var(--muted-on-dark)', lineHeight: 1.6 }}>
+          <strong>No encrypted mailbox route yet.</strong>{' '}
+          {route.mode === 'manual'
+            ? 'Update your node, or switch back to automatic routing to use another one.'
+            : 'Homiehouse will route automatically as soon as a Hypersnap node turns this on.'}{' '}
+          This screen will not send message content through public casts or another messaging service.
+        </p>
+      )}
+      {route?.status === 'routed' && (
+        <p style={{ marginTop: 18, color: 'var(--muted-on-dark)', lineHeight: 1.6 }}>
+          <strong>Encrypted mailbox route found.</strong>{' '}
+          Device-key setup and encrypted conversation sync are not enabled in this Homiehouse
+          client yet. The send action will remain unavailable until both are ready.
+        </p>
+      )}
     </div>
   </section>;
 }
