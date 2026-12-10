@@ -5,24 +5,31 @@
  */
 
 import { getDefaultConfig } from '@rainbow-me/rainbowkit';
-import { base as baseAccountWallet, injectedWallet, metaMaskWallet, rainbowWallet, safeWallet } from '@rainbow-me/rainbowkit/wallets';
-import { phoneWallet } from './phoneWallet';
+import { base as baseAccountWallet, metaMaskWallet, rainbowWallet, safeWallet } from '@rainbow-me/rainbowkit/wallets';
+import { phoneWallet, browserWallet } from './phoneWallet';
 import { http } from 'wagmi';
 import { mainnet, polygon, optimism, arbitrum, base } from 'wagmi/chains';
 
 // RainbowKit + wagmi v3 config — getDefaultConfig wires up wallet connectors
 // (MetaMask, Rainbow, WalletConnect, Coinbase, Trust, etc.).
 // Transports are per-chain; fall back to the public RPC when API keys are absent.
+// WalletConnect's Verify API compares metadata.url with the page's real origin;
+// a mismatch makes wallets flag the request as a possible impersonation.
+// Use the live origin in the browser and the production domain during SSR.
+const siteOrigin =
+  typeof window !== 'undefined' ? window.location.origin : 'https://homiehouse.lol';
+const siteIcon = `${siteOrigin}/homiehouse-icon-512.png`;
+
 export const wagmiConfig = getDefaultConfig({
   appName: 'HomieHouse',
   appDescription: 'Learn and connect on decentralized social networks',
-  appUrl: 'https://homiehouse.app',
-  appIcon: 'https://homiehouse.app/logo.png',
+  appUrl: siteOrigin,
+  appIcon: siteIcon,
   wallets: [{
     groupName: 'Connect a wallet',
     wallets: [
       baseAccountWallet,
-      injectedWallet,
+      browserWallet,
       rainbowWallet,
       metaMaskWallet,
       phoneWallet,
@@ -70,8 +77,8 @@ export const walletConnectConfig = {
   metadata: {
     name: 'HomieHouse',
     description: 'Your Social Hub for Web3',
-    url: 'https://homiehouse.app',
-    icons: ['https://homiehouse.app/logo.png'],
+    url: siteOrigin,
+    icons: [siteIcon],
   },
 };
 

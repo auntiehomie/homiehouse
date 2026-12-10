@@ -15,6 +15,7 @@ import { useConnectModal } from "@rainbow-me/rainbowkit";
 import { createMessage, encodeToken } from "@farcasterorg/quick-auth/token";
 import { useSessionAuth } from "@/hooks/useSessionAuth";
 import { subscribePairingUri } from "@/lib/wallet-pairing";
+import { readMobileWalletContext } from "@/lib/mobile-wallet";
 
 interface LinkedAccount {
   fid: number;
@@ -53,6 +54,9 @@ export default function FarcasterLogin({
   const pairingBusy = useRef(false);
   const pairingCleanup = useRef<(() => void) | undefined>(undefined);
   useEffect(() => () => pairingCleanup.current?.(), []);
+  // A QR code can't be scanned by the phone that's showing it.
+  const [onPhone, setOnPhone] = useState(false);
+  useEffect(() => setOnPhone(readMobileWalletContext().mobile), []);
   const walletConnectConnector = connectors.find(
     (connector) => connector.id === "walletConnect",
   );
@@ -237,9 +241,9 @@ export default function FarcasterLogin({
             onClick={() => openConnectModal?.()}
             style={{ width: "100%", padding: 13 }}
           >
-            Connect browser wallet
+            {onPhone ? "Connect wallet" : "Connect browser wallet"}
           </button>
-          {walletConnectConnector && (
+          {walletConnectConnector && !onPhone && (
             <button
               className="btn"
               onClick={() => void connectWithWalletConnectQr()}
@@ -276,8 +280,9 @@ export default function FarcasterLogin({
             </div>
           )}
           <small style={{ color: "var(--muted-on-dark)", lineHeight: 1.5 }}>
-            Scan the QR code with Rainbow or another wallet that supports
-            WalletConnect.
+            {onPhone
+              ? "On a phone, the most reliable way is to open Homiehouse in your wallet app’s browser. The wallet list shows links for that."
+              : "Scan the QR code with Rainbow or another wallet that supports WalletConnect."}
           </small>
         </div>
       ) : (
