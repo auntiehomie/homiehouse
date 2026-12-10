@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { castTextWithMentions } from "@/lib/cast-mentions";
+import CastMarkdown from "@/components/CastMarkdown";
 
 const LINK_STYLE: React.CSSProperties = {
   color: "#60a5fa",
@@ -79,7 +80,7 @@ export function renderCastText(text: string): React.ReactNode[] {
   });
 }
 
-/** Cast body with protocol mentions restored and linked. */
+/** Cast body with protocol mentions restored and linked, plus light markdown. */
 export default function CastText({
   cast,
   fallback = "",
@@ -88,5 +89,5 @@ export default function CastText({
   fallback?: string;
 }) {
   const text = castTextWithMentions(cast) || fallback;
-  return <>{renderCastText(text)}</>;
+  return <CastMarkdown text={text} />;
 }
