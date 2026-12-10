@@ -267,6 +267,115 @@ function glyph(shape: IconShape, tone: "neutral" | "good" | "bad") {
           ))}
         </>
       );
+    case "building": {
+      // A branch opening: walls go up while it is planned or checked
+      // (neutral), then the lights come on and the door opens (good).
+      // A bad branch stays dark.
+      const open = tone === "good";
+      const dark = tone === "bad";
+      return (
+        <>
+          <path
+            className={open ? undefined : styles.wall}
+            d="M6 44V18L24 6l18 12v26Z"
+            fill="var(--icon-fill, #121122)"
+          />
+          <path d="M3 44h42" />
+          {[
+            [11, 21],
+            [31, 21],
+            [11, 31],
+            [31, 31],
+          ].map(([x, y], i) => (
+            <rect
+              key={`${x}-${y}`}
+              className={
+                dark
+                  ? styles.winDark
+                  : `${open ? styles.winOn : styles.winDim} ${styles["wn" + (i + 1)]}`
+              }
+              x={x}
+              y={y}
+              width="6"
+              height="5"
+              rx="1"
+              strokeWidth="2"
+              fill="currentColor"
+            />
+          ))}
+          <rect
+            x="20.5"
+            y="31"
+            width="7"
+            height="13"
+            rx="1"
+            strokeWidth="2"
+            fill={open ? "currentColor" : "var(--icon-fill, #121122)"}
+            fillOpacity={open ? 0.9 : 1}
+          />
+          {open && (
+            // The door panel swings aside to show the lit doorway.
+            <rect
+              className={styles.door}
+              x="20.5"
+              y="31"
+              width="7"
+              height="13"
+              rx="1"
+              strokeWidth="2"
+              fill="var(--icon-fill, #121122)"
+            />
+          )}
+        </>
+      );
+    }
+    case "search":
+      // A magnifying glass sweeps across what it is checking.
+      return (
+        <g className={styles.scan}>
+          <circle cx="20" cy="20" r="12" fill="var(--icon-fill, #121122)" />
+          <path d="M29 29l13 13" strokeWidth="4" />
+          <path d="M14 17a7 7 0 0 1 6-5" strokeWidth="2" />
+        </g>
+      );
+    case "chart":
+      // Axes, then the price line draws in left to right.
+      return (
+        <>
+          <path d="M6 5v37h37" />
+          <path
+            className={styles.trend}
+            d={
+              tone === "bad"
+                ? "M11 14l8 7 6-4 7 11 8 6"
+                : "M11 34l8-9 6 4 7-11 8-6"
+            }
+          />
+        </>
+      );
+    case "bill":
+      // A bill or IOU: a torn-off slip with an amount owed.
+      return (
+        <g className={styles.bob}>
+          <path
+            d="M10 4h28v39l-4.7-3-4.6 3-4.7-3-4.6 3-4.7-3-4.7 3Z"
+            fill="var(--icon-fill, #121122)"
+          />
+          <path className={`${styles.word} ${styles.w1}`} d="M16 13h16" />
+          <path className={`${styles.word} ${styles.w2}`} d="M16 20h10" />
+          <text
+            x="24"
+            y="36"
+            textAnchor="middle"
+            fontSize="13"
+            fontWeight="700"
+            fill="currentColor"
+            stroke="none"
+          >
+            -$
+          </text>
+        </g>
+      );
     case "clock":
       return (
         <>

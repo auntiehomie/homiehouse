@@ -3,7 +3,10 @@ import { normalizeLessonScenes, type LessonScene } from "@/lib/lesson-scene";
 const inflight = new Map<string, Promise<LessonScene | null>>();
 // v3: storyboards gained flows (arrows between actors) and a stricter layout
 // prompt. Older saved plans are the jumbled ones, so they regenerate.
-const CACHE_PREFIX = "hh_lesson_scene_v3:";
+// v4: literal icons (building, search, chart, bill) and processes that end in
+// their outcome. Every saved plan is redrawn once with the new rules.
+const CACHE_PREFIX = "hh_lesson_scene_v4:";
+const LEGACY_PREFIXES = ["hh_lesson_scene_v2:", "hh_lesson_scene_v3:"];
 let legacyPurged = false;
 function purgeLegacyScenes(): void {
   if (legacyPurged) return;
@@ -11,7 +14,8 @@ function purgeLegacyScenes(): void {
   try {
     for (let i = localStorage.length - 1; i >= 0; i -= 1) {
       const key = localStorage.key(i);
-      if (key?.startsWith("hh_lesson_scene_v2:")) localStorage.removeItem(key);
+      if (key && LEGACY_PREFIXES.some((prefix) => key.startsWith(prefix)))
+        localStorage.removeItem(key);
     }
   } catch {
     /* storage is optional */
