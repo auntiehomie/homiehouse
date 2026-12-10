@@ -93,6 +93,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@metamask/eth-sig-util": "^8.2.0",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/jest": "^30.0.0",
