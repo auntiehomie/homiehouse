@@ -38,6 +38,31 @@ describe("iconShapeFor", () => {
     expect(icon("Voter", "person")).toBe("ballot");
   });
 
+  it("draws a business branch as a building that can open, not a server", () => {
+    expect(icon("New Branch", "server")).toBe("building");
+    expect(icon("Bank Branch", "block")).toBe("building");
+    expect(icon("Head Office", "server")).toBe("building");
+    expect(icon("Git Branch", "server")).toBe("server");
+    expect(icon("Store of Value", "coin")).toBe("coin");
+  });
+
+  it("draws the branch-audit card literally", () => {
+    expect(icon("Forensic Accountant", "person")).toBe("person");
+    expect(icon("Forensic Accountant", "search")).toBe("person");
+    expect(icon("Financial Records", "block")).toBe("document");
+    expect(icon("Hidden Liabilities", "warning")).toBe("bill");
+    expect(icon("New Branch", "server")).toBe("building");
+  });
+
+  it("uses literal pictures for audits, charts and debts", () => {
+    expect(icon("Security Audit", "shield")).toBe("search");
+    expect(icon("Due Diligence", "document")).toBe("search");
+    expect(icon("Price Chart", "bar")).toBe("chart");
+    expect(icon("Market Data", "block")).toBe("chart");
+    expect(icon("Outstanding Loan", "coin")).toBe("bill");
+    expect(icon("Flash Loan Attack", "coin")).toBe("warning");
+  });
+
   it("keeps people as people and unmatched labels as declared", () => {
     expect(icon("Account Holder", "person")).toBe("person");
     expect(icon("Block 101", "block")).toBe("block");

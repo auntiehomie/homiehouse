@@ -17,11 +17,16 @@ export function isQuantityLabel(label: string): boolean {
 export function drawsAsBar(
   actor: Pick<AnimatedActor, "label" | "shape">,
 ): boolean {
-  return actor.shape === "bar" && isQuantityLabel(actor.label);
+  return (
+    actor.shape === "bar" &&
+    isQuantityLabel(actor.label) &&
+    // A chart is a picture of prices over time, not one measured amount.
+    !/\b(charts?|graphs?|candles?|candlesticks?)\b/i.test(actor.label)
+  );
 }
 
 const HUMAN =
-  /\b(holder|user|you|owner|attacker|scammer|thief|person|member|friend|sender|recipient|buyer|seller|founder|citizen|creator|investor|trader|voter|delegate|signer|leader|admin|operator|developer|builder)\b/i;
+  /\b(holder|user|you|owner|attacker|scammer|thief|person|member|friend|sender|recipient|buyer|seller|founder|citizen|creator|investor|trader|voter|delegate|signer|leader|admin|operator|developer|builder|accountant|auditor|investigator|inspector|analyst|banker|lender|borrower|customer|client|employee|manager|lawyer|regulator|officer)\b/i;
 
 /** Label patterns in priority order: the first match wins. */
 const RULES: Array<[RegExp, IconShape]> = [
@@ -47,6 +52,18 @@ const RULES: Array<[RegExp, IconShape]> = [
     /\b(scams?|scammers?|phishing|attacks?|attackers?|threats?|risks?|warning|exploits?|hacks?|hackers?|fraud|danger|drain(er)?s?)\b/i,
     "warning",
   ],
+  [
+    /\b(liabilit(y|ies)|debts?|obligations?|loans?|ious?|bills?|invoices?|owed|owing|borrow(ed|ing)?|arrears)\b/i,
+    "bill",
+  ],
+  [
+    /\b(audits?|investigat\w*|inspect(ion|ions|ing)?|reviews?|reviewing|forensics?|scans?|scanning|search(es|ing)?|due diligence|analysis|analy[sz]e|analy[sz]ing|block explorer|explorer)\b/i,
+    "search",
+  ],
+  [
+    /\b(charts?|graphs?|price (feeds?|history|action|movements?)|market (data|prices?)|candles?|candlesticks?|trends?|analytics)\b/i,
+    "chart",
+  ],
   [/\b(ai|agents?|bots?|assistants?|llms?|automation)\b/i, "agent"],
   [/treasury|vault|reserves?|safe\b|cold storage|escrow/i, "vault"],
   [
@@ -67,6 +84,10 @@ const RULES: Array<[RegExp, IconShape]> = [
   ],
   [/\block(ed|s)?\b|password|access control/i, "lock"],
   [/\bphone\b|\bapps?\b|device|browser|extension/i, "phone"],
+  [
+    /^(?![\s\S]*\b(?:git|code|repo|repository|commit|merge)\b)[\s\S]*\b(branch(es)?|offices?|shops?|storefronts?|headquarters|hq|buildings?|outlets?|franchises?|premises)\b/i,
+    "building",
+  ],
   [/\b(api|server|service|endpoint|http|cloud|infrastructure)\b/i, "server"],
   [
     /\b(time|deadline|delay|timelock|wait(ing)?|clock|schedule|duration|period)\b/i,
@@ -97,8 +118,15 @@ export function iconShapeFor(
 ): IconShape | "bar" {
   if (drawsAsBar(actor)) return "bar";
   const label = actor.label;
+  // A label that ends in a job or role ("Forensic Accountant", "Loan
+  // Officer") names a person, whatever shape the plan declared.
+  const headNoun = label.trim().split(/\s+/).at(-1) ?? "";
+  const namesPerson =
+    /^(accountants?|auditors?|investigators?|inspectors?|analysts?|bankers?|lenders?|borrowers?|customers?|clients?|employees?|managers?|lawyers?|officers?)$/i.test(
+      headNoun,
+    );
   if (
-    actor.shape === "person" &&
+    (actor.shape === "person" || namesPerson) &&
     HUMAN.test(label) &&
     !/(token|coin|share|stake)s?[ -](owner|holder)/i.test(label)
   ) {
