@@ -222,6 +222,17 @@ export async function fetchFollowing(fid: number, limit = 100, cursor?: string |
 }
 
 /** Check one follow edge without loading the user's entire following list. */
+/** True when a Hypersnap node error body carries a gRPC NotFound status. */
+async function isNodeNotFound(response: Response): Promise<boolean> {
+  try {
+    const body = await response.json();
+    const detail = `${body?.errorDetail ?? body?.error_detail ?? ''}`;
+    return /status:\s*NotFound\b/.test(detail);
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchFollowStatus(fid: number, targetFid: number): Promise<boolean> {
   if (!Number.isSafeInteger(fid) || fid <= 0 || !Number.isSafeInteger(targetFid) || targetFid <= 0) {
     throw new Error('Valid viewer and target FIDs are required');
@@ -251,6 +262,12 @@ export async function fetchFollowStatus(fid: number, targetFid: number): Promise
         continue;
       }
       if (response.ok) return true;
+      // Hypersnap's HTTP API wraps a missing link as a 400 whose detail is the
+      // gRPC status `NotFound` ("Failed to get link"). That is an authoritative
+      // "not following" — without this, every unfollowed profile fell through
+      // to the fallback, which cannot answer for native (>= 2^32) FIDs, and the
+      // profile was stuck on "Retry status".
+      if (response.status === 400 && (await isNodeNotFound(response))) return false;
       lastError = new Error(`Hypersnap link lookup failed (${response.status})`);
     } catch (error) {
       lastError = error;
