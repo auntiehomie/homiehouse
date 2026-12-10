@@ -1784,6 +1784,73 @@
       ],
       "addedAt": "2026-12-04",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "nsa-immediate-actions-push-toward-post-quantum",
+      "title": "Immediate Actions to Push Toward Post-Quantum",
+      "url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
+      "source": "media.defense.gov",
+      "tags": [
+        "cybersecurity",
+        "post-quantum cryptography",
+        "cryptography",
+        "tls",
+        "pki"
+      ],
+      "summary": "An NSA Cybersecurity Advisory (December 2026) listing six interim steps organizations can take on the way to post-quantum cryptography, ordered to deliver the broadest quick wins first: inventory where cryptography is used, move TLS services to TLS 1.3 with approved profiles, stand up PQC-capable certificate authorities and roots of trust, replace certificates and re-sign code, apply vendor updates that enable PQC, and isolate and monitor systems that cannot be upgraded yet. An appendix lists the CNSA 2.0 algorithms (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512, LMS/XMSS) and the CNSA 1.0 algorithms allowed as a stopgap.",
+      "learningPoints": [
+        "A cryptographic inventory comes first: list each system's products, owners and the algorithms it uses for key exchange, signatures and certificates, and flag long-lived, mission-critical or internet-facing systems.",
+        "TLS 1.3 and certificate or code-signing updates reach the most systems fastest, often through configuration alone, but weak curves, deprecated Diffie-Hellman groups and non-PQC defaults must be switched off after upgrading.",
+        "CNSA 2.0 sets ML-KEM-1024 for key establishment and ML-DSA-87 for signatures (LMS or XMSS for firmware signing), with AES-256 and SHA-384 or SHA-512; CNSA 1.0 with P-384 or 3072-bit RSA is an interim fallback.",
+        "Systems that cannot be upgraded need a written mitigation plan, network isolation and live-traffic detection for legacy cryptography, which also verifies that remediation worked."
+      ],
+      "addedAt": "2026-12-02",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "vitalik-vagueposting-cryptography-open-science",
+      "title": "Vitalik Buterin: crypto breakthroughs should be published as open science, not vagueposted",
+      "url": "https://x.com/VitalikButerin/status/2128284044098220408",
+      "source": "x.com / Vitalik Buterin",
+      "tags": [
+        "cryptography",
+        "ai",
+        "open science",
+        "responsible disclosure",
+        "security"
+      ],
+      "summary": "A December 3, 2026 X post by Ethereum co-founder Vitalik Buterin, written during a week of hinted-at cryptography results (an Anthropic paper on quantum attacks against structured lattices, an NSA advisory citing undisclosed AI-lab findings, and a market sell-off). He argues the week would have gone much better if researchers had published results directly in an open-science way instead of vagueposting, which he called a toxic social game. If a result really is too dangerous to publish, it should meet the bar used for software vulnerabilities, a responsible-disclosure process, and at minimum say which algorithms are affected and by how much. He said nothing released so far met that bar.",
+      "learningPoints": [
+        "Vagueposting a security result (hinting without details) creates fear and market moves while giving defenders nothing they can check or act on.",
+        "Open science means publishing the actual result so others can verify, reproduce or refute it; that scrutiny is what makes a claim trustworthy.",
+        "When a result is too dangerous to publish in full, the software-vulnerability model applies: responsible disclosure to affected parties, plus a public statement of which algorithms are affected and how badly.",
+        "A useful test for any cryptography rumor is whether it names the affected algorithm and gives a concrete security estimate; if it does neither, treat it as unverified."
+      ],
+      "addedAt": "2026-12-05",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "guillemet-rumored-ai-ecc-attack-2-n-3",
+      "title": "Charles Guillemet on the rumored AI-found 2^(n/3) attack on elliptic curves",
+      "url": "https://x.com/P3b7_/status/2129152247799947571",
+      "source": "x.com / Charles Guillemet (Ledger)",
+      "tags": [
+        "cryptography",
+        "elliptic curves",
+        "bitcoin",
+        "ai",
+        "security"
+      ],
+      "summary": "A December 5, 2026 X post by Ledger CTO Charles Guillemet weighing a rumor, from more credible voices such as Alfred Menezes and Justin Drake, that AI found an attack on elliptic-curve cryptography costing about 2^(n/3) operations instead of the usual 2^(n/2). He notes the idea is not new: Bernstein and Lange published a 2^(n/3) algorithm in 2013, but it needed a 2^(2n/3) precomputation that made it impractical; the rumor is that AI found a version without that precomputation. If true, 256-bit curves such as Bitcoin's secp256k1 and P-256 would fall from about 128-bit to about 85-bit security, while P-384 would stay near 128 bits. As reported, he estimated breaking one key would cost about $860 billion in rented GPUs or $1.5 to $15 billion with custom chips, which only nation-states might spend on a few very high-value keys. His message: no paper, proof or code exists yet, so do not panic, but it is reason to migrate to stronger cryptography.",
+      "learningPoints": [
+        "Elliptic-curve security usually equals half the key size (about 128 bits for a 256-bit curve) because the best generic attack costs about 2^(n/2); a 2^(n/3) attack would cut that to about 85 bits.",
+        "Bernstein and Lange showed a 2^(n/3) attack in 2013, but only after a 2^(2n/3) precomputation; the rumored novelty is removing that precomputation, which is the part that would matter.",
+        "Even at 85 bits, breaking one key was estimated at $860 billion on rented GPUs or $1.5 to $15 billion on custom chips, so the realistic threat is targeted (nation-states, very large wallets), not mass theft.",
+        "Larger curves such as P-384 would keep about 128-bit security under the rumored attack, and post-quantum migration addresses this and quantum risk together.",
+        "Until there is a paper, proof or reproducible code, the claim is a rumor; the right response is to prepare to migrate, not to panic."
+      ],
+      "addedAt": "2026-12-05",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
