@@ -5,6 +5,7 @@ import { darkTheme, RainbowKitProvider } from '@rainbow-me/rainbowkit';
 import { WagmiProvider } from 'wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { wagmiConfig } from '@/config/web3';
+import MobileWalletHelp from './MobileWalletHelp';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,6 +22,7 @@ export default function WagmiProviders({ children }: { children: React.ReactNode
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider theme={darkTheme()} modalSize="compact">
           {children}
+          <MobileWalletHelp />
         </RainbowKitProvider>
       </QueryClientProvider>
     </WagmiProvider>
