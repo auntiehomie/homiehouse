@@ -105,7 +105,7 @@
     "husky": "^9.1.7",
     "ignore-loader": "^0.1.2",
     "jest": "^30.5.2",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "tailwindcss": "^4",
     "ts-jest": "^29.4.13",
     "tsx": "^4.23.15",
