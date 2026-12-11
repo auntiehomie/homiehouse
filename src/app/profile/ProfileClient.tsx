@@ -10,9 +10,14 @@ import HH2Badge from "@/components/HH2Badge";
 import { useFarcasterWrites } from "@/hooks/useFarcasterWrites";
 import { useFarcasterAuth } from "@/lib/farcaster-auth";
 import CastAlertBell from "@/components/CastAlertBell";
-import { muteAccount, unmuteAccount, useMutedAccounts } from "@/lib/client-mutes";
+import {
+  muteAccount,
+  unmuteAccount,
+  useMutedAccounts,
+} from "@/lib/client-mutes";
 import { profileApiUrl } from "@/lib/profile-links";
 import CastText from "@/components/CastText";
+import { isPlaceholderName } from "@/lib/placeholder-name";
 
 interface UserProfile {
   fid: number;
@@ -502,7 +507,11 @@ function ProfileContent() {
   const [activeTab, setActiveTab] = useState<Tab>("casts");
   const [pendingCastReturn, setPendingCastReturn] =
     useState<ProfileCastReturn | null>(null);
-  const { fid: viewerFid } = useFarcasterAuth();
+  const {
+    fid: viewerFid,
+    displayName: viewerDisplayName,
+    pfpUrl: viewerPfpUrl,
+  } = useFarcasterAuth();
   const muted = useMutedAccounts(viewerFid ?? null);
   const [isFollowing, setIsFollowing] = useState<boolean | null>(null);
   const [followStatusLoading, setFollowStatusLoading] = useState(false);
@@ -924,7 +933,11 @@ function ProfileContent() {
             }}
           >
             <Image
-              src={profile.pfp_url || "/default-avatar.png"}
+              src={
+                profile.pfp_url ||
+                (viewerFid === profile.fid && viewerPfpUrl) ||
+                "/default-avatar.png"
+              }
               alt={profile.display_name || "User avatar"}
               width={128}
               height={128}
@@ -982,12 +995,27 @@ function ProfileContent() {
                   marginBottom: "0.25rem",
                 }}
               >
-                {profile.display_name}
+                {viewerFid === profile.fid &&
+                isPlaceholderName(profile.display_name, profile.fid) &&
+                viewerDisplayName
+                  ? viewerDisplayName
+                  : profile.display_name}
               </h1>
-              <p style={{ color: "var(--muted-on-dark)", margin: 0 }}>
-                @{profile.username}
-              </p>
+              {!isPlaceholderName(profile.username, profile.fid) && (
+                <p style={{ color: "var(--muted-on-dark)", margin: 0 }}>
+                  @{profile.username}
+                </p>
+              )}
             </div>
+            {viewerFid != null && viewerFid === profile.fid && (
+              <Link
+                className="btn"
+                href="/settings?panel=account"
+                title="Change your picture and display name"
+              >
+                Edit profile
+              </Link>
+            )}
             {viewerFid !== profile.fid && (
               <Link
                 className="btn"
@@ -1077,17 +1105,29 @@ function ProfileContent() {
               <button
                 type="button"
                 onClick={() => {
-                  if (muted.fids.has(profile.fid)) void unmuteAccount(profile.fid);
-                  else void muteAccount({ fid: profile.fid, username: profile.username || null, displayName: profile.display_name || null, pfpUrl: profile.pfp_url || null });
+                  if (muted.fids.has(profile.fid))
+                    void unmuteAccount(profile.fid);
+                  else
+                    void muteAccount({
+                      fid: profile.fid,
+                      username: profile.username || null,
+                      displayName: profile.display_name || null,
+                      pfpUrl: profile.pfp_url || null,
+                    });
                 }}
                 aria-pressed={muted.fids.has(profile.fid)}
-                title={muted.fids.has(profile.fid) ? "Show their casts in your feeds again" : "Hide their casts and notifications without unfollowing"}
+                title={
+                  muted.fids.has(profile.fid)
+                    ? "Show their casts in your feeds again"
+                    : "Hide their casts and notifications without unfollowing"
+                }
                 style={{
                   flexShrink: 0,
                   marginTop: "0.35rem",
                   padding: "8px 14px",
                   borderRadius: 20,
-                  border: "1.5px solid color-mix(in srgb, var(--text-on-dark) 35%, var(--surface))",
+                  border:
+                    "1.5px solid color-mix(in srgb, var(--text-on-dark) 35%, var(--surface))",
                   background: "var(--surface)",
                   color: "var(--text-on-dark)",
                   fontWeight: 600,
@@ -1101,24 +1141,32 @@ function ProfileContent() {
             )}
           </div>
 
-          {viewerFid && viewerFid !== profile.fid && muted.fids.has(profile.fid) && (
-            <div
-              role="status"
-              style={{
-                margin: "0 0 1rem",
-                padding: "10px 14px",
-                borderRadius: 12,
-                background: "var(--surface)",
-                border: "1px solid var(--border)",
-                fontSize: 13,
-                color: "var(--muted-on-dark)",
-                lineHeight: 1.5,
-              }}
-            >
-              You muted @{profile.username}. Their casts, replies and notifications are hidden.{" "}
-              <Link href="/settings?panel=muted" style={{ color: "var(--accent)" }}>Manage muted accounts</Link>
-            </div>
-          )}
+          {viewerFid &&
+            viewerFid !== profile.fid &&
+            muted.fids.has(profile.fid) && (
+              <div
+                role="status"
+                style={{
+                  margin: "0 0 1rem",
+                  padding: "10px 14px",
+                  borderRadius: 12,
+                  background: "var(--surface)",
+                  border: "1px solid var(--border)",
+                  fontSize: 13,
+                  color: "var(--muted-on-dark)",
+                  lineHeight: 1.5,
+                }}
+              >
+                You muted @{profile.username}. Their casts, replies and
+                notifications are hidden.{" "}
+                <Link
+                  href="/settings?panel=muted"
+                  style={{ color: "var(--accent)" }}
+                >
+                  Manage muted accounts
+                </Link>
+              </div>
+            )}
 
           {/* Stats */}
           <div

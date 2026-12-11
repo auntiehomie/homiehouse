@@ -22,6 +22,7 @@ import {
   saveDisplayName,
 } from "@/lib/display-name";
 import { MAX_DISPLAY_NAME_BYTES } from "@/lib/profile-publish";
+import { changeProfilePicture } from "@/lib/profile-picture";
 
 // ── Theme data ────────────────────────────────────────────────────────────────
 
@@ -680,6 +681,60 @@ interface FarcasterProfile {
   pfpUrl?: string;
 }
 
+function ProfilePictureEditor({ profile, onProfileUpdate }: { profile: FarcasterProfile & { fid: number }; onProfileUpdate: (p: FarcasterProfile) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [state, setState] = useState<"idle" | "working" | "saved" | "error">("idle");
+  const [message, setMessage] = useState("");
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    setState("working");
+    setMessage("");
+    const result = await changeProfilePicture(profile.fid, file);
+    if (result.ok) {
+      onProfileUpdate({ ...profile, pfpUrl: result.url });
+      setState("saved");
+    } else {
+      setState("error");
+      setMessage(result.error);
+    }
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  return (
+    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "14px 16px", marginBottom: 16 }}>
+      <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-on-dark)", marginBottom: 4 }}>Profile picture</div>
+      <div style={{ fontSize: 12, color: "var(--muted-on-dark)", marginBottom: 12, lineHeight: 1.5 }}>
+        Cropped to a square and published to Hypersnap, so every app shows the same picture.
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        { }
+        <img
+          src={profile.pfpUrl || "/default-avatar.png"}
+          alt=""
+          width={64}
+          height={64}
+          style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", flexShrink: 0, background: "var(--bg-dark)" }}
+          onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/default-avatar.png"; }}
+        />
+        <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
+        <button
+          onClick={() => inputRef.current?.click()}
+          disabled={state === "working"}
+          style={{
+            padding: "9px 16px", borderRadius: 8, background: "var(--accent)", color: "#fff", border: "none",
+            fontWeight: 600, fontSize: 13, cursor: state === "working" ? "wait" : "pointer", opacity: state === "working" ? 0.6 : 1,
+          }}
+        >
+          {state === "working" ? "Uploading…" : profile.pfpUrl ? "Change picture" : "Add picture"}
+        </button>
+      </div>
+      {state === "saved" && <div role="status" style={{ fontSize: 12, color: "#22c55e", marginTop: 8 }}>Published. Other people will see it within a couple of minutes.</div>}
+      {state === "error" && <div role="alert" style={{ fontSize: 12, color: "#ef4444", marginTop: 8 }}>{message}</div>}
+    </div>
+  );
+}
+
 function DisplayNameEditor({
   profile,
   onProfileUpdate,
@@ -1066,10 +1121,16 @@ function AccountPanel({
       )}
 
       {profile?.fid && isAuthenticated && (
-        <DisplayNameEditor
-          profile={{ ...profile, fid: profile.fid }}
-          onProfileUpdate={onProfileUpdate}
-        />
+        <>
+          <ProfilePictureEditor
+            profile={{ ...profile, fid: profile.fid }}
+            onProfileUpdate={onProfileUpdate}
+          />
+          <DisplayNameEditor
+            profile={{ ...profile, fid: profile.fid }}
+            onProfileUpdate={onProfileUpdate}
+          />
+        </>
       )}
 
       {/* Import by FID */}
@@ -1664,6 +1725,10 @@ export default function SettingsPage() {
   const [ios, setIos] = useState(false);
   const [standalone, setStandalone] = useState(false);
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
+  // Deep link from the profile page's "Edit profile" button: /settings?panel=account
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("panel") === "account") setActivePanel("account");
+  }, []);
   const [profile, setProfile] = useState<FarcasterProfile | null>(null);
   const [resetConfirm, setResetConfirm] = useState(false);
   const [eli5, setEli5] = useState(false);
