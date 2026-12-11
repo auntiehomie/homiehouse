@@ -1,7 +1,7 @@
 -- Users table (FID-based, populated on first login via Farcaster signer)
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  fid INTEGER UNIQUE NOT NULL,
+  fid BIGINT UNIQUE NOT NULL,
   username TEXT,
   display_name TEXT,
   pfp_url TEXT,
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS saved_casts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   cast_hash TEXT NOT NULL,
-  cast_author_fid INTEGER,
+  cast_author_fid BIGINT,
   cast_author_username TEXT,
   cast_text TEXT,
   cast_timestamp TIMESTAMPTZ,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS cast_notes (
 
 -- Learning progress (FID-keyed, cross-device sync)
 CREATE TABLE IF NOT EXISTS learning_progress (
-  fid INTEGER PRIMARY KEY,
+  fid BIGINT PRIMARY KEY,
   plan JSONB,
   completed_ids JSONB DEFAULT '[]',
   completions JSONB DEFAULT '{}',
@@ -66,7 +66,7 @@ CREATE INDEX IF NOT EXISTS idx_lesson_correction_reports_status_created
 -- Ask Homie Pro add-on subscriptions and monthly response allowance.
 CREATE TABLE IF NOT EXISTS ask_homie_pro_subscribers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_fid INTEGER UNIQUE NOT NULL,
+  user_fid BIGINT UNIQUE NOT NULL,
   stripe_customer_id TEXT,
   stripe_subscription_id TEXT UNIQUE NOT NULL,
   status TEXT NOT NULL DEFAULT 'active',
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS ask_homie_pro_subscribers (
 );
 
 CREATE TABLE IF NOT EXISTS ask_homie_usage (
-  user_fid INTEGER NOT NULL,
+  user_fid BIGINT NOT NULL,
   period_start DATE NOT NULL,
   requests INTEGER NOT NULL DEFAULT 0,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

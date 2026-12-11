@@ -6,8 +6,8 @@
  * the checkout/portal API routes and the webhook handler.
  */
 
-import Stripe from 'stripe';
-import { sql } from './db';
+import Stripe from "stripe";
+import { sql } from "./db";
 
 function getStripe(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -20,7 +20,7 @@ function getStripe(): Stripe | null {
 export function getStripeOrThrow(): Stripe {
   const stripe = getStripe();
   if (!stripe) {
-    throw new Error('STRIPE_SECRET_KEY is not configured');
+    throw new Error("STRIPE_SECRET_KEY is not configured");
   }
   return stripe;
 }
@@ -28,7 +28,8 @@ export function getStripeOrThrow(): Stripe {
 const STRIPE_PRICE_ID = process.env.STRIPE_PRO_MONTHLY_PRICE_ID!;
 
 export const PRO_PRICE_ID = STRIPE_PRICE_ID;
-export const ASK_HOMIE_PRO_PRICE_ID = process.env.STRIPE_ASK_HOMIE_PRO_MONTHLY_PRICE_ID!;
+export const ASK_HOMIE_PRO_PRICE_ID =
+  process.env.STRIPE_ASK_HOMIE_PRO_MONTHLY_PRICE_ID!;
 
 // ── Database helpers ──────────────────────────────────────────────────────────
 
@@ -53,7 +54,13 @@ export async function upsertProSubscriber(params: {
   status?: string;
   expiresAt?: Date | null;
 }): Promise<void> {
-  const { userFid, stripeCustomerId, stripeSubscriptionId, status = 'active', expiresAt = null } = params;
+  const {
+    userFid,
+    stripeCustomerId,
+    stripeSubscriptionId,
+    status = "active",
+    expiresAt = null,
+  } = params;
 
   await sql`
     INSERT INTO pro_subscribers
@@ -78,7 +85,7 @@ async function ensureAskHomieSubscriptionTable(): Promise<void> {
   await sql`
     CREATE TABLE IF NOT EXISTS ask_homie_pro_subscribers (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-      user_fid INTEGER UNIQUE NOT NULL,
+      user_fid BIGINT UNIQUE NOT NULL,
       stripe_customer_id TEXT,
       stripe_subscription_id TEXT UNIQUE NOT NULL,
       status TEXT NOT NULL DEFAULT 'active',
@@ -120,7 +127,13 @@ export async function upsertAskHomieProSubscriber(params: {
   expiresAt?: Date | null;
 }): Promise<void> {
   await ensureAskHomieSubscriptionTable();
-  const { userFid, stripeCustomerId, stripeSubscriptionId, status = 'active', expiresAt = null } = params;
+  const {
+    userFid,
+    stripeCustomerId,
+    stripeSubscriptionId,
+    status = "active",
+    expiresAt = null,
+  } = params;
   await sql`
     INSERT INTO ask_homie_pro_subscribers
       (user_fid, status, stripe_customer_id, stripe_subscription_id, subscribed_at, expires_at)
@@ -145,13 +158,15 @@ export async function getAskHomieProSubscriber(userFid: number) {
     WHERE user_fid = ${userFid}
     LIMIT 1
   `;
-  return rows.length ? rows[0] as any : null;
+  return rows.length ? (rows[0] as any) : null;
 }
 
 /**
  * Look up a pro subscriber by FID.
  */
-export async function getProSubscriber(userFid: number): Promise<ProSubscriber | null> {
+export async function getProSubscriber(
+  userFid: number,
+): Promise<ProSubscriber | null> {
   const rows = await sql`
     SELECT id, user_fid, status, subscribed_at, expires_at,
            stripe_customer_id, stripe_subscription_id

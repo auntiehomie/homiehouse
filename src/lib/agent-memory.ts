@@ -14,7 +14,7 @@ import { getDb } from "@/lib/db";
 const CREATE_TABLE_SQL = `
   CREATE TABLE IF NOT EXISTS agent_posts (
     id                   SERIAL PRIMARY KEY,
-    fid                  INTEGER      NOT NULL,
+    fid                  BIGINT      NOT NULL,
     cast_hash            TEXT,
     text                 TEXT         NOT NULL,
     source               TEXT         NOT NULL DEFAULT 'tip',

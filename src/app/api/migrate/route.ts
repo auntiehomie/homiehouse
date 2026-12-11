@@ -1,8 +1,9 @@
-import { NextResponse } from 'next/server';
-import { getSql } from '@/lib/db';
-import { createApiLogger } from '@/lib/logger';
+import { NextResponse } from "next/server";
+import { getSql } from "@/lib/db";
+import { createApiLogger } from "@/lib/logger";
+import { widenFidColumns } from "@/lib/fid-columns";
 
-const logger = createApiLogger('/migrate');
+const logger = createApiLogger("/migrate");
 
 // POST /api/migrate
 // Protected by MIGRATE_SECRET env var.
@@ -13,7 +14,7 @@ const logger = createApiLogger('/migrate');
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  fid INTEGER UNIQUE NOT NULL,
+  fid BIGINT UNIQUE NOT NULL,
   username TEXT,
   display_name TEXT,
   pfp_url TEXT,
@@ -25,7 +26,7 @@ CREATE TABLE IF NOT EXISTS saved_casts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   cast_hash TEXT NOT NULL,
-  cast_author_fid INTEGER,
+  cast_author_fid BIGINT,
   cast_author_username TEXT,
   cast_text TEXT,
   cast_timestamp TIMESTAMPTZ,
@@ -46,7 +47,7 @@ CREATE TABLE IF NOT EXISTS cast_notes (
 
 CREATE TABLE IF NOT EXISTS saved_mini_apps (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_fid INTEGER NOT NULL,
+  user_fid BIGINT NOT NULL,
   app_id TEXT NOT NULL,
   app_data JSONB NOT NULL,
   saved_at TIMESTAMPTZ DEFAULT NOW(),
@@ -55,7 +56,7 @@ CREATE TABLE IF NOT EXISTS saved_mini_apps (
 
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_fid INTEGER NOT NULL,
+  user_fid BIGINT NOT NULL,
   subscription JSONB NOT NULL,
   last_notified_at TIMESTAMPTZ DEFAULT NOW(),
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -63,7 +64,7 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 );
 
 CREATE TABLE IF NOT EXISTS learning_progress (
-  fid INTEGER PRIMARY KEY,
+  fid BIGINT PRIMARY KEY,
   plan JSONB,
   completed_ids JSONB DEFAULT '[]',
   completions JSONB DEFAULT '{}',
@@ -75,7 +76,7 @@ ALTER TABLE learning_progress ADD COLUMN IF NOT EXISTS hh2_points INTEGER DEFAUL
 
 CREATE TABLE IF NOT EXISTS hh2_claims (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  fid INTEGER NOT NULL,
+  fid BIGINT NOT NULL,
   module_id TEXT NOT NULL,
   wallet_address TEXT NOT NULL,
   tx_hash TEXT,
@@ -88,7 +89,7 @@ CREATE INDEX IF NOT EXISTS idx_hh2_claims_fid ON hh2_claims(fid);
 
 CREATE TABLE IF NOT EXISTS scheduled_casts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_fid INTEGER NOT NULL,
+  user_fid BIGINT NOT NULL,
   text TEXT NOT NULL,
   scheduled_for TIMESTAMPTZ NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
@@ -104,7 +105,7 @@ CREATE INDEX IF NOT EXISTS idx_scheduled_casts_scheduled_for ON scheduled_casts(
 
 CREATE TABLE IF NOT EXISTS hh2_purchases (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_fid INTEGER NOT NULL,
+  user_fid BIGINT NOT NULL,
   item_id TEXT NOT NULL,
   purchased_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(user_fid, item_id)
@@ -114,7 +115,7 @@ CREATE INDEX IF NOT EXISTS idx_hh2_purchases_user_fid ON hh2_purchases(user_fid)
 
 CREATE TABLE IF NOT EXISTS pro_subscribers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_fid INTEGER NOT NULL UNIQUE,
+  user_fid BIGINT NOT NULL UNIQUE,
   status TEXT NOT NULL DEFAULT 'active',
   subscribed_at TIMESTAMPTZ DEFAULT NOW(),
   expires_at TIMESTAMPTZ,
@@ -129,7 +130,7 @@ CREATE INDEX IF NOT EXISTS idx_pro_subscribers_status ON pro_subscribers(status)
 
 CREATE TABLE IF NOT EXISTS sponsored_casts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  sponsor_fid INTEGER NOT NULL,
+  sponsor_fid BIGINT NOT NULL,
   cast_hash TEXT NOT NULL,
   impression_count INTEGER NOT NULL DEFAULT 0,
   click_count INTEGER NOT NULL DEFAULT 0,
@@ -141,8 +142,8 @@ CREATE TABLE IF NOT EXISTS sponsored_casts (
 CREATE INDEX IF NOT EXISTS idx_sponsored_casts_budget ON sponsored_casts(budget_remaining);
 
 CREATE TABLE IF NOT EXISTS muted_accounts (
-  user_fid INTEGER NOT NULL,
-  muted_fid INTEGER NOT NULL,
+  user_fid BIGINT NOT NULL,
+  muted_fid BIGINT NOT NULL,
   username TEXT,
   display_name TEXT,
   pfp_url TEXT,
@@ -163,23 +164,22 @@ export async function POST(request: Request) {
 
   if (!secret) {
     return NextResponse.json(
-      { error: 'MIGRATE_SECRET not configured on server' },
-      { status: 500 }
+      { error: "MIGRATE_SECRET not configured on server" },
+      { status: 500 },
     );
   }
 
-  const authHeader = request.headers.get('authorization') ?? '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+  const authHeader = request.headers.get("authorization") ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
   if (token !== secret) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const sql = getSql();
     // Run each statement individually, continue on error
-    const statements = SCHEMA
-      .split(';')
+    const statements = SCHEMA.split(";")
       .map((s) => s.trim())
       .filter(Boolean);
 
@@ -195,6 +195,17 @@ export async function POST(request: Request) {
       }
     }
 
+    // Native Hypersnap FIDs exceed 32-bit INTEGER; widen any old FID columns.
+    const widened = await widenFidColumns();
+    for (const col of widened.widened)
+      results.push({ stmt: `widen ${col} to BIGINT`, ok: true });
+    for (const f of widened.failed)
+      results.push({
+        stmt: `widen ${f.column} to BIGINT`,
+        ok: false,
+        error: f.error,
+      });
+
     const failed = results.filter((r) => !r.ok);
     if (failed.length > 0) {
       return NextResponse.json({
@@ -206,14 +217,26 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       ok: true,
-      message: 'Schema applied successfully',
-      tables: ['users', 'saved_casts', 'cast_notes', 'saved_mini_apps', 'push_subscriptions', 'learning_progress', 'hh2_claims', 'scheduled_casts', 'hh2_purchases', 'pro_subscribers', 'sponsored_casts'],
+      message: "Schema applied successfully",
+      tables: [
+        "users",
+        "saved_casts",
+        "cast_notes",
+        "saved_mini_apps",
+        "push_subscriptions",
+        "learning_progress",
+        "hh2_claims",
+        "scheduled_casts",
+        "hh2_purchases",
+        "pro_subscribers",
+        "sponsored_casts",
+      ],
     });
   } catch (err: any) {
-    logger.error('error', err);
+    logger.error("error", err);
     return NextResponse.json(
-      { error: err?.message ?? 'Migration failed' },
-      { status: 500 }
+      { error: err?.message ?? "Migration failed" },
+      { status: 500 },
     );
   }
 }
@@ -221,6 +244,6 @@ export async function POST(request: Request) {
 // GET returns instructions — handy for a quick sanity check
 export async function GET() {
   return NextResponse.json({
-    info: 'POST /api/migrate with Authorization: Bearer <MIGRATE_SECRET> to run schema',
+    info: "POST /api/migrate with Authorization: Bearer <MIGRATE_SECRET> to run schema",
   });
 }

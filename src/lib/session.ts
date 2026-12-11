@@ -14,8 +14,8 @@
  * features that explicitly require encrypted signer custody.
  */
 
-import * as jose from 'jose';
-import { sql } from './db';
+import * as jose from "jose";
+import { sql } from "./db";
 
 // ── Configuration ────────────────────────────────────────────────────────────
 
@@ -23,7 +23,13 @@ const SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
 const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days absolute max with renewal
 const REFRESH_WINDOW_MS = 1 * 60 * 60 * 1000; // can refresh within last hour
 
-export type SessionScope = 'write:casts' | 'write:lists' | 'write:learn' | 'write:profile' | 'write:shop' | 'read:all';
+export type SessionScope =
+  | "write:casts"
+  | "write:lists"
+  | "write:learn"
+  | "write:profile"
+  | "write:shop"
+  | "read:all";
 
 interface SessionClaims {
   fid: number;
@@ -49,24 +55,24 @@ async function getSigningKey(): Promise<Uint8Array> {
   if (secret) {
     if (new TextEncoder().encode(secret).byteLength < 32) {
       throw new SessionError(
-        'SESSION_SECRET must be at least 32 bytes',
+        "SESSION_SECRET must be at least 32 bytes",
         500,
-        'SESSION_SECRET_INVALID',
+        "SESSION_SECRET_INVALID",
       );
     }
     // Derive a 256-bit key from the secret using SHA-256
     const encoder = new TextEncoder();
-    const hash = await crypto.subtle.digest('SHA-256', encoder.encode(secret));
+    const hash = await crypto.subtle.digest("SHA-256", encoder.encode(secret));
     _signingKey = new Uint8Array(hash);
     _verificationKey = _signingKey; // symmetric
     return _signingKey;
   }
 
-  if (process.env.NODE_ENV === 'production') {
+  if (process.env.NODE_ENV === "production") {
     throw new SessionError(
-      'SESSION_SECRET must be configured in production',
+      "SESSION_SECRET must be configured in production",
       500,
-      'SESSION_SECRET_MISSING',
+      "SESSION_SECRET_MISSING",
     );
   }
 
@@ -74,7 +80,7 @@ async function getSigningKey(): Promise<Uint8Array> {
   _signingKey = crypto.getRandomValues(new Uint8Array(32));
   _verificationKey = _signingKey;
   console.warn(
-    '[session] SESSION_SECRET not configured — sessions will not survive restarts',
+    "[session] SESSION_SECRET not configured — sessions will not survive restarts",
   );
   return _signingKey;
 }
@@ -89,7 +95,7 @@ async function ensureSessionsTable(): Promise<void> {
     await sql`
       CREATE TABLE IF NOT EXISTS sessions (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-        user_fid INTEGER NOT NULL,
+        user_fid BIGINT NOT NULL,
         session_id TEXT NOT NULL UNIQUE,
         scopes TEXT[] NOT NULL DEFAULT '{"read:all"}',
         created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -110,11 +116,11 @@ async function ensureSessionsTable(): Promise<void> {
     `;
     sessionsTableReady = true;
   } catch (err: any) {
-    console.warn('[session] could not ensure sessions table:', err?.message);
+    console.warn("[session] could not ensure sessions table:", err?.message);
     throw new SessionError(
-      'Session store unavailable',
+      "Session store unavailable",
       503,
-      'SESSION_STORE_UNAVAILABLE',
+      "SESSION_STORE_UNAVAILABLE",
     );
   }
 }
@@ -136,7 +142,14 @@ export async function createSession(
   },
 ): Promise<string> {
   const key = await getSigningKey();
-  const scopes = options?.scopes ?? ['read:all', 'write:casts', 'write:lists', 'write:learn', 'write:profile', 'write:shop'];
+  const scopes = options?.scopes ?? [
+    "read:all",
+    "write:casts",
+    "write:lists",
+    "write:learn",
+    "write:profile",
+    "write:shop",
+  ];
 
   const now = Math.floor(Date.now() / 1000);
   const sessionId = crypto.randomUUID();
@@ -150,7 +163,7 @@ export async function createSession(
   };
 
   const jwt = await new jose.SignJWT(claims as unknown as jose.JWTPayload)
-    .setProtectedHeader({ alg: 'HS256' })
+    .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt(claims.iat)
     .setExpirationTime(claims.exp)
     .setJti(sessionId)
@@ -172,7 +185,7 @@ export async function createSession(
       )
     `;
   } catch (err: any) {
-    console.warn('[session] could not persist session metadata:', err?.message);
+    console.warn("[session] could not persist session metadata:", err?.message);
     // Non-fatal: the JWT is still valid even if DB write fails
   }
 
@@ -196,20 +209,24 @@ export async function verifySession(
   let payload: jose.JWTPayload;
   try {
     const result = await jose.jwtVerify(token, key, {
-      algorithms: ['HS256'],
+      algorithms: ["HS256"],
     });
     payload = result.payload;
   } catch (err: any) {
     throw new SessionError(
-      `Invalid or expired session token: ${err?.message ?? 'unknown error'}`,
+      `Invalid or expired session token: ${err?.message ?? "unknown error"}`,
       401,
-      'INVALID_SESSION',
+      "INVALID_SESSION",
     );
   }
 
   const fid = Number(payload.fid);
   if (!fid || isNaN(fid) || fid <= 0) {
-    throw new SessionError('Invalid session: missing FID', 401, 'INVALID_SESSION');
+    throw new SessionError(
+      "Invalid session: missing FID",
+      401,
+      "INVALID_SESSION",
+    );
   }
 
   // Check revocation
@@ -226,9 +243,9 @@ export async function verifySession(
       `;
       if (rows.length === 0) {
         throw new SessionError(
-          'Session has been revoked or expired',
+          "Session has been revoked or expired",
           401,
-          'SESSION_REVOKED',
+          "SESSION_REVOKED",
         );
       }
       // Update last_used_at
@@ -238,11 +255,11 @@ export async function verifySession(
       `;
     } catch (err: any) {
       if (err instanceof SessionError) throw err;
-      console.warn('[session] DB revocation check failed:', err?.message);
+      console.warn("[session] DB revocation check failed:", err?.message);
       throw new SessionError(
-        'Session store unavailable',
+        "Session store unavailable",
         503,
-        'SESSION_STORE_UNAVAILABLE',
+        "SESSION_STORE_UNAVAILABLE",
       );
     }
   }
@@ -254,14 +271,14 @@ export async function verifySession(
       throw new SessionError(
         `Session missing required scope: ${requiredScope}`,
         403,
-        'INSUFFICIENT_SCOPE',
+        "INSUFFICIENT_SCOPE",
       );
     }
   }
 
   return {
     fid,
-    scopes: (payload.scopes as SessionScope[]) ?? ['read:all'],
+    scopes: (payload.scopes as SessionScope[]) ?? ["read:all"],
     iat: payload.iat!,
     exp: payload.exp!,
   };
@@ -274,7 +291,7 @@ export async function revokeSession(token: string): Promise<void> {
   const key = await getSigningKey();
   let payload: jose.JWTPayload;
   try {
-    const result = await jose.jwtVerify(token, key, { algorithms: ['HS256'] });
+    const result = await jose.jwtVerify(token, key, { algorithms: ["HS256"] });
     payload = result.payload;
   } catch {
     // Token already expired/invalid — nothing to revoke
@@ -291,11 +308,11 @@ export async function revokeSession(token: string): Promise<void> {
       WHERE session_id = ${sessionId} AND revoked_at IS NULL
     `;
   } catch (err: any) {
-    console.warn('[session] revoke failed:', err?.message);
+    console.warn("[session] revoke failed:", err?.message);
     throw new SessionError(
-      'Session store unavailable; session was not revoked',
+      "Session store unavailable; session was not revoked",
       503,
-      'SESSION_STORE_UNAVAILABLE',
+      "SESSION_STORE_UNAVAILABLE",
     );
   }
 }
@@ -311,11 +328,11 @@ export async function revokeAllSessions(fid: number): Promise<void> {
       WHERE user_fid = ${fid} AND revoked_at IS NULL
     `;
   } catch (err: any) {
-    console.warn('[session] revoke-all failed:', err?.message);
+    console.warn("[session] revoke-all failed:", err?.message);
     throw new SessionError(
-      'Session store unavailable; sessions were not revoked',
+      "Session store unavailable; sessions were not revoked",
       503,
-      'SESSION_STORE_UNAVAILABLE',
+      "SESSION_STORE_UNAVAILABLE",
     );
   }
 }
@@ -369,7 +386,7 @@ export class SessionError extends Error {
 
   constructor(message: string, status: number, code: string) {
     super(message);
-    this.name = 'SessionError';
+    this.name = "SessionError";
     this.status = status;
     this.code = code;
   }

@@ -1,7 +1,12 @@
 /** Shared server-side transport for immediate and scheduled signed messages. */
-import { getExtraFallbackUrls, markNodeHealthy, markNodeUnhealthy, preferHealthy } from './hypersnap-nodes';
+import {
+  getExtraFallbackUrls,
+  markNodeHealthy,
+  markNodeUnhealthy,
+  preferHealthy,
+} from "./hypersnap-nodes";
 
-const DEFAULT_HYPERSNAP_URL = 'https://haatz.quilibrium.com';
+const DEFAULT_HYPERSNAP_URL = "https://haatz.quilibrium.com";
 const HYPERSNAP_WRITE_BASE =
   process.env.MY_HYPERSNAP_NODE_URL?.trim() ||
   process.env.HYPERSNAP_NODE_URL?.trim() ||
@@ -18,17 +23,25 @@ const HYPERSNAP_WRITE_FALLBACK =
  * sent to the fallback (haatz).
  */
 const HYPERSNAP_WRITE_KEY = process.env.HYPERSNAP_WRITE_KEY?.trim();
-const HYPERSNAP_WRITE_KEY_HEADER = 'x-homiehouse-key';
-const PERSONAL_WRITE_BASE = HYPERSNAP_WRITE_BASE.replace(/\/+$/, '');
+const HYPERSNAP_WRITE_KEY_HEADER = "x-homiehouse-key";
+const PERSONAL_WRITE_BASE = HYPERSNAP_WRITE_BASE.replace(/\/+$/, "");
 /** Per-node and overall time limits for one submission. */
 const NODE_TIMEOUT_MS = 10_000;
 const TOTAL_TIMEOUT_MS = 25_000;
 
 /** Personal node, then haatz, then any HYPERSNAP_FALLBACK_URLS; recently failed nodes last. */
 function writeTargets(): string[] {
-  const targets = [...new Set([HYPERSNAP_WRITE_BASE, HYPERSNAP_WRITE_FALLBACK, ...getExtraFallbackUrls()]
-    .map((url) => url.replace(/\/+$/, ''))
-    .filter(Boolean))];
+  const targets = [
+    ...new Set(
+      [
+        HYPERSNAP_WRITE_BASE,
+        HYPERSNAP_WRITE_FALLBACK,
+        ...getExtraFallbackUrls(),
+      ]
+        .map((url) => url.replace(/\/+$/, ""))
+        .filter(Boolean),
+    ),
+  ];
   return preferHealthy(targets, (url) => url);
 }
 
@@ -38,10 +51,11 @@ function writeTargets(): string[] {
  * with a 4xx code. That rejection says nothing about the message itself, so the
  * identical signed bytes are safe to send to the fallback node.
  */
-const TRANSIENT_REJECTION = /\bunavailable\b|mempool|x-err-code"?\s*:\s*"?unavailable/i;
+const TRANSIENT_REJECTION =
+  /\bunavailable\b|mempool|x-err-code"?\s*:\s*"?unavailable/i;
 
 export function isNodeBusyMessage(text: string | undefined | null): boolean {
-  return typeof text === 'string' && TRANSIENT_REJECTION.test(text);
+  return typeof text === "string" && TRANSIENT_REJECTION.test(text);
 }
 
 export const NODE_BUSY_USER_MESSAGE =
@@ -57,7 +71,9 @@ async function isTransientRejection(response: Response): Promise<boolean> {
   }
 }
 
-export async function submitHypersnapMessage(messageBytes: ArrayBuffer): Promise<Response> {
+export async function submitHypersnapMessage(
+  messageBytes: ArrayBuffer,
+): Promise<Response> {
   let lastError: unknown;
   const targets = writeTargets();
   const deadline = Date.now() + TOTAL_TIMEOUT_MS;
@@ -66,14 +82,17 @@ export async function submitHypersnapMessage(messageBytes: ArrayBuffer): Promise
     const remaining = deadline - Date.now();
     if (remaining < 1_000) break;
     const isLast = index === targets.length - 1;
+    const started = Date.now();
     try {
       const response = await fetch(`${baseUrl}/v1/submitMessage`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'content-type': 'application/octet-stream',
-          accept: 'application/json',
+          "content-type": "application/octet-stream",
+          accept: "application/json",
           // The write key goes only to the personal node, never to haatz or other operators.
-          ...(HYPERSNAP_WRITE_KEY && baseUrl === PERSONAL_WRITE_BASE && baseUrl !== DEFAULT_HYPERSNAP_URL
+          ...(HYPERSNAP_WRITE_KEY &&
+          baseUrl === PERSONAL_WRITE_BASE &&
+          baseUrl !== DEFAULT_HYPERSNAP_URL
             ? { [HYPERSNAP_WRITE_KEY_HEADER]: HYPERSNAP_WRITE_KEY }
             : {}),
         },
@@ -83,12 +102,15 @@ export async function submitHypersnapMessage(messageBytes: ArrayBuffer): Promise
 
       const transient = await isTransientRejection(response);
       if (transient) markNodeUnhealthy(baseUrl);
-      else markNodeHealthy(baseUrl);
+      else markNodeHealthy(baseUrl, Date.now() - started);
       if (isLast || !transient) return response;
 
       // Log the node's own reason (e.g. "mempool channel is full" vs "Error adding
       // to mempool") so a node problem can be told apart from a client one.
-      const reason = await response.clone().text().catch(() => '');
+      const reason = await response
+        .clone()
+        .text()
+        .catch(() => "");
       console.warn(
         `[submit-cast] Hypersnap node ${baseUrl} returned ${response.status} (node busy/unavailable); trying next node. Node said: ${reason.slice(0, 300)}`,
       );
@@ -96,9 +118,14 @@ export async function submitHypersnapMessage(messageBytes: ArrayBuffer): Promise
       lastError = error;
       markNodeUnhealthy(baseUrl);
       if (isLast) throw error;
-      console.warn(`[submit-cast] Hypersnap node ${baseUrl} unavailable; trying next node:`, error instanceof Error ? error.message : error);
+      console.warn(
+        `[submit-cast] Hypersnap node ${baseUrl} unavailable; trying next node:`,
+        error instanceof Error ? error.message : error,
+      );
     }
   }
 
-  throw lastError instanceof Error ? lastError : new Error('No Hypersnap write target answered in time');
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("No Hypersnap write target answered in time");
 }

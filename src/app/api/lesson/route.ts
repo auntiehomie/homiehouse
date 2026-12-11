@@ -516,7 +516,7 @@ async function rewardTrackedLessonResponse(
     const db = getDb();
     await db.query(`
       CREATE TABLE IF NOT EXISTS learning_reward_attempts (
-        fid INTEGER NOT NULL, module_id TEXT NOT NULL, quiz_key JSONB NOT NULL,
+        fid BIGINT NOT NULL, module_id TEXT NOT NULL, quiz_key JSONB NOT NULL,
         started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), completed_at TIMESTAMPTZ,
         PRIMARY KEY (fid, module_id)
       )

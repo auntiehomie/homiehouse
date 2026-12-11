@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
-import { verifyFarcasterSignerAuth } from '@/lib/auth';
-import { AuthError } from '@/lib/errors';
-import { getStreak, recordActivity } from '@/lib/learning-streak';
-import { CURATED_MODULES } from '@/lib/curated-curriculum';
+import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { verifyFarcasterSignerAuth } from "@/lib/auth";
+import { AuthError } from "@/lib/errors";
+import { getStreak, recordActivity } from "@/lib/learning-streak";
+import { CURATED_MODULES } from "@/lib/curated-curriculum";
 
 /**
  * Catalog course completions for a signed-in learner, so progress follows
@@ -11,11 +11,11 @@ import { CURATED_MODULES } from '@/lib/curated-curriculum';
  * Completions earn no HH2 here; rewards still go through /api/learning-completion.
  */
 
-const COURSE_IDS = new Set(CURATED_MODULES.map(module => module.id));
+const COURSE_IDS = new Set(CURATED_MODULES.map((module) => module.id));
 
 const CREATE_SQL = `
   CREATE TABLE IF NOT EXISTS course_completions (
-    fid          INTEGER     NOT NULL,
+    fid          BIGINT     NOT NULL,
     course_id    TEXT        NOT NULL,
     score        INTEGER     NOT NULL CHECK (score >= 0),
     total        INTEGER     NOT NULL CHECK (total > 0),
@@ -26,19 +26,35 @@ const CREATE_SQL = `
 
 function authFailure(error: unknown) {
   if (error instanceof AuthError) {
-    return NextResponse.json({ ok: false, error: error.message }, { status: error.status });
+    return NextResponse.json(
+      { ok: false, error: error.message },
+      { status: error.status },
+    );
   }
-  return NextResponse.json({ ok: false, error: 'Authentication required' }, { status: 401 });
+  return NextResponse.json(
+    { ok: false, error: "Authentication required" },
+    { status: 401 },
+  );
 }
 
-type Row = { course_id: string; score: number; total: number; completed_at: string | Date };
+type Row = {
+  course_id: string;
+  score: number;
+  total: number;
+  completed_at: string | Date;
+};
 
 function toMap(rows: Row[]) {
-  return Object.fromEntries(rows.map(row => [row.course_id, {
-    score: row.score,
-    total: row.total,
-    at: new Date(row.completed_at).toISOString(),
-  }]));
+  return Object.fromEntries(
+    rows.map((row) => [
+      row.course_id,
+      {
+        score: row.score,
+        total: row.total,
+        at: new Date(row.completed_at).toISOString(),
+      },
+    ]),
+  );
 }
 
 // GET /api/learning-progress/courses?fid=123 — your own completions and streak.
@@ -49,24 +65,40 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     return authFailure(error);
   }
-  const fid = Number(new URL(req.url).searchParams.get('fid'));
+  const fid = Number(new URL(req.url).searchParams.get("fid"));
   if (!Number.isSafeInteger(fid) || fid <= 0) {
-    return NextResponse.json({ ok: false, error: 'fid required' }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "fid required" },
+      { status: 400 },
+    );
   }
   if (fid !== authFid) {
-    return NextResponse.json({ ok: false, error: 'FID does not match authenticated user' }, { status: 403 });
+    return NextResponse.json(
+      { ok: false, error: "FID does not match authenticated user" },
+      { status: 403 },
+    );
   }
   try {
     const db = getDb();
     await db.query(CREATE_SQL);
     const [{ rows }, streak] = await Promise.all([
-      db.query('SELECT course_id, score, total, completed_at FROM course_completions WHERE fid = $1', [fid]),
+      db.query(
+        "SELECT course_id, score, total, completed_at FROM course_completions WHERE fid = $1",
+        [fid],
+      ),
       getStreak(fid),
     ]);
-    return NextResponse.json({ ok: true, completions: toMap(rows as Row[]), streak });
+    return NextResponse.json({
+      ok: true,
+      completions: toMap(rows as Row[]),
+      streak,
+    });
   } catch (err) {
-    console.error('[learning-progress/courses] GET error:', err);
-    return NextResponse.json({ ok: false, error: 'Database error' }, { status: 500 });
+    console.error("[learning-progress/courses] GET error:", err);
+    return NextResponse.json(
+      { ok: false, error: "Database error" },
+      { status: 500 },
+    );
   }
 }
 
@@ -82,15 +114,26 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ ok: false, error: 'Invalid request body' }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "Invalid request body" },
+      { status: 400 },
+    );
   }
   const { courseId, score, total } = body;
   if (
-    typeof courseId !== 'string' || !COURSE_IDS.has(courseId)
-    || !Number.isInteger(total) || (total as number) < 1 || (total as number) > 20
-    || !Number.isInteger(score) || (score as number) < 0 || (score as number) > (total as number)
+    typeof courseId !== "string" ||
+    !COURSE_IDS.has(courseId) ||
+    !Number.isInteger(total) ||
+    (total as number) < 1 ||
+    (total as number) > 20 ||
+    !Number.isInteger(score) ||
+    (score as number) < 0 ||
+    (score as number) > (total as number)
   ) {
-    return NextResponse.json({ ok: false, error: 'Invalid course completion' }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "Invalid course completion" },
+      { status: 400 },
+    );
   }
   try {
     const db = getDb();
@@ -106,12 +149,19 @@ export async function POST(req: NextRequest) {
     );
     const streak = await recordActivity(fid);
     const { rows } = await db.query(
-      'SELECT course_id, score, total, completed_at FROM course_completions WHERE fid = $1',
+      "SELECT course_id, score, total, completed_at FROM course_completions WHERE fid = $1",
       [fid],
     );
-    return NextResponse.json({ ok: true, completions: toMap(rows as Row[]), streak });
+    return NextResponse.json({
+      ok: true,
+      completions: toMap(rows as Row[]),
+      streak,
+    });
   } catch (err) {
-    console.error('[learning-progress/courses] POST error:', err);
-    return NextResponse.json({ ok: false, error: 'Database error' }, { status: 500 });
+    console.error("[learning-progress/courses] POST error:", err);
+    return NextResponse.json(
+      { ok: false, error: "Database error" },
+      { status: 500 },
+    );
   }
 }
