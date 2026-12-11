@@ -9,10 +9,8 @@ import {
   registerHypersnapSigner,
   type KeyAddSigningPayload,
 } from "@/lib/hypersnap-signer-client";
-import {
-  MAX_DISPLAY_NAME_BYTES,
-  publishDisplayName,
-} from "@/lib/profile-publish";
+import { MAX_DISPLAY_NAME_BYTES } from "@/lib/profile-publish";
+import { saveDisplayName } from "@/lib/display-name";
 import { typedDataV4Payload } from "@/lib/eip712";
 import styles from "./FarcasterOnboarding.module.css";
 
@@ -415,15 +413,13 @@ export default function FarcasterOnboarding() {
         if (active) {
           window.dispatchEvent(new Event("hh:signer:approved"));
           // Publish the display name so other people see it (best-effort).
-          const published = await publishDisplayName(
-            Number(result.fid),
-            name,
-            signer.privateKeyHex,
-          );
+          // If it can't be published yet, it stays pending and is retried
+          // automatically while the app is open.
+          const published = await saveDisplayName(Number(result.fid), name);
           if (!published.ok) {
             console.warn("Display name was not published:", published.error);
             setSignerWarning(
-              "Your account is ready, but your display name couldn't be published yet, so others may see your ID number for now.",
+              "Your account is ready. Your display name will finish publishing in the background, so others may see your ID number for a few minutes.",
             );
           }
         } else {
