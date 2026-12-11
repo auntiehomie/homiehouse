@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import Image from "next/image";
-import { castTextWithMentions } from "@/lib/cast-mentions";
+import { castDisplayText } from "@/lib/cast-mentions";
 import { authorLabel } from "@/lib/placeholder-name";
 
 interface Props {
@@ -84,7 +84,7 @@ export default function FarcasterCastEmbed({
   const name = authorLabel(author);
   const uname = author?.username || username || "";
   const pfp = author?.pfp_url;
-  const text = castTextWithMentions(cast);
+  const text = castDisplayText(cast);
   // Prefer the resolved full hash for internal navigation; fall back to the URL hash.
   const fullHash = cast.hash || hash;
   let time = "";

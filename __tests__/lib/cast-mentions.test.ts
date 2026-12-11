@@ -91,3 +91,33 @@ describe("castTextWithMentions", () => {
     ).toBe("@z hi");
   });
 });
+
+describe("display names for @fid mentions", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { castDisplayText, mentionNames } = require("@/lib/cast-mentions");
+  const cast = {
+    text: "If yall wonder who  is, it is me",
+    mentions: [4294967437],
+    mentions_positions: [19],
+    mentioned_profiles: [
+      {
+        fid: 4294967437,
+        username: "fid:4294967437",
+        display_name: "aunthomiethe2nd",
+      },
+    ],
+  };
+
+  it("maps FIDs to real display names only", () => {
+    expect(mentionNames(cast)).toEqual({ "4294967437": "aunthomiethe2nd" });
+    expect(
+      mentionNames({ mentioned_profiles: [{ fid: 5, display_name: "fid:5" }] }),
+    ).toEqual({});
+  });
+
+  it("uses the display name in plain-text previews", () => {
+    expect(castDisplayText(cast)).toBe(
+      "If yall wonder who @aunthomiethe2nd is, it is me",
+    );
+  });
+});

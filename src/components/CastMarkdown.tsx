@@ -3,7 +3,7 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import type { Components } from "react-markdown";
-import { renderCastText } from "@/components/CastText";
+import { MentionNamesContext, renderCastText } from "@/components/CastText";
 import {
   CAST_MARKDOWN_ELEMENTS,
   hasCastMarkdown,
@@ -118,11 +118,26 @@ const MarkdownRenderer = dynamic(
  * Cast text with light markdown (bold, italics, lists, code, quotes, links,
  * tables). Plain casts render exactly as before, without loading the parser.
  */
-export default function CastMarkdown({ text }: { text: string }) {
-  if (!hasCastMarkdown(text)) return <>{renderCastText(text)}</>;
-  return (
+export default function CastMarkdown({
+  text,
+  mentions,
+}: {
+  text: string;
+  /** FID -> display name for "@fid:N" mentions (see mentionNames). */
+  mentions?: Record<string, string>;
+}) {
+  const body = !hasCastMarkdown(text) ? (
+    <>{renderCastText(text)}</>
+  ) : (
     <div className="cast-md">
       <MarkdownRenderer text={text} />
     </div>
+  );
+  return mentions && Object.keys(mentions).length ? (
+    <MentionNamesContext.Provider value={mentions}>
+      {body}
+    </MentionNamesContext.Provider>
+  ) : (
+    body
   );
 }

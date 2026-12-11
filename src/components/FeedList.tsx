@@ -64,6 +64,7 @@ import {
   type OptimisticCast,
 } from "@/lib/optimistic-casts";
 import { authorLabel } from "@/lib/placeholder-name";
+import { mentionNames } from "@/lib/cast-mentions";
 
 function ActionBtn({
   onClick,
@@ -1539,7 +1540,7 @@ export default function FeedList({
                       cursor: it.optimistic ? "default" : "pointer",
                     }}
                   >
-                    <CastMarkdown text={text} />
+                    <CastMarkdown text={text} mentions={mentionNames(it)} />
                   </div>
                 )}
 
