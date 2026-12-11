@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
-import { hypersnapFetch } from '@/lib/hypersnap';
-import { handleApiError, AuthError } from '@/lib/errors';
-import { createApiLogger } from '@/lib/logger';
-import { verifyFarcasterSignerAuth } from '@/lib/auth';
+import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { hypersnapFetch } from "@/lib/hypersnap";
+import { handleApiError, AuthError } from "@/lib/errors";
+import { createApiLogger } from "@/lib/logger";
+import { verifyFarcasterSignerAuth } from "@/lib/auth";
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
@@ -39,11 +39,19 @@ function decodeCursor(value: string | null): FeedCursor | null {
   if (!value) return null;
 
   try {
-    const decoded = JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as Partial<FeedCursor>;
-    const timestamp = typeof decoded.timestamp === 'string' ? decoded.timestamp : '';
+    const decoded = JSON.parse(
+      Buffer.from(value, "base64url").toString("utf8"),
+    ) as Partial<FeedCursor>;
+    const timestamp =
+      typeof decoded.timestamp === "string" ? decoded.timestamp : "";
     const id = Number(decoded.id);
 
-    if (!timestamp || Number.isNaN(Date.parse(timestamp)) || !Number.isInteger(id) || id <= 0) {
+    if (
+      !timestamp ||
+      Number.isNaN(Date.parse(timestamp)) ||
+      !Number.isInteger(id) ||
+      id <= 0
+    ) {
       return null;
     }
 
@@ -56,8 +64,8 @@ function decodeCursor(value: string | null): FeedCursor | null {
 function encodeCursor(timestamp: string | Date, id: number): string {
   return Buffer.from(
     JSON.stringify({ timestamp: new Date(timestamp).toISOString(), id }),
-    'utf8',
-  ).toString('base64url');
+    "utf8",
+  ).toString("base64url");
 }
 
 /**
@@ -68,31 +76,46 @@ function encodeCursor(timestamp: string | Date, id: number): string {
  * timestamp and row id so casts sharing a timestamp are never skipped.
  */
 export async function GET(request: NextRequest) {
-  const logger = createApiLogger('/curated-lists/feed');
+  const logger = createApiLogger("/curated-lists/feed");
   logger.start();
 
   try {
-    const authenticatedFid = await verifyFarcasterSignerAuth(request, 'read:all');
+    const authenticatedFid = await verifyFarcasterSignerAuth(
+      request,
+      "read:all",
+    );
     const { searchParams } = new URL(request.url);
-    const fidParam = searchParams.get('fid');
-    if (fidParam && (!/^\d+$/.test(fidParam) || Number(fidParam) !== authenticatedFid)) {
-      return NextResponse.json({ error: 'You can only view your own followed-list feed' }, { status: 403 });
+    const fidParam = searchParams.get("fid");
+    if (
+      fidParam &&
+      (!/^\d+$/.test(fidParam) || Number(fidParam) !== authenticatedFid)
+    ) {
+      return NextResponse.json(
+        { error: "You can only view your own followed-list feed" },
+        { status: 403 },
+      );
     }
     const fid = authenticatedFid;
-    const requestedLimit = Number(searchParams.get('limit') || DEFAULT_LIMIT);
-    const cursorValue = searchParams.get('cursor');
+    const requestedLimit = Number(searchParams.get("limit") || DEFAULT_LIMIT);
+    const cursorValue = searchParams.get("cursor");
     const cursor = decodeCursor(cursorValue);
 
     if (!Number.isInteger(fid) || fid <= 0) {
-      return NextResponse.json({ error: 'A valid fid is required' }, { status: 400 });
+      return NextResponse.json(
+        { error: "A valid fid is required" },
+        { status: 400 },
+      );
     }
 
     if (!Number.isInteger(requestedLimit) || requestedLimit <= 0) {
-      return NextResponse.json({ error: 'limit must be a positive integer' }, { status: 400 });
+      return NextResponse.json(
+        { error: "limit must be a positive integer" },
+        { status: 400 },
+      );
     }
 
     if (cursorValue && !cursor) {
-      return NextResponse.json({ error: 'Invalid cursor' }, { status: 400 });
+      return NextResponse.json({ error: "Invalid cursor" }, { status: 400 });
     }
 
     const limit = Math.min(requestedLimit, MAX_LIMIT);
@@ -102,7 +125,7 @@ export async function GET(request: NextRequest) {
       CREATE TABLE IF NOT EXISTS curated_list_follows (
         id            SERIAL PRIMARY KEY,
         list_id       INTEGER NOT NULL REFERENCES curated_lists(id) ON DELETE CASCADE,
-        follower_fid  INTEGER NOT NULL,
+        follower_fid  BIGINT NOT NULL,
         created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         UNIQUE(list_id, follower_fid)
       );
@@ -141,12 +164,16 @@ export async function GET(request: NextRequest) {
 
     const hasMore = rows.length > limit;
     const pageRows = hasMore ? rows.slice(0, limit) : rows;
-    const curatorFids = [...new Set(pageRows.map((row) => Number(row.curator_fid)))];
+    const curatorFids = [
+      ...new Set(pageRows.map((row) => Number(row.curator_fid))),
+    ];
     const curators = new Map<number, CuratorProfile>();
 
     if (curatorFids.length > 0) {
       try {
-        const data = await hypersnapFetch(`/v2/farcaster/user/bulk?fids=${curatorFids.join(',')}`);
+        const data = await hypersnapFetch(
+          `/v2/farcaster/user/bulk?fids=${curatorFids.join(",")}`,
+        );
         for (const user of data?.users ?? []) {
           if (user?.fid) {
             curators.set(Number(user.fid), {
@@ -167,7 +194,9 @@ export async function GET(request: NextRequest) {
       list_id: row.list_id,
       list_name: row.list_name,
       curator_fid: row.curator_fid,
-      curator: curators.get(Number(row.curator_fid)) ?? { fid: Number(row.curator_fid) },
+      curator: curators.get(Number(row.curator_fid)) ?? {
+        fid: Number(row.curator_fid),
+      },
       cast_hash: row.cast_hash,
       cast_text: row.cast_text,
       cast_author_fid: row.cast_author_fid,
@@ -179,11 +208,12 @@ export async function GET(request: NextRequest) {
     }));
 
     const lastItem = items.at(-1);
-    const nextCursor = hasMore && lastItem
-      ? encodeCursor(lastItem.feed_timestamp, lastItem.id)
-      : null;
+    const nextCursor =
+      hasMore && lastItem
+        ? encodeCursor(lastItem.feed_timestamp, lastItem.id)
+        : null;
 
-    logger.success('Unified followed-list feed fetched', {
+    logger.success("Unified followed-list feed fetched", {
       fid,
       count: items.length,
       hasMore,
@@ -192,8 +222,12 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ items, nextCursor });
   } catch (error: unknown) {
-    if (error instanceof AuthError) return NextResponse.json({ error: error.message }, { status: error.status });
-    logger.error('Failed to fetch unified followed-list feed', error);
-    return handleApiError(error, 'GET /curated-lists/feed');
+    if (error instanceof AuthError)
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status },
+      );
+    logger.error("Failed to fetch unified followed-list feed", error);
+    return handleApiError(error, "GET /curated-lists/feed");
   }
 }

@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
-import { enforceRateLimit, rateLimitKeyFromRequest } from '@/lib/ratelimit';
-import { handleApiError } from '@/lib/errors';
+import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { enforceRateLimit, rateLimitKeyFromRequest } from "@/lib/ratelimit";
+import { handleApiError } from "@/lib/errors";
 
 export const maxDuration = 10;
 
@@ -25,16 +25,21 @@ interface CompletionRecord {
  */
 export async function GET(req: NextRequest) {
   try {
-    await enforceRateLimit({ key: rateLimitKeyFromRequest(req), limit: 30, windowSeconds: 60, label: 'learning-leaderboard' });
+    await enforceRateLimit({
+      key: rateLimitKeyFromRequest(req),
+      limit: 30,
+      windowSeconds: 60,
+      label: "learning-leaderboard",
+    });
 
     const { searchParams } = new URL(req.url);
-    const fidsParam = searchParams.get('fids');
+    const fidsParam = searchParams.get("fids");
     if (!fidsParam) {
-      return NextResponse.json({ error: 'fids required' }, { status: 400 });
+      return NextResponse.json({ error: "fids required" }, { status: 400 });
     }
 
     const fids = fidsParam
-      .split(',')
+      .split(",")
       .map((s) => parseInt(s.trim(), 10))
       .filter((n) => Number.isFinite(n) && n > 0)
       .slice(0, MAX_FIDS);
@@ -44,9 +49,12 @@ export async function GET(req: NextRequest) {
     }
 
     const db = getDb();
-    const { rows } = await db.query<{ fid: number; completions: Record<string, CompletionRecord> | null }>(
-      `SELECT fid, completions FROM learning_progress WHERE fid = ANY($1::int[])`,
-      [fids]
+    const { rows } = await db.query<{
+      fid: number;
+      completions: Record<string, CompletionRecord> | null;
+    }>(
+      `SELECT fid, completions FROM learning_progress WHERE fid = ANY($1::bigint[])`,
+      [fids],
     );
 
     const cutoff = Date.now() - WEEK_MS;
@@ -57,13 +65,16 @@ export async function GET(req: NextRequest) {
           const t = Date.parse(c?.completedAt);
           return !isNaN(t) && t >= cutoff;
         }).length;
-        return { fid: row.fid, weeklyPoints: weeklyCompletions * HH2_PER_LESSON };
+        return {
+          fid: row.fid,
+          weeklyPoints: weeklyCompletions * HH2_PER_LESSON,
+        };
       })
       .filter((entry) => entry.weeklyPoints > 0)
       .sort((a, b) => b.weeklyPoints - a.weeklyPoints);
 
     return NextResponse.json({ leaderboard });
   } catch (error: any) {
-    return handleApiError(error, 'GET /learning-progress/leaderboard');
+    return handleApiError(error, "GET /learning-progress/leaderboard");
   }
 }
