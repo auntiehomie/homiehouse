@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { castTextWithMentions } from "@/lib/cast-mentions";
+import { castTextWithMentions, mentionNames } from "@/lib/cast-mentions";
 import CastMarkdown from "@/components/CastMarkdown";
 
 const LINK_STYLE: React.CSSProperties = {
@@ -12,6 +12,25 @@ const TOKEN_OR_URL =
   /(\$[A-Z][A-Z0-9]{0,9}|@fid:\d+|@[a-zA-Z0-9][a-zA-Z0-9_.-]*|https?:\/\/[^\s]+|(?:[a-zA-Z0-9-]+\.)+(?:com|net|org|io|lol|xyz|app|dev|co|ai|eth|fyi|gg|wtf|us|uk)[^\s]*)/g;
 
 const stop = (e: React.MouseEvent) => e.stopPropagation();
+
+/** FID -> display name for "@fid:N" mentions in the cast being rendered. */
+export const MentionNamesContext = React.createContext<Record<string, string>>(
+  {},
+);
+
+function FidMention({ fid, raw }: { fid: string; raw: string }) {
+  const name = React.useContext(MentionNamesContext)[fid];
+  return (
+    <Link
+      href={`/profile?fid=${fid}`}
+      style={LINK_STYLE}
+      onClick={stop}
+      title={name ? `FID ${fid}` : undefined}
+    >
+      {name ? `@${name}` : raw}
+    </Link>
+  );
+}
 
 /** Turns $TICKERS, @mentions and URLs in plain cast text into links. */
 export function renderCastText(text: string): React.ReactNode[] {
@@ -30,16 +49,7 @@ export function renderCastText(text: string): React.ReactNode[] {
     }
     const fidMention = part.match(/^@fid:(\d+)$/);
     if (fidMention) {
-      return (
-        <Link
-          key={i}
-          href={`/profile?fid=${fidMention[1]}`}
-          style={LINK_STYLE}
-          onClick={stop}
-        >
-          {part}
-        </Link>
-      );
+      return <FidMention key={i} fid={fidMention[1]} raw={part} />;
     }
     if (/^@[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(part)) {
       // Trailing punctuation ("@alice." / "@bob-") is not part of a username.
@@ -89,5 +99,5 @@ export default function CastText({
   fallback?: string;
 }) {
   const text = castTextWithMentions(cast) || fallback;
-  return <CastMarkdown text={text} />;
+  return <CastMarkdown text={text} mentions={mentionNames(cast)} />;
 }

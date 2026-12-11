@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { castTextWithMentions } from "@/lib/cast-mentions";
+import { castDisplayText } from "@/lib/cast-mentions";
 
 interface ParentMeta {
   hash: string;
@@ -35,7 +35,7 @@ async function fetchParent(hash: string): Promise<ParentMeta | null> {
       const meta: ParentMeta = {
         hash,
         authorUsername,
-        text: castTextWithMentions(cast).slice(0, 200),
+        text: castDisplayText(cast).slice(0, 200),
       };
       cache.set(hash, meta);
       return meta;

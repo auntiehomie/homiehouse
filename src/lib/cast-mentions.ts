@@ -108,3 +108,44 @@ export function withMentionText<T>(cast: T): T {
   const next = castTextWithMentions(cast);
   return next === (cast as any).text ? cast : { ...(cast as any), text: next };
 }
+
+const PLACEHOLDER = /^(?:fid[:#\s]?\s*|user_|!|#)?\d+$/i;
+
+/**
+ * Display names for accounts mentioned as `@fid:N` (native Hypersnap accounts
+ * have no username), keyed by FID. The server fills `display_name` from
+ * Hypersnap user data, so the link can read "@aunthomiethe2nd" while still
+ * pointing at the right account.
+ */
+export function mentionNames(cast: any): Record<string, string> {
+  const names: Record<string, string> = {};
+  const profiles = Array.isArray(cast?.mentioned_profiles)
+    ? cast.mentioned_profiles
+    : [];
+  for (const profile of profiles) {
+    const fid = Number(profile?.fid);
+    const name =
+      typeof profile?.display_name === "string"
+        ? profile.display_name.trim()
+        : "";
+    if (
+      Number.isSafeInteger(fid) &&
+      fid > 0 &&
+      name &&
+      !PLACEHOLDER.test(name) &&
+      name.toLowerCase() !== "unknown user"
+    ) {
+      names[String(fid)] = name;
+    }
+  }
+  return names;
+}
+
+/** Plain-text version for previews: "@fid:N" becomes "@Name" when known. */
+export function castDisplayText(cast: any): string {
+  const text = castTextWithMentions(cast);
+  const names = mentionNames(cast);
+  return text.replace(/@fid:(\d+)/g, (match, fid: string) =>
+    names[fid] ? `@${names[fid]}` : match,
+  );
+}
