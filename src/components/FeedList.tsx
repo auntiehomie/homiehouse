@@ -29,7 +29,6 @@ import React, {
   useState,
   useMemo,
 } from "react";
-import dynamic from "next/dynamic";
 import UrlPreview from "./UrlPreview";
 import EmbedRenderer, {
   findFarcasterCastUrls,
@@ -49,6 +48,7 @@ import { useFarcasterWrites } from "@/hooks/useFarcasterWrites";
 import HH2TipAction from "@/components/HH2TipAction";
 import Link from "next/link";
 import CastText from "@/components/CastText";
+import CastMarkdown from "@/components/CastMarkdown";
 import { useRouter } from "next/navigation";
 import { personalizePage, preferenceStorage } from "@/lib/like-curation";
 import {
@@ -63,28 +63,6 @@ import {
   reconcileOptimisticCasts,
   type OptimisticCast,
 } from "@/lib/optimistic-casts";
-
-// Heavy markdown libs loaded lazily — not needed until a cast with markdown renders
-const LazyMarkdown = dynamic(
-  async () => {
-    const [{ default: ReactMarkdown }, { default: remarkGfm }] =
-      await Promise.all([import("react-markdown"), import("remark-gfm")]);
-    const Md = ({
-      children,
-      components,
-    }: {
-      children: string;
-      components?: any;
-    }) => (
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {children}
-      </ReactMarkdown>
-    );
-    Md.displayName = "LazyMarkdown";
-    return Md;
-  },
-  { ssr: false },
-);
 
 function ActionBtn({
   onClick,
@@ -1557,66 +1535,7 @@ export default function FeedList({
                       cursor: it.optimistic ? "default" : "pointer",
                     }}
                   >
-                    <LazyMarkdown
-                      components={{
-                        a: ({ node: _node, href, ...props }: any) => (
-                          <a
-                            {...props}
-                            href={href}
-                            rel="noopener noreferrer"
-                            onClick={(e) => {
-                              // Open via window.open — plain target="_blank" navigation is
-                              // blocked inside the Farcaster mini-app webview.
-                              e.preventDefault();
-                              e.stopPropagation();
-                              if (href) {
-                                try {
-                                  window.open(
-                                    href,
-                                    "_blank",
-                                    "noopener,noreferrer",
-                                  );
-                                } catch {
-                                  window.location.href = href;
-                                }
-                              }
-                            }}
-                            style={{
-                              color: "var(--accent)",
-                              textDecoration: "underline",
-                              cursor: "pointer",
-                            }}
-                          />
-                        ),
-                        code: ({ node, inline, ...props }: any) =>
-                          inline ? (
-                            <code
-                              {...props}
-                              style={{
-                                background: "rgba(255,255,255,0.1)",
-                                padding: "2px 4px",
-                                borderRadius: "3px",
-                                fontSize: "0.9em",
-                              }}
-                            />
-                          ) : (
-                            <code
-                              {...props}
-                              style={{
-                                display: "block",
-                                background: "rgba(255,255,255,0.1)",
-                                padding: "12px",
-                                borderRadius: "6px",
-                                overflowX: "auto",
-                                fontSize: "0.9em",
-                                margin: "8px 0",
-                              }}
-                            />
-                          ),
-                      }}
-                    >
-                      {text}
-                    </LazyMarkdown>{" "}
+                    <CastMarkdown text={text} />
                   </div>
                 )}
 
