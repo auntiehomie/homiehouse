@@ -6,7 +6,7 @@ import MentionTextarea from "@/components/MentionTextarea";
 import ReplyStickers from "@/components/ReplyStickers";
 import { castEmbedUrls } from "@/lib/cast-embed-urls";
 import CastText from "@/components/CastText";
-import { castTextWithMentions } from "@/lib/cast-mentions";
+import { castDisplayText, castTextWithMentions } from "@/lib/cast-mentions";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -951,7 +951,7 @@ export default function CastDetailClient() {
                   username: pUsername || undefined,
                 });
                 const pPfp = pAuthor?.pfp_url;
-                const pText = castTextWithMentions(p);
+                const pText = castDisplayText(p);
                 let pTime = "";
                 try {
                   const d = new Date(p.timestamp);
