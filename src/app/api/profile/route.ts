@@ -8,6 +8,7 @@ import {
 } from "@/lib/hypersnap";
 import { handleApiError } from "@/lib/errors";
 import { fetchHypersnapUserData } from "@/lib/hypersnap-user-data";
+import { enrichAuthors, rememberUserData } from "@/lib/enrich-authors";
 import { isPlaceholderName } from "@/lib/placeholder-name";
 import { createApiLogger } from "@/lib/logger";
 import { validateFid, validateUsername } from "@/lib/validation";
@@ -75,6 +76,7 @@ export async function GET(request: NextRequest) {
       (isPlaceholderName(user.display_name, resolvedFid) || !user.pfp_url)
     ) {
       const extra = await fetchHypersnapUserData(resolvedFid);
+      rememberUserData(resolvedFid, extra);
       user = {
         ...user,
         display_name: extra.displayName || user.display_name,
@@ -190,6 +192,7 @@ export async function GET(request: NextRequest) {
       displayName: normalizedUser.display_name,
     });
 
+    if (casts) await enrichAuthors(casts);
     return NextResponse.json(
       {
         ...normalizedUser,

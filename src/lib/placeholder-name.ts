@@ -24,3 +24,20 @@ export function pickDisplayName(
   }
   return "";
 }
+
+/** Label for an author: real display name, then real username, then "FID n". */
+export function authorLabel(
+  author:
+    | { fid?: unknown; display_name?: unknown; username?: unknown }
+    | null
+    | undefined,
+  fallback = "Unknown",
+): string {
+  const fid = Number(author?.fid);
+  const knownFid = Number.isSafeInteger(fid) && fid > 0 ? fid : null;
+  for (const value of [author?.display_name, author?.username]) {
+    if (typeof value === "string" && !isPlaceholderName(value, knownFid))
+      return value.trim();
+  }
+  return knownFid ? `FID ${knownFid}` : fallback;
+}
