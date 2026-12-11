@@ -32,3 +32,20 @@ describe("profile picture message", () => {
     ).rejects.toThrow("too long");
   });
 });
+
+describe("bio message", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { buildBioMessage, MAX_BIO_BYTES } = require("@/lib/profile-publish");
+  it("signs a bio and allows clearing it", async () => {
+    const bytes = await buildBioMessage(4294967437, "Little Bean", key);
+    expect(Buffer.from(bytes).includes(Buffer.from("Little Bean"))).toBe(true);
+    await expect(buildBioMessage(1, "", key)).resolves.toBeInstanceOf(
+      Uint8Array,
+    );
+  });
+  it("rejects bios over the byte limit", async () => {
+    await expect(
+      buildBioMessage(1, "é".repeat(MAX_BIO_BYTES), key),
+    ).rejects.toThrow("256 bytes");
+  });
+});

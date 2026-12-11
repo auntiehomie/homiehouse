@@ -21,6 +21,44 @@ import {
 /** Hypersnap's limit for USER_DATA_ADD display names, in bytes. */
 export const MAX_DISPLAY_NAME_BYTES = 32;
 
+/** Hypersnap's limit for USER_DATA_ADD bios, in bytes. */
+export const MAX_BIO_BYTES = 256;
+
+export async function buildBioMessage(
+  fid: number,
+  bio: string,
+  signerPrivateKeyHex: string,
+): Promise<Uint8Array> {
+  // An empty value clears the bio.
+  const value = bio.trim();
+  if (new TextEncoder().encode(value).length > MAX_BIO_BYTES) {
+    throw new Error(`Bios can be up to ${MAX_BIO_BYTES} bytes.`);
+  }
+  const privateKey = hexToBytes(signerPrivateKeyHex);
+  return buildSignedMessage(
+    {
+      type: MessageType.USER_DATA_ADD,
+      fid,
+      body: { userDataBody: { type: UserDataType.BIO, value } },
+    },
+    {
+      publicKey: ed25519.getPublicKey(privateKey),
+      sign: async (hash) => ed25519.sign(hash, privateKey),
+    },
+  );
+}
+
+/** Sign and submit a bio (USER_DATA_ADD, type BIO). */
+export async function publishBio(
+  fid: number,
+  bio: string,
+  signerPrivateKeyHex: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  return submitProfileMessage(() =>
+    buildBioMessage(fid, bio, signerPrivateKeyHex),
+  );
+}
+
 /** Hypersnap's limit for USER_DATA_ADD profile picture URLs, in bytes. */
 export const MAX_PFP_URL_BYTES = 256;
 

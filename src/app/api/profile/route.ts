@@ -73,16 +73,27 @@ export async function GET(request: NextRequest) {
     if (
       Number.isSafeInteger(resolvedFid) &&
       resolvedFid > 0 &&
-      (isPlaceholderName(user.display_name, resolvedFid) || !user.pfp_url)
+      (isPlaceholderName(user.display_name, resolvedFid) ||
+        !user.pfp_url ||
+        isPlaceholderName(user.username, resolvedFid))
     ) {
       const extra = await fetchHypersnapUserData(resolvedFid);
       rememberUserData(resolvedFid, extra);
+      // Native accounts (placeholder username) are only described by these
+      // signed messages, so their values win; elsewhere they only fill gaps.
+      const native = isPlaceholderName(user.username, resolvedFid);
+      const bioText = user.profile?.bio?.text;
       user = {
         ...user,
-        display_name: extra.displayName || user.display_name,
-        pfp_url: extra.pfpUrl || user.pfp_url,
+        display_name:
+          (native && extra.displayName) ||
+          (isPlaceholderName(user.display_name, resolvedFid)
+            ? extra.displayName
+            : null) ||
+          user.display_name,
+        pfp_url: (native && extra.pfpUrl) || user.pfp_url || extra.pfpUrl,
         profile:
-          extra.bio && !user.profile?.bio?.text
+          extra.bio !== undefined && (native || !bioText)
             ? { ...user.profile, bio: { text: extra.bio } }
             : user.profile,
       };
