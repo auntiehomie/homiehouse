@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import Image from "next/image";
 import { castTextWithMentions } from "@/lib/cast-mentions";
+import { authorLabel } from "@/lib/placeholder-name";
 
 interface Props {
   hash: string;
@@ -80,7 +81,7 @@ export default function FarcasterCastEmbed({
   }
 
   const author = cast.author;
-  const name = author?.display_name || author?.username || "Unknown";
+  const name = authorLabel(author);
   const uname = author?.username || username || "";
   const pfp = author?.pfp_url;
   const text = castTextWithMentions(cast);

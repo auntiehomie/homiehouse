@@ -1,8 +1,8 @@
 "use client";
 
-import { isAuthorMuted, useMutedAccounts } from '@/lib/client-mutes';
+import { isAuthorMuted, useMutedAccounts } from "@/lib/client-mutes";
 import CastLoading from "./loading";
-import MentionTextarea from '@/components/MentionTextarea';
+import MentionTextarea from "@/components/MentionTextarea";
 import ReplyStickers from "@/components/ReplyStickers";
 import { castEmbedUrls } from "@/lib/cast-embed-urls";
 import CastText from "@/components/CastText";
@@ -30,6 +30,7 @@ import CastJoinCard from "@/components/CastJoinCard";
 import TrendingCastList from "@/components/TrendingCastList";
 import { withUtm } from "@/lib/share-links";
 import { trackEvent } from "@/lib/analytics-events";
+import { authorLabel } from "@/lib/placeholder-name";
 
 function ActionBtn({
   onClick,
@@ -382,7 +383,9 @@ export default function CastDetailClient() {
     ).href;
     const canShare = typeof navigator.share === "function";
     // Tag the link so Analytics can attribute visits that come from it.
-    const url = withUtm(baseUrl, "cast", { source: canShare ? "share_sheet" : "copy_link" });
+    const url = withUtm(baseUrl, "cast", {
+      source: canShare ? "share_sheet" : "copy_link",
+    });
     if (canShare) {
       try {
         await navigator.share({ url });
@@ -617,7 +620,11 @@ export default function CastDetailClient() {
   const muted = useMutedAccounts();
   // Replies from muted accounts are hidden (the muted person's own cast still opens).
   const replyTree = useMemo(
-    () => buildReplyTree(replyCasts.filter((reply: any) => !isAuthorMuted(reply?.author, muted)), cast?.hash ?? ""),
+    () =>
+      buildReplyTree(
+        replyCasts.filter((reply: any) => !isAuthorMuted(reply?.author, muted)),
+        cast?.hash ?? "",
+      ),
     [replyCasts, cast?.hash, muted],
   );
 
@@ -654,7 +661,7 @@ export default function CastDetailClient() {
   }
 
   const author = cast.author;
-  const authorName = author?.display_name || author?.username || "Unknown";
+  const authorName = authorLabel(author);
   const authorUsername = author?.username || "";
   const authorFid = author?.fid ?? 0;
   const viewerFid = getStoredFid();
@@ -694,7 +701,7 @@ export default function CastDetailClient() {
 
   const renderReply = (reply: any, depth = 0): React.ReactNode => {
     const rAuthor = reply.author;
-    const rName = rAuthor?.display_name || rAuthor?.username || "Unknown";
+    const rName = authorLabel(rAuthor);
     const rRawUsername = rAuthor?.username || "";
     const rUsername = /^fid:\d+$/i.test(rRawUsername) ? "" : rRawUsername;
     const rProfileHref = profileHref({
@@ -934,8 +941,7 @@ export default function CastDetailClient() {
             <div>
               {parentChain.map((p: any, idx: number) => {
                 const pAuthor = p.author;
-                const pName =
-                  pAuthor?.display_name || pAuthor?.username || "Unknown";
+                const pName = authorLabel(pAuthor);
                 const pRawUsername = pAuthor?.username || "";
                 const pUsername = /^fid:\d+$/i.test(pRawUsername)
                   ? ""
@@ -1273,7 +1279,11 @@ export default function CastDetailClient() {
 
           {/* Signed-out visitors arriving from a shared link: invite them in. */}
           <CastJoinCard
-            authorName={authorName !== "Unknown" ? authorName : undefined}
+            authorName={
+              authorName !== "Unknown" && !authorName.startsWith("FID ")
+                ? authorName
+                : undefined
+            }
             replyCount={cast.replies?.count ?? replies.length}
           />
 
@@ -1316,7 +1326,12 @@ export default function CastDetailClient() {
 
         {/* Something to tap next once the conversation ends (signed in or not). */}
         <div style={{ marginBottom: 20 }}>
-          <TrendingCastList surface="cast" limit={3} excludeHash={cast.hash} title="More to explore" />
+          <TrendingCastList
+            surface="cast"
+            limit={3}
+            excludeHash={cast.hash}
+            title="More to explore"
+          />
         </div>
       </div>
 
@@ -1335,34 +1350,41 @@ export default function CastDetailClient() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="hh-quote-body">
-            <h3 style={{ margin: "0 0 12px 0", fontSize: 17, fontWeight: 600 }}>
-              Quote Cast
-            </h3>
-            {/* Preview */}
-            <div
-              style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.12)",
-                borderRadius: 10,
-                padding: "12px 14px",
-                marginBottom: 14,
-                fontSize: 13,
-                color: "var(--muted-on-dark, #999)",
-                maxHeight: 80,
-                overflow: "hidden",
-              }}
-            >
-              {showQuoteModal.preview.slice(0, 200)}
-              {showQuoteModal.preview.length > 200 ? "…" : ""}
-            </div>
-            <MentionTextarea
-              className="compose-textarea"
-              value={quoteText}
-              onChange={setQuoteText}
-              placeholder="Add your thoughts…"
-              autoFocus
-              style={{ minHeight: 100, fontSize: 15, width: "100%", boxSizing: "border-box" }}
-            />
+              <h3
+                style={{ margin: "0 0 12px 0", fontSize: 17, fontWeight: 600 }}
+              >
+                Quote Cast
+              </h3>
+              {/* Preview */}
+              <div
+                style={{
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  borderRadius: 10,
+                  padding: "12px 14px",
+                  marginBottom: 14,
+                  fontSize: 13,
+                  color: "var(--muted-on-dark, #999)",
+                  maxHeight: 80,
+                  overflow: "hidden",
+                }}
+              >
+                {showQuoteModal.preview.slice(0, 200)}
+                {showQuoteModal.preview.length > 200 ? "…" : ""}
+              </div>
+              <MentionTextarea
+                className="compose-textarea"
+                value={quoteText}
+                onChange={setQuoteText}
+                placeholder="Add your thoughts…"
+                autoFocus
+                style={{
+                  minHeight: 100,
+                  fontSize: 15,
+                  width: "100%",
+                  boxSizing: "border-box",
+                }}
+              />
             </div>
             <div className="hh-quote-actions">
               <button

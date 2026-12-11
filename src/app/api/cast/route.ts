@@ -1,6 +1,11 @@
-import { fetchDirectReplies } from '@/lib/cast-replies';
-import { NextRequest, NextResponse } from 'next/server';
-import { fetchCast, fetchCastConversation, getCastsByUsername } from '@/lib/hypersnap';
+import { fetchDirectReplies } from "@/lib/cast-replies";
+import { NextRequest, NextResponse } from "next/server";
+import {
+  fetchCast,
+  fetchCastConversation,
+  getCastsByUsername,
+} from "@/lib/hypersnap";
+import { enrichAuthors } from "@/lib/enrich-authors";
 
 // A full Snapchain cast hash is 20 bytes → "0x" + 40 hex chars.
 const FULL_HASH_LEN = 42;
@@ -8,25 +13,33 @@ const FULL_HASH_LEN = 42;
 /** Hypersnap responses can expose the parent cast reference in either the
  * normalized API shape or the underlying Snapchain shape. */
 function getParentCastHash(cast: any): string | null {
-  const parent = cast?.parent_cast_id ?? cast?.parentCastId ?? cast?.parent_cast ?? cast?.parentCast;
-  const value = cast?.parent_hash
-    ?? cast?.parentHash
-    ?? parent?.hash
-    ?? parent?.cast_id?.hash
-    ?? parent?.castId?.hash;
+  const parent =
+    cast?.parent_cast_id ??
+    cast?.parentCastId ??
+    cast?.parent_cast ??
+    cast?.parentCast;
+  const value =
+    cast?.parent_hash ??
+    cast?.parentHash ??
+    parent?.hash ??
+    parent?.cast_id?.hash ??
+    parent?.castId?.hash;
 
-  if (typeof value === 'string' && value.trim()) return value.trim();
+  if (typeof value === "string" && value.trim()) return value.trim();
   return null;
 }
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const hash = searchParams.get('hash');
-  const username = searchParams.get('username');
-  const repliesCursor = searchParams.get('replies_cursor') || undefined;
+  const hash = searchParams.get("hash");
+  const username = searchParams.get("username");
+  const repliesCursor = searchParams.get("replies_cursor") || undefined;
 
   if (!hash) {
-    return NextResponse.json({ ok: false, error: 'Missing hash parameter' }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: "Missing hash parameter" },
+      { status: 400 },
+    );
   }
 
   // Short hash (e.g. from a farcaster.xyz/<user>/0x<8hex> link). The node can't
@@ -35,25 +48,36 @@ export async function GET(request: NextRequest) {
   // 404 (the embed then shows a tappable "open on Farcaster" card).
   if (/^0x[a-f0-9]+$/i.test(hash) && hash.length < FULL_HASH_LEN) {
     if (!username) {
-      return NextResponse.json({ ok: false, error: 'Short hash needs a username to resolve' }, { status: 404 });
+      return NextResponse.json(
+        { ok: false, error: "Short hash needs a username to resolve" },
+        { status: 404 },
+      );
     }
     try {
       const data = await getCastsByUsername(username, 50);
       const casts: any[] = data?.casts ?? [];
-      const prefix = hash.toLowerCase().replace(/^0x/, '');
-      const match = casts.find(
-        (c: any) => (c.hash || '').toLowerCase().replace(/^0x/, '').startsWith(prefix)
+      const prefix = hash.toLowerCase().replace(/^0x/, "");
+      const match = casts.find((c: any) =>
+        (c.hash || "").toLowerCase().replace(/^0x/, "").startsWith(prefix),
       );
       if (match) {
         return NextResponse.json(
           { ok: true, cast: match },
-          { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+          {
+            headers: {
+              "Cache-Control":
+                "public, s-maxage=60, stale-while-revalidate=300",
+            },
+          },
         );
       }
     } catch (err: any) {
-      console.warn('[api/cast] short-hash resolve failed:', err?.message);
+      console.warn("[api/cast] short-hash resolve failed:", err?.message);
     }
-    return NextResponse.json({ ok: false, error: 'Cast not found' }, { status: 404 });
+    return NextResponse.json(
+      { ok: false, error: "Cast not found" },
+      { status: 404 },
+    );
   }
 
   try {
@@ -61,7 +85,10 @@ export async function GET(request: NextRequest) {
 
     const cast = castData?.cast;
     if (!cast) {
-      return NextResponse.json({ ok: false, error: 'Cast not found' }, { status: 404 });
+      return NextResponse.json(
+        { ok: false, error: "Cast not found" },
+        { status: 404 },
+      );
     }
 
     // Normalize reaction counts — raw hub returns arrays; some proxies return _count fields
@@ -81,13 +108,17 @@ export async function GET(request: NextRequest) {
     let repliesNext = null;
     let repliesUnavailable = false;
     try {
-      const page = await fetchDirectReplies(cast.author.fid, hash, repliesCursor);
+      const page = await fetchDirectReplies(
+        cast.author.fid,
+        hash,
+        repliesCursor,
+      );
       replyCasts = page.casts;
       repliesNext = page.next;
     } catch {
       // Keep the conversation result if the raw hub API is unavailable.
       // Never turn a failed subsequent page into a successful empty page.
-      if (repliesCursor) throw new Error('Failed to load reply page');
+      if (repliesCursor) throw new Error("Failed to load reply page");
       const conversation = await fetchCastConversation(hash).catch(() => null);
       convCast = conversation?.conversation?.cast;
       replyCasts = convCast?.direct_replies ?? convCast?.replies?.casts ?? [];
@@ -109,7 +140,9 @@ export async function GET(request: NextRequest) {
     // parent when a reply was opened directly from a feed.
     const parentChain: any[] = [];
     let current = cast;
-    const seenParentHashes = new Set<string>([String(cast.hash || '').toLowerCase()]);
+    const seenParentHashes = new Set<string>([
+      String(cast.hash || "").toLowerCase(),
+    ]);
     for (let i = 0; i < 5; i++) {
       const parentHash = getParentCastHash(current);
       if (!parentHash || seenParentHashes.has(parentHash.toLowerCase())) break;
@@ -126,12 +159,22 @@ export async function GET(request: NextRequest) {
     }
     cast.parent_chain = parentChain;
 
-    return NextResponse.json({ ok: true, cast }, { headers: { 'Cache-Control': repliesUnavailable ? 'no-store' : 'public, s-maxage=30, stale-while-revalidate=60' } });
-  } catch (error: any) {
-    console.error('[api/cast] error:', error);
+    await enrichAuthors(cast);
     return NextResponse.json(
-      { ok: false, error: error?.message || 'Failed to fetch cast' },
-      { status: 500 }
+      { ok: true, cast },
+      {
+        headers: {
+          "Cache-Control": repliesUnavailable
+            ? "no-store"
+            : "public, s-maxage=30, stale-while-revalidate=60",
+        },
+      },
+    );
+  } catch (error: any) {
+    console.error("[api/cast] error:", error);
+    return NextResponse.json(
+      { ok: false, error: error?.message || "Failed to fetch cast" },
+      { status: 500 },
     );
   }
 }
