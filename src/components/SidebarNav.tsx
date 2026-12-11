@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { ChannelSidebar } from "./ChannelStrip";
 import NotificationBadge from "./NotificationBadge";
 import ProfileSummary from "./ProfileSummary";
+import SignOutButton from "./SignOutButton";
 import AppIcon from "./AppIcon";
 
 const NAV_ITEMS = [
@@ -180,6 +181,8 @@ export default function SidebarNav() {
 
       {/* Channels */}
       <ChannelSidebar />
+
+      <SignOutButton />
     </div>
   );
 }
