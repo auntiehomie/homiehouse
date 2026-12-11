@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
-import { enforceRateLimit, rateLimitKeyFromRequest } from '@/lib/ratelimit';
-import { handleApiError } from '@/lib/errors';
+import { NextRequest, NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
+import { enforceRateLimit, rateLimitKeyFromRequest } from "@/lib/ratelimit";
+import { handleApiError } from "@/lib/errors";
 
 export const maxDuration = 10;
 
@@ -21,18 +21,26 @@ const MAX_FIDS = 200; // matches /api/friends' fetchFollowing(fid, 100) cap with
  */
 export async function GET(req: NextRequest) {
   try {
-    await enforceRateLimit({ key: rateLimitKeyFromRequest(req), limit: 30, windowSeconds: 60, label: 'learning-progress-peers' });
+    await enforceRateLimit({
+      key: rateLimitKeyFromRequest(req),
+      limit: 30,
+      windowSeconds: 60,
+      label: "learning-progress-peers",
+    });
 
     const { searchParams } = new URL(req.url);
-    const fidsParam = searchParams.get('fids');
-    const track = searchParams.get('track');
+    const fidsParam = searchParams.get("fids");
+    const track = searchParams.get("track");
 
     if (!fidsParam || !track) {
-      return NextResponse.json({ error: 'fids and track are required' }, { status: 400 });
+      return NextResponse.json(
+        { error: "fids and track are required" },
+        { status: 400 },
+      );
     }
 
     const fids = fidsParam
-      .split(',')
+      .split(",")
       .map((s) => parseInt(s.trim(), 10))
       .filter((n) => Number.isFinite(n) && n > 0)
       .slice(0, MAX_FIDS);
@@ -44,12 +52,12 @@ export async function GET(req: NextRequest) {
     const db = getDb();
     const { rows } = await db.query<{ count: string }>(
       `SELECT COUNT(*)::int AS count FROM learning_progress
-       WHERE fid = ANY($1::int[]) AND plan->>'track' = $2`,
-      [fids, track]
+       WHERE fid = ANY($1::bigint[]) AND plan->>'track' = $2`,
+      [fids, track],
     );
 
     return NextResponse.json({ count: Number(rows[0]?.count ?? 0) });
   } catch (error: any) {
-    return handleApiError(error, 'GET /learning-progress/peers');
+    return handleApiError(error, "GET /learning-progress/peers");
   }
 }

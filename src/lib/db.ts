@@ -1,5 +1,6 @@
-import { neon, NeonQueryFunction } from '@neondatabase/serverless';
-import { Pool } from 'pg';
+import { neon, NeonQueryFunction } from "@neondatabase/serverless";
+import { Pool, types as pgTypes } from "pg";
+import { withInt8Parser } from "./db-int8";
 
 /**
  * Resolve the Postgres connection string.
@@ -15,7 +16,9 @@ import { Pool } from 'pg';
 function getDatabaseUrl(): string {
   const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!url) {
-    throw new Error('DATABASE_URL (or POSTGRES_URL) environment variable is not set');
+    throw new Error(
+      "DATABASE_URL (or POSTGRES_URL) environment variable is not set",
+    );
   }
   return url;
 }
@@ -27,7 +30,7 @@ let _sql: NeonQueryFunction<false, false> | null = null;
 
 export function getSql(): NeonQueryFunction<false, false> {
   if (!_sql) {
-    _sql = neon(getDatabaseUrl());
+    _sql = neon(getDatabaseUrl(), { types: withInt8Parser(pgTypes) });
   }
   return _sql;
 }
@@ -45,7 +48,7 @@ export const sql: NeonQueryFunction<false, false> = new Proxy(
     get(_target, prop) {
       return (getSql() as any)[prop];
     },
-  }
+  },
 );
 
 // Legacy pg Pool for existing API routes that use getDb().query(...)
@@ -57,6 +60,7 @@ export function getDb(): Pool {
       connectionString: getDatabaseUrl(),
       ssl: { rejectUnauthorized: true },
       max: 10,
+      types: withInt8Parser(pgTypes),
     });
   }
   return pool;

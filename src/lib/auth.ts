@@ -9,19 +9,20 @@
  * verification — not just trusting client-supplied headers.
  */
 
-import { NextRequest } from 'next/server';
-import { getPublicKeyAsync as ed25519GetPublicKey } from '@noble/ed25519';
-import { decodeFunctionResult, encodeFunctionData, parseAbi } from 'viem';
-import { AuthError } from './errors';
-import { sql } from './db';
-import { verifySession, SessionError } from './session';
-import type { SessionScope } from './session';
-import { checkHypersnapSigner } from './hypersnap-signer-auth';
+import { NextRequest } from "next/server";
+import { getPublicKeyAsync as ed25519GetPublicKey } from "@noble/ed25519";
+import { decodeFunctionResult, encodeFunctionData, parseAbi } from "viem";
+import { AuthError } from "./errors";
+import { sql } from "./db";
+import { verifySession, SessionError } from "./session";
+import type { SessionScope } from "./session";
+import { checkHypersnapSigner } from "./hypersnap-signer-auth";
+import { ensureWideFidColumns } from "./fid-columns";
 
-const KEY_REGISTRY = '0x00000000Fc1237824fb747aBDE0FF18990E59b7e' as const;
-const OP_RPC = process.env.OP_RPC_URL || 'https://mainnet.optimism.io';
+const KEY_REGISTRY = "0x00000000Fc1237824fb747aBDE0FF18990E59b7e" as const;
+const OP_RPC = process.env.OP_RPC_URL || "https://mainnet.optimism.io";
 const keyRegistryAbi = parseAbi([
-  'function keyDataOf(uint256 fid, bytes key) view returns ((uint8 state, uint32 keyType))',
+  "function keyDataOf(uint256 fid, bytes key) view returns ((uint8 state, uint32 keyType))",
 ]);
 
 // ── Table lifecycle ──────────────────────────────────────────────────────────
@@ -30,13 +31,16 @@ let signersTableReady = false;
 
 async function ensureSignersTable(): Promise<void> {
   if (signersTableReady) return;
+  // Older deployments created user_fid as INTEGER, which native Hypersnap
+  // FIDs (> 2^32) overflow. Widen FID columns before the first lookup.
+  await ensureWideFidColumns();
   try {
     // Create user_signers cache table — mirrors approved Farcaster signers
     await sql`
       CREATE TABLE IF NOT EXISTS user_signers (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         signer_uuid TEXT,
-        user_fid INTEGER NOT NULL,
+        user_fid BIGINT NOT NULL,
         signer_public_key TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'approved',
         approved_at TIMESTAMPTZ DEFAULT NOW(),
@@ -55,7 +59,7 @@ async function ensureSignersTable(): Promise<void> {
     `;
     signersTableReady = true;
   } catch (err: any) {
-    console.warn('[auth] could not ensure user_signers table:', err?.message);
+    console.warn("[auth] could not ensure user_signers table:", err?.message);
     // Table creation is best-effort; verification will fail-closed below
   }
 }
@@ -67,10 +71,10 @@ async function ensureSignersTable(): Promise<void> {
 export async function cacheApprovedSigner(
   fid: number,
   publicKeyHex: string,
-  signerUuid?: string
+  signerUuid?: string,
 ): Promise<void> {
   await ensureSignersTable();
-  const normalizedKey = publicKeyHex.toLowerCase().startsWith('0x')
+  const normalizedKey = publicKeyHex.toLowerCase().startsWith("0x")
     ? publicKeyHex.toLowerCase()
     : `0x${publicKeyHex.toLowerCase()}`;
 
@@ -91,28 +95,24 @@ export async function cacheApprovedSigner(
  */
 async function derivePublicKey(privateKeyHex: string): Promise<string> {
   // Normalize: strip 0x prefix if present
-  const cleanHex = privateKeyHex.startsWith('0x')
+  const cleanHex = privateKeyHex.startsWith("0x")
     ? privateKeyHex.slice(2)
     : privateKeyHex;
 
   // Validate hex format and length (Ed25519 private keys are 32 bytes = 64 hex chars)
   if (!/^[0-9a-fA-F]{64}$/.test(cleanHex)) {
-    throw new AuthError(
-      'Invalid signer key format',
-      401,
-      'INVALID_SIGNER_KEY'
-    );
+    throw new AuthError("Invalid signer key format", 401, "INVALID_SIGNER_KEY");
   }
 
   try {
-    const privateKeyBytes = Buffer.from(cleanHex, 'hex');
+    const privateKeyBytes = Buffer.from(cleanHex, "hex");
     const publicKeyBytes = await ed25519GetPublicKey(privateKeyBytes);
-    return `0x${Buffer.from(publicKeyBytes).toString('hex')}`;
+    return `0x${Buffer.from(publicKeyBytes).toString("hex")}`;
   } catch {
     throw new AuthError(
-      'Invalid signer key — could not derive public key',
+      "Invalid signer key — could not derive public key",
       401,
-      'INVALID_SIGNER_KEY'
+      "INVALID_SIGNER_KEY",
     );
   }
 }
@@ -130,27 +130,27 @@ async function recoverApprovedSigner(
   try {
     const callData = encodeFunctionData({
       abi: keyRegistryAbi,
-      functionName: 'keyDataOf',
+      functionName: "keyDataOf",
       args: [BigInt(fid), publicKeyHex as `0x${string}`],
     });
     const response = await fetch(OP_RPC, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      method: "POST",
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        jsonrpc: '2.0',
+        jsonrpc: "2.0",
         id: 1,
-        method: 'eth_call',
-        params: [{ to: KEY_REGISTRY, data: callData }, 'latest'],
+        method: "eth_call",
+        params: [{ to: KEY_REGISTRY, data: callData }, "latest"],
       }),
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) return false;
 
     const payload = await response.json();
-    if (typeof payload.result !== 'string') return false;
+    if (typeof payload.result !== "string") return false;
     const keyData = decodeFunctionResult({
       abi: keyRegistryAbi,
-      functionName: 'keyDataOf',
+      functionName: "keyDataOf",
       data: payload.result as `0x${string}`,
     });
     if (keyData.state !== 1 || keyData.keyType !== 1) return false;
@@ -159,7 +159,7 @@ async function recoverApprovedSigner(
     return true;
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
-    console.warn('[auth] onchain signer recovery failed:', message);
+    console.warn("[auth] onchain signer recovery failed:", message);
     return false;
   }
 }
@@ -177,33 +177,34 @@ export async function verifyFarcasterSignerAuth(
   request: NextRequest,
   requiredScope?: SessionScope,
 ): Promise<number> {
-  const sessionToken = request.headers.get('x-session-token');
+  const sessionToken = request.headers.get("x-session-token");
   if (!sessionToken) {
     throw new AuthError(
-      'Missing x-session-token header. Create a session with POST /api/auth/session.',
+      "Missing x-session-token header. Create a session with POST /api/auth/session.",
       401,
-      'MISSING_AUTH_HEADERS',
+      "MISSING_AUTH_HEADERS",
     );
   }
   try {
     const scope = requiredScope ?? requiredSessionScope(request);
     if (!scope) {
       throw new AuthError(
-        'Session permissions are not configured for this write route',
+        "Session permissions are not configured for this write route",
         403,
-        'SESSION_SCOPE_UNCONFIGURED',
+        "SESSION_SCOPE_UNCONFIGURED",
       );
     }
     const claims = await verifySession(sessionToken, scope);
     return claims.fid;
   } catch (err: any) {
     if (err instanceof AuthError) throw err;
-    if (err instanceof SessionError) throw new AuthError(err.message, err.status, err.code);
-    console.error('[auth] session verification error:', err?.message ?? err);
+    if (err instanceof SessionError)
+      throw new AuthError(err.message, err.status, err.code);
+    console.error("[auth] session verification error:", err?.message ?? err);
     throw new AuthError(
-      'Session verification failed',
+      "Session verification failed",
       500,
-      'SESSION_VERIFICATION_FAILED',
+      "SESSION_VERIFICATION_FAILED",
     );
   }
 }
@@ -211,29 +212,55 @@ export async function verifyFarcasterSignerAuth(
 /** Require an explicit capability for every session-authenticated write. */
 function requiredSessionScope(request: NextRequest): SessionScope | null {
   const method = request.method.toUpperCase();
-  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return 'read:all';
+  if (method === "GET" || method === "HEAD" || method === "OPTIONS")
+    return "read:all";
 
   const path = new URL(request.url).pathname;
   const groups: Array<[SessionScope, string[]]> = [
-    ['write:casts', [
-      '/api/compose', '/api/schedule-cast', '/api/delete-cast',
-      '/api/submit-cast', '/api/upload-image', '/api/frame/interact',
-    ]],
-    ['write:lists', ['/api/curated-lists', '/api/curation/']],
-    ['write:learn', [
-      '/api/learning-completion', '/api/learning-progress', '/api/learning-plan',
-      '/api/lesson', '/api/daily-challenge', '/api/streak-bonus', '/api/claim-hh2',
-      '/api/premium-track',
-    ]],
-    ['write:shop', [
-      '/api/stripe/', '/api/hh2-purchase', '/api/hh2-stake', '/api/owned-themes',
-      '/api/pro/subscribe-crypto',
-    ]],
-    ['write:profile', ['/api/pfp-studio', '/api/push/subscribe', '/api/my-data']],
+    [
+      "write:casts",
+      [
+        "/api/compose",
+        "/api/schedule-cast",
+        "/api/delete-cast",
+        "/api/submit-cast",
+        "/api/upload-image",
+        "/api/frame/interact",
+      ],
+    ],
+    ["write:lists", ["/api/curated-lists", "/api/curation/"]],
+    [
+      "write:learn",
+      [
+        "/api/learning-completion",
+        "/api/learning-progress",
+        "/api/learning-plan",
+        "/api/lesson",
+        "/api/daily-challenge",
+        "/api/streak-bonus",
+        "/api/claim-hh2",
+        "/api/premium-track",
+      ],
+    ],
+    [
+      "write:shop",
+      [
+        "/api/stripe/",
+        "/api/hh2-purchase",
+        "/api/hh2-stake",
+        "/api/owned-themes",
+        "/api/pro/subscribe-crypto",
+      ],
+    ],
+    [
+      "write:profile",
+      ["/api/pfp-studio", "/api/push/subscribe", "/api/my-data"],
+    ],
   ];
 
   for (const [scope, prefixes] of groups) {
-    if (prefixes.some((prefix) => path === prefix || path.startsWith(prefix))) return scope;
+    if (prefixes.some((prefix) => path === prefix || path.startsWith(prefix)))
+      return scope;
   }
   return null;
 }
@@ -249,10 +276,10 @@ function requiredSessionScope(request: NextRequest): SessionScope | null {
  */
 export async function verifyFarcasterSigner(
   fid: number,
-  signerKey?: string
+  signerKey?: string,
 ): Promise<number> {
   if (!fid || isNaN(fid) || fid <= 0) {
-    throw new AuthError('Valid FID required', 400, 'INVALID_FID');
+    throw new AuthError("Valid FID required", 400, "INVALID_FID");
   }
 
   // If signerKey provided, verify it properly
@@ -268,11 +295,19 @@ export async function verifyFarcasterSigner(
         LIMIT 1
       `;
       if (rows.length === 0) {
-        throw new AuthError('Invalid signer key for FID', 401, 'INVALID_SIGNER_KEY');
+        throw new AuthError(
+          "Invalid signer key for FID",
+          401,
+          "INVALID_SIGNER_KEY",
+        );
       }
     } catch (err: any) {
       if (err instanceof AuthError) throw err;
-      throw new AuthError('Signer verification failed', 500, 'VERIFICATION_FAILED');
+      throw new AuthError(
+        "Signer verification failed",
+        500,
+        "VERIFICATION_FAILED",
+      );
     }
   }
 
@@ -283,9 +318,12 @@ export async function verifyFarcasterSigner(
  * Verify that a provided Ed25519 private key belongs to an active signer for a FID.
  * Legacy: new clients send a signer proof instead (see verifyFarcasterSignerPublicKey).
  */
-export async function verifyFarcasterSignerKey(fid: number, signerKey: string): Promise<number> {
+export async function verifyFarcasterSignerKey(
+  fid: number,
+  signerKey: string,
+): Promise<number> {
   if (!fid || !Number.isSafeInteger(fid) || fid <= 0) {
-    throw new AuthError('Valid FID required', 401, 'INVALID_FID');
+    throw new AuthError("Valid FID required", 401, "INVALID_FID");
   }
   const publicKeyHex = await derivePublicKey(signerKey);
   return verifyFarcasterSignerPublicKey(fid, publicKeyHex);
@@ -296,12 +334,15 @@ export async function verifyFarcasterSignerKey(fid: number, signerKey: string): 
  * Callers must already have proven possession of the matching private key,
  * e.g. with a signer proof or a signed Farcaster message.
  */
-export async function verifyFarcasterSignerPublicKey(fid: number, publicKeyInput: string): Promise<number> {
+export async function verifyFarcasterSignerPublicKey(
+  fid: number,
+  publicKeyInput: string,
+): Promise<number> {
   if (!fid || !Number.isSafeInteger(fid) || fid <= 0) {
-    throw new AuthError('Valid FID required', 401, 'INVALID_FID');
+    throw new AuthError("Valid FID required", 401, "INVALID_FID");
   }
   if (!/^0x[0-9a-fA-F]{64}$/.test(publicKeyInput)) {
-    throw new AuthError('Invalid signer public key', 401, 'INVALID_SIGNER_KEY');
+    throw new AuthError("Invalid signer public key", 401, "INVALID_SIGNER_KEY");
   }
   const publicKeyHex = publicKeyInput.toLowerCase();
   try {
@@ -315,17 +356,29 @@ export async function verifyFarcasterSignerPublicKey(fid: number, publicKeyInput
     `;
     if (rows.length > 0) return fid;
     const hypersnapStatus = await checkHypersnapSigner(fid, publicKeyHex);
-    if (hypersnapStatus === 'active') return fid;
+    if (hypersnapStatus === "active") return fid;
     if (await recoverApprovedSigner(fid, publicKeyHex)) return fid;
-    if (hypersnapStatus === 'unavailable') {
+    if (hypersnapStatus === "unavailable") {
       // No node could confirm either way. Report a temporary outage instead of
       // an invalid key, so the client retries rather than forcing a renewal.
-      throw new AuthError('Hypersnap could not confirm your signer right now. Try again in a moment.', 503, 'SIGNER_VERIFICATION_UNAVAILABLE');
+      throw new AuthError(
+        "Hypersnap could not confirm your signer right now. Try again in a moment.",
+        503,
+        "SIGNER_VERIFICATION_UNAVAILABLE",
+      );
     }
-    throw new AuthError('Invalid or unapproved signer key for this FID', 401, 'INVALID_SIGNER_KEY');
+    throw new AuthError(
+      "Invalid or unapproved signer key for this FID",
+      401,
+      "INVALID_SIGNER_KEY",
+    );
   } catch (error) {
     if (error instanceof AuthError) throw error;
-    throw new AuthError('Unable to verify signer key', 500, 'SIGNER_VERIFICATION_FAILED');
+    throw new AuthError(
+      "Unable to verify signer key",
+      500,
+      "SIGNER_VERIFICATION_FAILED",
+    );
   }
 }
 
@@ -335,20 +388,28 @@ export async function verifyFarcasterSignerPublicKey(fid: number, publicKeyInput
  * Verify authorization header with Bearer token
  */
 export function verifyBearerToken(request: NextRequest): string {
-  const authHeader = request.headers.get('authorization');
+  const authHeader = request.headers.get("authorization");
 
   if (!authHeader) {
-    throw new AuthError('Authorization header required', 401, 'MISSING_AUTH_HEADER');
+    throw new AuthError(
+      "Authorization header required",
+      401,
+      "MISSING_AUTH_HEADER",
+    );
   }
 
-  if (!authHeader.startsWith('Bearer ')) {
-    throw new AuthError('Invalid authorization format. Expected: Bearer <token>', 401, 'INVALID_AUTH_FORMAT');
+  if (!authHeader.startsWith("Bearer ")) {
+    throw new AuthError(
+      "Invalid authorization format. Expected: Bearer <token>",
+      401,
+      "INVALID_AUTH_FORMAT",
+    );
   }
 
   const token = authHeader.substring(7);
 
   if (!token) {
-    throw new AuthError('Token is required', 401, 'MISSING_TOKEN');
+    throw new AuthError("Token is required", 401, "MISSING_TOKEN");
   }
 
   return token;
@@ -358,20 +419,31 @@ export function verifyBearerToken(request: NextRequest): string {
  * Verify CRON secret for scheduled tasks.
  * Fails closed in production: if no secret is configured, rejects the request.
  */
-export function verifyCronSecret(request: NextRequest, requiredSecret?: string): void {
+export function verifyCronSecret(
+  request: NextRequest,
+  requiredSecret?: string,
+): void {
   if (!requiredSecret) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new AuthError('CRON_SECRET not configured', 500, 'MISSING_CRON_SECRET');
+    if (process.env.NODE_ENV === "production") {
+      throw new AuthError(
+        "CRON_SECRET not configured",
+        500,
+        "MISSING_CRON_SECRET",
+      );
     }
     // Allow in development without secret
     return;
   }
 
-  const authHeader = request.headers.get('authorization');
+  const authHeader = request.headers.get("authorization");
   const expectedAuth = `Bearer ${requiredSecret}`;
 
   if (authHeader !== expectedAuth) {
-    throw new AuthError('Invalid or missing cron secret', 401, 'INVALID_CRON_SECRET');
+    throw new AuthError(
+      "Invalid or missing cron secret",
+      401,
+      "INVALID_CRON_SECRET",
+    );
   }
 }
 
@@ -379,18 +451,22 @@ export function verifyCronSecret(request: NextRequest, requiredSecret?: string):
  * Verify API key for internal API-to-API calls
  */
 export function verifyApiKey(request: NextRequest): void {
-  const apiKey = request.headers.get('x-api-key');
+  const apiKey = request.headers.get("x-api-key");
   const validApiKey = process.env.INTERNAL_API_KEY;
 
   if (!validApiKey) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new AuthError('API key validation not configured', 500, 'MISSING_CONFIG');
+    if (process.env.NODE_ENV === "production") {
+      throw new AuthError(
+        "API key validation not configured",
+        500,
+        "MISSING_CONFIG",
+      );
     }
     return;
   }
 
   if (!apiKey || apiKey !== validApiKey) {
-    throw new AuthError('Invalid or missing API key', 401, 'INVALID_API_KEY');
+    throw new AuthError("Invalid or missing API key", 401, "INVALID_API_KEY");
   }
 }
 
