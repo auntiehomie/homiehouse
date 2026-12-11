@@ -63,6 +63,7 @@ import {
   reconcileOptimisticCasts,
   type OptimisticCast,
 } from "@/lib/optimistic-casts";
+import { authorLabel } from "@/lib/placeholder-name";
 
 function ActionBtn({
   onClick,
@@ -1200,8 +1201,11 @@ export default function FeedList({
             : authorUsername
               ? `/profile?user=${encodeURIComponent(authorUsername)}`
               : "/feed";
-          const authorName =
-            authorObj?.display_name || authorUsername || "Unknown";
+          const authorName = authorLabel({
+            fid: authorObj?.fid,
+            display_name: authorObj?.display_name,
+            username: authorUsername,
+          });
           const text =
             typeof it.text === "string"
               ? it.text
@@ -2319,9 +2323,7 @@ export default function FeedList({
                                 color: "#fff",
                               }}
                             >
-                              {cast.author?.display_name ||
-                                cast.author?.username ||
-                                "Unknown"}
+                              {authorLabel(cast.author)}
                             </div>
                             <div style={{ color: "#999", fontSize: "13px" }}>
                               @{cast.author?.username || "unknown"}
