@@ -4,18 +4,18 @@
  * bot-reply-storage.ts for idempotent schema creation.
  */
 
-import { getDb } from '@/lib/db';
+import { getDb } from "@/lib/db";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
 export type OnboardingStage =
-  | 'pending'
-  | 'email_verified'
-  | 'identity_ready'
-  | 'profile_ready'
-  | 'discovered'
-  | 'composer_ready'
-  | 'activated';
+  | "pending"
+  | "email_verified"
+  | "identity_ready"
+  | "profile_ready"
+  | "discovered"
+  | "composer_ready"
+  | "activated";
 
 export interface UserRow {
   id: number;
@@ -26,7 +26,7 @@ export interface UserRow {
   pfp_url: string | null;
   bio: string | null;
   onboarding_stage: OnboardingStage;
-  identity_mode: 'new' | 'existing_connected' | null;
+  identity_mode: "new" | "existing_connected" | null;
   selected_interests: string[] | null;
   created_at: string;
   updated_at: string;
@@ -60,7 +60,7 @@ async function ensureTables(): Promise<void> {
     `CREATE TABLE IF NOT EXISTS users (
        id               SERIAL PRIMARY KEY,
        email            TEXT UNIQUE NOT NULL,
-       fid              INTEGER,
+       fid              BIGINT,
        username         TEXT,
        display_name     TEXT,
        pfp_url          TEXT,
@@ -71,7 +71,7 @@ async function ensureTables(): Promise<void> {
        created_at       TIMESTAMPTZ DEFAULT NOW(),
        updated_at       TIMESTAMPTZ DEFAULT NOW()
      )`,
-    `ALTER TABLE users ADD COLUMN IF NOT EXISTS fid               INTEGER`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS fid               BIGINT`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS username          TEXT`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name      TEXT`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS pfp_url           TEXT`,
@@ -86,7 +86,10 @@ async function ensureTables(): Promise<void> {
     try {
       await db.query(sql);
     } catch (err: any) {
-      console.error('[onboarding-storage] users ensureTable statement failed:', err?.message);
+      console.error(
+        "[onboarding-storage] users ensureTable statement failed:",
+        err?.message,
+      );
     }
   }
 
@@ -107,7 +110,10 @@ async function ensureTables(): Promise<void> {
     try {
       await db.query(sql);
     } catch (err: any) {
-      console.error('[onboarding-storage] magic_link_tokens ensureTable statement failed:', err?.message);
+      console.error(
+        "[onboarding-storage] magic_link_tokens ensureTable statement failed:",
+        err?.message,
+      );
     }
   }
 
@@ -144,7 +150,10 @@ async function ensureTables(): Promise<void> {
     try {
       await db.query(sql);
     } catch (err: any) {
-      console.error('[onboarding-storage] onboarding_state ensureTable statement failed:', err?.message);
+      console.error(
+        "[onboarding-storage] onboarding_state ensureTable statement failed:",
+        err?.message,
+      );
     }
   }
 
@@ -158,7 +167,7 @@ export async function getUserByEmail(email: string): Promise<UserRow | null> {
   const db = getDb();
   const { rows } = await db.query(
     `SELECT * FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
-    [email]
+    [email],
   );
   return rows.length > 0 ? rows[0] : null;
 }
@@ -166,10 +175,9 @@ export async function getUserByEmail(email: string): Promise<UserRow | null> {
 export async function getUserById(userId: number): Promise<UserRow | null> {
   await ensureTables();
   const db = getDb();
-  const { rows } = await db.query(
-    `SELECT * FROM users WHERE id = $1 LIMIT 1`,
-    [userId]
-  );
+  const { rows } = await db.query(`SELECT * FROM users WHERE id = $1 LIMIT 1`, [
+    userId,
+  ]);
   return rows.length > 0 ? rows[0] : null;
 }
 
@@ -186,20 +194,24 @@ export async function createOrUpdateUser(params: {
      ON CONFLICT (email) DO UPDATE SET
        updated_at = NOW()
      RETURNING *`,
-    [params.email.toLowerCase(), params.onboarding_stage ?? 'pending', params.display_name ?? null]
+    [
+      params.email.toLowerCase(),
+      params.onboarding_stage ?? "pending",
+      params.display_name ?? null,
+    ],
   );
   return rows[0];
 }
 
 export async function updateUserStage(
   userId: number,
-  stage: OnboardingStage
+  stage: OnboardingStage,
 ): Promise<UserRow | null> {
   await ensureTables();
   const db = getDb();
   const { rows } = await db.query(
     `UPDATE users SET onboarding_stage = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
-    [stage, userId]
+    [stage, userId],
   );
   return rows.length > 0 ? rows[0] : null;
 }
@@ -210,25 +222,25 @@ export async function createMagicLinkToken(
   token: string,
   email: string,
   userId: number,
-  expiresAt: string
+  expiresAt: string,
 ): Promise<void> {
   await ensureTables();
   const db = getDb();
   await db.query(
     `INSERT INTO magic_link_tokens (token, email, user_id, expires_at)
      VALUES ($1, LOWER($2), $3, $4)`,
-    [token, email, userId, expiresAt]
+    [token, email, userId, expiresAt],
   );
 }
 
 export async function verifyMagicLinkToken(
-  token: string
+  token: string,
 ): Promise<{ email: string; userId: number } | null> {
   await ensureTables();
   const db = getDb();
   const { rows } = await db.query(
     `SELECT token, email, user_id, expires_at, used FROM magic_link_tokens WHERE token = $1 LIMIT 1`,
-    [token]
+    [token],
   );
 
   if (rows.length === 0) return null;
@@ -238,10 +250,9 @@ export async function verifyMagicLinkToken(
   if (new Date(row.expires_at) < new Date()) return null;
 
   // Mark as used
-  await db.query(
-    `UPDATE magic_link_tokens SET used = TRUE WHERE token = $1`,
-    [token]
-  );
+  await db.query(`UPDATE magic_link_tokens SET used = TRUE WHERE token = $1`, [
+    token,
+  ]);
 
   return { email: row.email, userId: row.user_id };
 }
@@ -249,20 +260,20 @@ export async function verifyMagicLinkToken(
 // ── Onboarding state operations ──────────────────────────────────────────────
 
 export async function getOnboardingState(
-  userId: number
+  userId: number,
 ): Promise<OnboardingStateRow | null> {
   await ensureTables();
   const db = getDb();
   const { rows } = await db.query(
     `SELECT * FROM onboarding_state WHERE user_id = $1 LIMIT 1`,
-    [userId]
+    [userId],
   );
   return rows.length > 0 ? rows[0] : null;
 }
 
 export async function updateOnboardingStage(
   userId: number,
-  stage: OnboardingStage
+  stage: OnboardingStage,
 ): Promise<OnboardingStateRow> {
   await ensureTables();
   const db = getDb();
@@ -272,7 +283,7 @@ export async function updateOnboardingStage(
      ON CONFLICT (user_id) DO UPDATE SET
        stage = EXCLUDED.stage
      RETURNING *`,
-    [userId, stage]
+    [userId, stage],
   );
   // Also update the users table
   await updateUserStage(userId, stage);
@@ -281,7 +292,7 @@ export async function updateOnboardingStage(
 
 export async function setIdentityMode(
   userId: number,
-  mode: 'new' | 'existing_connected'
+  mode: "new" | "existing_connected",
 ): Promise<void> {
   await ensureTables();
   const db = getDb();
@@ -295,12 +306,12 @@ export async function setIdentityMode(
          THEN 'identity_ready'
          ELSE onboarding_state.stage
        END`,
-    [userId, mode]
+    [userId, mode],
   );
   await db.query(
     `UPDATE users SET identity_mode = $1, onboarding_stage = 'identity_ready', updated_at = NOW()
      WHERE id = $2`,
-    [mode, userId]
+    [mode, userId],
   );
 }
 
@@ -310,13 +321,13 @@ export async function setProfileReady(
     display_name?: string;
     bio?: string;
     pfp_url?: string;
-  }
+  },
 ): Promise<OnboardingStateRow> {
   await ensureTables();
   const db = getDb();
 
   // Update users table
-  const updates: string[] = ['updated_at = NOW()'];
+  const updates: string[] = ["updated_at = NOW()"];
   const values: any[] = [];
   let paramIdx = 1;
 
@@ -335,8 +346,8 @@ export async function setProfileReady(
 
   values.push(userId);
   await db.query(
-    `UPDATE users SET ${updates.join(', ')} WHERE id = $${paramIdx}`,
-    values
+    `UPDATE users SET ${updates.join(", ")} WHERE id = $${paramIdx}`,
+    values,
   );
 
   // Update onboarding_state
@@ -351,24 +362,24 @@ export async function setProfileReady(
        END,
        profile_completed_at = COALESCE(onboarding_state.profile_completed_at, NOW())
      RETURNING *`,
-    [userId]
+    [userId],
   );
 
-  await updateUserStage(userId, 'profile_ready');
+  await updateUserStage(userId, "profile_ready");
   return rows[0];
 }
 
 export async function setDiscovered(
   userId: number,
   interests: string[],
-  follows: string[]
+  follows: string[],
 ): Promise<OnboardingStateRow> {
   await ensureTables();
   const db = getDb();
 
   await db.query(
     `UPDATE users SET selected_interests = $1, updated_at = NOW() WHERE id = $2`,
-    [interests, userId]
+    [interests, userId],
   );
 
   const { rows } = await db.query(
@@ -383,16 +394,16 @@ export async function setDiscovered(
        selected_interests = EXCLUDED.selected_interests,
        first_follow_at = COALESCE(onboarding_state.first_follow_at, NOW())
      RETURNING *`,
-    [userId, interests]
+    [userId, interests],
   );
 
-  await updateUserStage(userId, 'discovered');
+  await updateUserStage(userId, "discovered");
   return rows[0];
 }
 
 export async function setActivated(
   userId: number,
-  firstCastHash: string
+  firstCastHash: string,
 ): Promise<OnboardingStateRow> {
   await ensureTables();
   const db = getDb();
@@ -405,9 +416,9 @@ export async function setActivated(
        first_cast_at = COALESCE(onboarding_state.first_cast_at, NOW()),
        completed_at = COALESCE(onboarding_state.completed_at, NOW())
      RETURNING *`,
-    [userId]
+    [userId],
   );
 
-  await updateUserStage(userId, 'activated');
+  await updateUserStage(userId, "activated");
   return rows[0];
 }

@@ -63,21 +63,21 @@ export async function POST(req: NextRequest) {
     await client.query("SELECT pg_advisory_xact_lock($1)", [fid]);
     await client.query(`
       CREATE TABLE IF NOT EXISTS learning_reward_plans (
-        fid INTEGER PRIMARY KEY, plan JSONB NOT NULL,
+        fid BIGINT PRIMARY KEY, plan JSONB NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
     await client.query(`
       CREATE TABLE IF NOT EXISTS learning_reward_attempts (
-        fid INTEGER NOT NULL, module_id TEXT NOT NULL, quiz_key JSONB NOT NULL,
+        fid BIGINT NOT NULL, module_id TEXT NOT NULL, quiz_key JSONB NOT NULL,
         started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), completed_at TIMESTAMPTZ,
         PRIMARY KEY (fid, module_id)
       )
     `);
     await client.query(`
       CREATE TABLE IF NOT EXISTS hh2_reward_events (
-        fid INTEGER NOT NULL, module_id TEXT NOT NULL,
+        fid BIGINT NOT NULL, module_id TEXT NOT NULL,
         amount INTEGER NOT NULL CHECK (amount > 0),
         status TEXT NOT NULL DEFAULT 'earned' CHECK (status IN ('earned', 'pending', 'claimed')),
         wallet_address TEXT, claim_tx_hash TEXT,
@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
     `);
     await client.query(`
       CREATE TABLE IF NOT EXISTS hh2_claims (
-        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), fid INTEGER NOT NULL,
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), fid BIGINT NOT NULL,
         module_id TEXT NOT NULL, wallet_address TEXT NOT NULL, tx_hash TEXT NOT NULL,
         amount INTEGER NOT NULL, claimed_at TIMESTAMPTZ DEFAULT NOW(),
         UNIQUE(fid, module_id)

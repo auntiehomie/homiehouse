@@ -10,12 +10,12 @@
  * Self-initializes the agent_user_memory table on first use.
  */
 
-import { getDb } from '@/lib/db';
-import { llmChat } from '@/lib/llm';
+import { getDb } from "@/lib/db";
+import { llmChat } from "@/lib/llm";
 
 const CREATE_TABLE_SQL = `
   CREATE TABLE IF NOT EXISTS agent_user_memory (
-    fid              INTEGER PRIMARY KEY,
+    fid              BIGINT PRIMARY KEY,
     username         TEXT,
     mention_count    INTEGER      NOT NULL DEFAULT 0,
     profile_summary  TEXT,
@@ -24,7 +24,7 @@ const CREATE_TABLE_SQL = `
     updated_at       TIMESTAMPTZ  NOT NULL DEFAULT NOW()
   );
   CREATE TABLE IF NOT EXISTS agent_memory_optouts (
-    fid           INTEGER PRIMARY KEY,
+    fid           BIGINT PRIMARY KEY,
     opted_out_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 `;
@@ -52,7 +52,10 @@ export interface AgentUserMemory {
 export async function isMemoryOptedOut(fid: number): Promise<boolean> {
   try {
     await ensureTable();
-    const { rows } = await getDb().query('SELECT 1 FROM agent_memory_optouts WHERE fid = $1', [fid]);
+    const { rows } = await getDb().query(
+      "SELECT 1 FROM agent_memory_optouts WHERE fid = $1",
+      [fid],
+    );
     return rows.length > 0;
   } catch {
     // Fail closed: if we cannot check, do not learn.
@@ -67,10 +70,10 @@ export async function optedOutFids(fids: number[]): Promise<Set<number>> {
   try {
     await ensureTable();
     const { rows } = await getDb().query<{ fid: number }>(
-      'SELECT fid FROM agent_memory_optouts WHERE fid = ANY($1::int[])',
+      "SELECT fid FROM agent_memory_optouts WHERE fid = ANY($1::bigint[])",
       [unique],
     );
-    return new Set(rows.map(row => Number(row.fid)));
+    return new Set(rows.map((row) => Number(row.fid)));
   } catch {
     return new Set(unique);
   }
@@ -83,31 +86,43 @@ export async function optedOutFids(fids: number[]): Promise<Set<number>> {
 export async function forgetUser(fid: number): Promise<void> {
   await ensureTable();
   const db = getDb();
-  await db.query('INSERT INTO agent_memory_optouts (fid) VALUES ($1) ON CONFLICT (fid) DO NOTHING', [fid]);
-  await db.query('DELETE FROM agent_user_memory WHERE fid = $1', [fid]);
   await db.query(
-    `DELETE FROM agent_context_documents WHERE source_type = 'cast' AND metadata->>'fid' = $1`,
-    [String(fid)],
-  ).catch(() => { /* context table may not exist yet */ });
+    "INSERT INTO agent_memory_optouts (fid) VALUES ($1) ON CONFLICT (fid) DO NOTHING",
+    [fid],
+  );
+  await db.query("DELETE FROM agent_user_memory WHERE fid = $1", [fid]);
+  await db
+    .query(
+      `DELETE FROM agent_context_documents WHERE source_type = 'cast' AND metadata->>'fid' = $1`,
+      [String(fid)],
+    )
+    .catch(() => {
+      /* context table may not exist yet */
+    });
 }
 
 /** "@thehomie remember me": undo an opt-out. Memory starts fresh. */
 export async function allowMemory(fid: number): Promise<void> {
   await ensureTable();
-  await getDb().query('DELETE FROM agent_memory_optouts WHERE fid = $1', [fid]);
+  await getDb().query("DELETE FROM agent_memory_optouts WHERE fid = $1", [fid]);
 }
 
-export async function getUserMemory(fid: number): Promise<AgentUserMemory | null> {
+export async function getUserMemory(
+  fid: number,
+): Promise<AgentUserMemory | null> {
   try {
     await ensureTable();
     const db = getDb();
     const { rows } = await db.query<AgentUserMemory>(
       `SELECT * FROM agent_user_memory WHERE fid = $1`,
-      [fid]
+      [fid],
     );
     return rows[0] ?? null;
   } catch (err) {
-    console.warn('[agent-user-memory] getUserMemory failed:', (err as Error).message);
+    console.warn(
+      "[agent-user-memory] getUserMemory failed:",
+      (err as Error).message,
+    );
     return null;
   }
 }
@@ -117,7 +132,10 @@ export async function getUserMemory(fid: number): Promise<AgentUserMemory | null
  * last_seen, inserting a fresh row on first contact. Fails silently so a DB
  * hiccup never blocks the reply path.
  */
-export async function recordMention(fid: number, username?: string): Promise<void> {
+export async function recordMention(
+  fid: number,
+  username?: string,
+): Promise<void> {
   try {
     if (await isMemoryOptedOut(fid)) return;
     await ensureTable();
@@ -130,10 +148,13 @@ export async function recordMention(fid: number, username?: string): Promise<voi
          mention_count = agent_user_memory.mention_count + 1,
          last_seen = NOW(),
          updated_at = NOW()`,
-      [fid, username ?? null]
+      [fid, username ?? null],
     );
   } catch (err) {
-    console.warn('[agent-user-memory] recordMention failed:', (err as Error).message);
+    console.warn(
+      "[agent-user-memory] recordMention failed:",
+      (err as Error).message,
+    );
   }
 }
 
@@ -144,10 +165,13 @@ export async function recordMention(fid: number, username?: string): Promise<voi
  */
 export async function buildUserMemoryContext(fid: number): Promise<string> {
   const memory = await getUserMemory(fid);
-  if (!memory?.profile_summary) return '';
+  if (!memory?.profile_summary) return "";
 
-  const times = memory.mention_count === 1 ? 'once before' : `${memory.mention_count} times before`;
-  return `\nWhat you remember about @${memory.username || 'this person'} (talked to them ${times}): ${memory.profile_summary}`;
+  const times =
+    memory.mention_count === 1
+      ? "once before"
+      : `${memory.mention_count} times before`;
+  return `\nWhat you remember about @${memory.username || "this person"} (talked to them ${times}): ${memory.profile_summary}`;
 }
 
 const LEARN_SYSTEM = `You maintain a short rolling memory of ONE specific person on Farcaster that an agent talks to.
@@ -171,13 +195,14 @@ export async function learnFromInteraction(params: {
   try {
     if (await isMemoryOptedOut(params.fid)) return;
     const existing = await getUserMemory(params.fid);
-    const previous = existing?.profile_summary || '(none yet — this is the first interaction)';
+    const previous =
+      existing?.profile_summary || "(none yet — this is the first interaction)";
 
     const { message } = await llmChat({
       messages: [
-        { role: 'system', content: LEARN_SYSTEM },
+        { role: "system", content: LEARN_SYSTEM },
         {
-          role: 'user',
+          role: "user",
           content: `Previous summary: ${previous}\n\nTheir latest message: "${params.userMessage.slice(0, 400)}"\nAgent's reply: "${params.agentReply.slice(0, 300)}"\n\nWrite the updated summary.`,
         },
       ],
@@ -185,16 +210,19 @@ export async function learnFromInteraction(params: {
       temperature: 0.3,
     });
 
-    const summary = (message.content || '').trim().slice(0, 600);
+    const summary = (message.content || "").trim().slice(0, 600);
     if (!summary) return;
 
     await ensureTable();
     const db = getDb();
     await db.query(
       `UPDATE agent_user_memory SET profile_summary = $1, updated_at = NOW() WHERE fid = $2`,
-      [summary, params.fid]
+      [summary, params.fid],
     );
   } catch (err) {
-    console.warn('[agent-user-memory] learnFromInteraction failed:', (err as Error).message);
+    console.warn(
+      "[agent-user-memory] learnFromInteraction failed:",
+      (err as Error).message,
+    );
   }
 }
