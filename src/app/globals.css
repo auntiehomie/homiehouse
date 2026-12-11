@@ -1338,3 +1338,18 @@ nav a:not(.no-underline):hover { color: var(--accent); }
   text-decoration: none;
   touch-action: manipulation;
 }
+.hh-mobile-wallet-help { padding-right: 44px; }
+.hh-mobile-wallet-help-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-on-dark, rgba(255,255,255,0.7));
+  font-size: 22px;
+  line-height: 1;
+  touch-action: manipulation;
+}
