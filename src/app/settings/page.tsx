@@ -21,7 +21,12 @@ import {
   pickDisplayName,
   saveDisplayName,
 } from "@/lib/display-name";
-import { MAX_DISPLAY_NAME_BYTES } from "@/lib/profile-publish";
+import {
+  MAX_BIO_BYTES,
+  MAX_DISPLAY_NAME_BYTES,
+  publishBio,
+} from "@/lib/profile-publish";
+import { getStoredSignerKey } from "@/lib/client-auth";
 import { changeProfilePicture } from "@/lib/profile-picture";
 
 // ── Theme data ────────────────────────────────────────────────────────────────
@@ -679,11 +684,183 @@ interface FarcasterProfile {
   username?: string;
   displayName?: string;
   pfpUrl?: string;
+  bio?: string;
 }
 
-function ProfilePictureEditor({ profile, onProfileUpdate }: { profile: FarcasterProfile & { fid: number }; onProfileUpdate: (p: FarcasterProfile) => void }) {
+function BioEditor({
+  profile,
+  onProfileUpdate,
+}: {
+  profile: FarcasterProfile & { fid: number };
+  onProfileUpdate: (p: FarcasterProfile) => void;
+}) {
+  const current = profile.bio ?? "";
+  const [bio, setBio] = useState(current);
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "error">(
+    "idle",
+  );
+  const [message, setMessage] = useState("");
+  const bytes = new TextEncoder().encode(bio.trim()).length;
+  const tooLong = bytes > MAX_BIO_BYTES;
+  const canSave =
+    !tooLong && state !== "saving" && bio.trim() !== current.trim();
+
+  async function save() {
+    if (!canSave) return;
+    const signerKey = getStoredSignerKey();
+    if (!signerKey) {
+      setState("error");
+      setMessage("Set up posting access on this device first.");
+      return;
+    }
+    setState("saving");
+    setMessage("");
+    const result = await publishBio(profile.fid, bio, signerKey);
+    if (!result.ok) {
+      setState("error");
+      setMessage(result.error);
+      return;
+    }
+    const value = bio.trim();
+    try {
+      const raw = localStorage.getItem("hh_profile");
+      const stored = raw ? JSON.parse(raw) : null;
+      if (stored && Number(stored.fid) === profile.fid) {
+        localStorage.setItem(
+          "hh_profile",
+          JSON.stringify({ ...stored, bio: value }),
+        );
+        window.dispatchEvent(new Event("hh:profile:updated"));
+      }
+    } catch {
+      /* ignore */
+    }
+    onProfileUpdate({ ...profile, bio: value });
+    setState("saved");
+  }
+
+  return (
+    <div
+      style={{
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
+        borderRadius: 12,
+        padding: "14px 16px",
+        marginBottom: 16,
+      }}
+    >
+      <label
+        htmlFor="profile-bio"
+        style={{
+          display: "block",
+          fontSize: 13,
+          fontWeight: 600,
+          color: "var(--text-on-dark)",
+          marginBottom: 4,
+        }}
+      >
+        Bio
+      </label>
+      <div
+        style={{
+          fontSize: 12,
+          color: "var(--muted-on-dark)",
+          marginBottom: 10,
+          lineHeight: 1.5,
+        }}
+      >
+        A short blurb shown on your profile. Published to Hypersnap.
+      </div>
+      <textarea
+        id="profile-bio"
+        value={bio}
+        rows={3}
+        onChange={(e) => {
+          setBio(e.target.value);
+          if (state !== "saving") setState("idle");
+        }}
+        placeholder="Say a little about yourself"
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          padding: "9px 12px",
+          borderRadius: 8,
+          fontSize: 14,
+          lineHeight: 1.45,
+          background: "var(--bg-dark)",
+          border: "1px solid var(--border)",
+          color: "var(--text-on-dark)",
+          outline: "none",
+          resize: "vertical",
+          fontFamily: "inherit",
+        }}
+      />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          marginTop: 8,
+        }}
+      >
+        <span
+          style={{
+            fontSize: 12,
+            color: tooLong ? "#ef4444" : "var(--muted-on-dark)",
+          }}
+        >
+          {bytes}/{MAX_BIO_BYTES}
+        </span>
+        <button
+          onClick={() => void save()}
+          disabled={!canSave}
+          style={{
+            padding: "9px 16px",
+            borderRadius: 8,
+            background: "var(--accent)",
+            color: "#fff",
+            border: "none",
+            fontWeight: 600,
+            fontSize: 13,
+            cursor: canSave ? "pointer" : "default",
+            opacity: canSave ? 1 : 0.6,
+          }}
+        >
+          {state === "saving" ? "Saving…" : "Save"}
+        </button>
+      </div>
+      {state === "saved" && (
+        <div
+          role="status"
+          style={{ fontSize: 12, color: "#22c55e", marginTop: 8 }}
+        >
+          Published. Other people will see it within a couple of minutes.
+        </div>
+      )}
+      {state === "error" && (
+        <div
+          role="alert"
+          style={{ fontSize: 12, color: "#ef4444", marginTop: 8 }}
+        >
+          {message}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProfilePictureEditor({
+  profile,
+  onProfileUpdate,
+}: {
+  profile: FarcasterProfile & { fid: number };
+  onProfileUpdate: (p: FarcasterProfile) => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [state, setState] = useState<"idle" | "working" | "saved" | "error">("idle");
+  const [state, setState] = useState<"idle" | "working" | "saved" | "error">(
+    "idle",
+  );
   const [message, setMessage] = useState("");
 
   async function onFile(file: File | undefined) {
@@ -702,35 +879,100 @@ function ProfilePictureEditor({ profile, onProfileUpdate }: { profile: Farcaster
   }
 
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 12, padding: "14px 16px", marginBottom: 16 }}>
-      <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-on-dark)", marginBottom: 4 }}>Profile picture</div>
-      <div style={{ fontSize: 12, color: "var(--muted-on-dark)", marginBottom: 12, lineHeight: 1.5 }}>
-        Cropped to a square and published to Hypersnap, so every app shows the same picture.
+    <div
+      style={{
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
+        borderRadius: 12,
+        padding: "14px 16px",
+        marginBottom: 16,
+      }}
+    >
+      <div
+        style={{
+          fontSize: 13,
+          fontWeight: 600,
+          color: "var(--text-on-dark)",
+          marginBottom: 4,
+        }}
+      >
+        Profile picture
+      </div>
+      <div
+        style={{
+          fontSize: 12,
+          color: "var(--muted-on-dark)",
+          marginBottom: 12,
+          lineHeight: 1.5,
+        }}
+      >
+        Cropped to a square and published to Hypersnap, so every app shows the
+        same picture.
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        { }
+        {}
         <img
           src={profile.pfpUrl || "/default-avatar.png"}
           alt=""
           width={64}
           height={64}
-          style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", flexShrink: 0, background: "var(--bg-dark)" }}
-          onError={(e) => { (e.currentTarget as HTMLImageElement).src = "/default-avatar.png"; }}
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: "50%",
+            objectFit: "cover",
+            flexShrink: 0,
+            background: "var(--bg-dark)",
+          }}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = "/default-avatar.png";
+          }}
         />
-        <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(e) => void onFile(e.target.files?.[0])}
+        />
         <button
           onClick={() => inputRef.current?.click()}
           disabled={state === "working"}
           style={{
-            padding: "9px 16px", borderRadius: 8, background: "var(--accent)", color: "#fff", border: "none",
-            fontWeight: 600, fontSize: 13, cursor: state === "working" ? "wait" : "pointer", opacity: state === "working" ? 0.6 : 1,
+            padding: "9px 16px",
+            borderRadius: 8,
+            background: "var(--accent)",
+            color: "#fff",
+            border: "none",
+            fontWeight: 600,
+            fontSize: 13,
+            cursor: state === "working" ? "wait" : "pointer",
+            opacity: state === "working" ? 0.6 : 1,
           }}
         >
-          {state === "working" ? "Uploading…" : profile.pfpUrl ? "Change picture" : "Add picture"}
+          {state === "working"
+            ? "Uploading…"
+            : profile.pfpUrl
+              ? "Change picture"
+              : "Add picture"}
         </button>
       </div>
-      {state === "saved" && <div role="status" style={{ fontSize: 12, color: "#22c55e", marginTop: 8 }}>Published. Other people will see it within a couple of minutes.</div>}
-      {state === "error" && <div role="alert" style={{ fontSize: 12, color: "#ef4444", marginTop: 8 }}>{message}</div>}
+      {state === "saved" && (
+        <div
+          role="status"
+          style={{ fontSize: 12, color: "#22c55e", marginTop: 8 }}
+        >
+          Published. Other people will see it within a couple of minutes.
+        </div>
+      )}
+      {state === "error" && (
+        <div
+          role="alert"
+          style={{ fontSize: 12, color: "#ef4444", marginTop: 8 }}
+        >
+          {message}
+        </div>
+      )}
     </div>
   );
 }
@@ -887,7 +1129,7 @@ function AccountPanel({
   onProfileUpdate: (p: FarcasterProfile) => void;
   hideTitle?: boolean;
 }) {
-  const { signOut: fcSignOut, isAuthenticated } = useFarcasterAuth();
+  const { isAuthenticated } = useFarcasterAuth();
   const [fidInput, setFidInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -944,93 +1186,9 @@ function AccountPanel({
             color: "var(--text-on-dark)",
           }}
         >
-          Social Account
+          Edit profile
         </div>
       )}
-
-      {/* ── Wallet-authenticated Hypersnap session ── */}
-      <div
-        style={{
-          background: "var(--surface)",
-          border: "1px solid var(--border)",
-          borderRadius: 12,
-          padding: "14px 16px",
-          marginBottom: 14,
-        }}
-      >
-        <div
-          style={{
-            fontSize: 13,
-            fontWeight: 600,
-            color: "var(--text-on-dark)",
-            marginBottom: 4,
-          }}
-        >
-          Hypersnap wallet session
-        </div>
-        <div
-          style={{
-            fontSize: 12,
-            color: "var(--muted-on-dark)",
-            marginBottom: 12,
-            lineHeight: 1.5,
-          }}
-        >
-          Sign in by proving control of a wallet linked to your FID. Profile
-          import below is read-only; posting requires a separate custody-wallet
-          signature.
-        </div>
-
-        {profile?.fid && isAuthenticated && (
-          <div
-            style={{
-              fontSize: 12,
-              color: "#22c55e",
-              marginBottom: 10,
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-            }}
-          >
-            <span
-              style={{
-                width: 8,
-                height: 8,
-                borderRadius: "50%",
-                background: "#22c55e",
-                flexShrink: 0,
-                display: "inline-block",
-              }}
-            />
-            Wallet session active
-          </div>
-        )}
-
-        {profile?.fid && !isAuthenticated && (
-          <div style={{ fontSize: 12, color: "#eab308", marginBottom: 10 }}>
-            No wallet session is active. Profile import alone does not authorize
-            account access or writes.
-          </div>
-        )}
-        {profile?.fid && (
-          <button
-            onClick={fcSignOut}
-            style={{
-              marginTop: 10,
-              padding: "7px 14px",
-              borderRadius: 8,
-              background: "rgba(239,68,68,0.12)",
-              color: "#ef4444",
-              border: "1px solid rgba(239,68,68,0.25)",
-              fontWeight: 600,
-              fontSize: 12,
-              cursor: "pointer",
-            }}
-          >
-            Sign Out
-          </button>
-        )}
-      </div>
 
       {/* Current profile card */}
       {profile?.fid ? (
@@ -1127,6 +1285,10 @@ function AccountPanel({
             onProfileUpdate={onProfileUpdate}
           />
           <DisplayNameEditor
+            profile={{ ...profile, fid: profile.fid }}
+            onProfileUpdate={onProfileUpdate}
+          />
+          <BioEditor
             profile={{ ...profile, fid: profile.fid }}
             onProfileUpdate={onProfileUpdate}
           />
@@ -1727,7 +1889,8 @@ export default function SettingsPage() {
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   // Deep link from the profile page's "Edit profile" button: /settings?panel=account
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("panel") === "account") setActivePanel("account");
+    if (new URLSearchParams(window.location.search).get("panel") === "account")
+      setActivePanel("account");
   }, []);
   const [profile, setProfile] = useState<FarcasterProfile | null>(null);
   const [resetConfirm, setResetConfirm] = useState(false);
@@ -1883,7 +2046,7 @@ export default function SettingsPage() {
   );
 
   const panelTitles: Record<NonNullable<ActivePanel>, string> = {
-    account: "Social Account",
+    account: "Edit profile",
     themes: "Choose Theme",
     notifications: "Push Notifications",
     wallet: "Wallet",
