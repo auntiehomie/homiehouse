@@ -7,18 +7,18 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect, useCallback } from "react";
 import { useFarcasterUser } from "@/hooks/useFarcasterUser";
 import { ChannelSidebar } from "./ChannelStrip";
-import NotificationBadge from "./NotificationBadge";
 import HHLogo from "./HHLogo";
 import ProfileSummary from "./ProfileSummary";
 import SignOutButton from "./SignOutButton";
 import AppIcon from "./AppIcon";
+import NavSections from "./NavSections";
+import {
+  QUICK_NAV_ITEMS,
+  isNavItemActive,
+  type NavItem,
+} from "@/config/navigation";
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
-
-const FeedIcon = <AppIcon name="feed" className="w-5 h-5" />;
-const LearnIcon = <AppIcon name="learn" className="w-5 h-5" />;
-const AppsIcon = <AppIcon name="apps" className="w-5 h-5" />;
-const CastIcon = <AppIcon name="cast" className="w-5 h-5" />;
 
 const HamburgerIcon = (
   <svg
@@ -51,88 +51,6 @@ const CloseIcon = (
     />
   </svg>
 );
-
-// ── Full nav items (same as SidebarNav) ────────────────────────────────────────
-
-const NAV_ITEMS = [
-  { href: "/feed", label: "Feed", exact: true, icon: FeedIcon },
-  {
-    href: "/clips",
-    label: "Clips",
-    icon: <AppIcon name="clips" className="w-5 h-5" />,
-  },
-  {
-    href: "/channels",
-    label: "Channels",
-    icon: <AppIcon name="channels" className="w-5 h-5" />,
-  },
-  {
-    href: "/messages",
-    label: "Messages",
-    icon: <AppIcon name="messages" className="w-5 h-5" />,
-  },
-  { href: "/learn", label: "Learn", icon: LearnIcon },
-  { href: "/apps", label: "Apps", icon: AppsIcon },
-  {
-    href: "/community",
-    label: "Community",
-    icon: <AppIcon name="community" className="w-5 h-5" />,
-  },
-  {
-    href: "/hh2",
-    label: "HH2 Token",
-    icon: <AppIcon name="token" className="w-5 h-5" />,
-  },
-  {
-    href: "/wallet",
-    label: "Wallet",
-    icon: <AppIcon name="wallet" className="w-5 h-5" />,
-  },
-  {
-    href: "/notes",
-    label: "Knowledge",
-    icon: <AppIcon name="knowledge" className="w-5 h-5" />,
-  },
-  { href: "/compose", label: "Cast", icon: CastIcon },
-  {
-    href: "/notifications",
-    label: "Alerts",
-    icon: <NotificationBadge className="w-5 h-5" />,
-  },
-  {
-    href: "/ask-homie",
-    label: "Ask Homie",
-    icon: <AppIcon name="ask" className="w-5 h-5" />,
-  },
-  {
-    href: "/shop",
-    label: "Shop",
-    icon: <AppIcon name="shop" className="w-5 h-5" />,
-  },
-  {
-    href: "/pfp-studio",
-    label: "Studio",
-    icon: <AppIcon name="studio" className="w-5 h-5" />,
-  },
-  {
-    href: "/pro",
-    label: "Pro",
-    icon: <AppIcon name="pro" className="w-5 h-5" />,
-  },
-  {
-    href: "/settings",
-    label: "Settings",
-    icon: <AppIcon name="settings" className="w-5 h-5" />,
-  },
-];
-
-// ── Quick-access items (top bar) ───────────────────────────────────────────────
-
-const QUICK_ITEMS = [
-  { href: "/feed", label: "Feed", exact: true, icon: FeedIcon },
-  { href: "/compose", label: "Cast", icon: CastIcon },
-  { href: "/learn", label: "Learn", icon: LearnIcon },
-];
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -178,11 +96,22 @@ export default function MobileNav() {
   }, [drawerOpen]);
 
   const isActive = useCallback(
-    (path: string, exact?: boolean) => {
-      if (exact) return pathname === path;
-      return pathname === path || pathname.startsWith(path + "/");
-    },
+    (item: NavItem) => isNavItemActive(pathname, item),
     [pathname],
+  );
+
+  // On a profile, the drawer's Cast item becomes "Mention @user".
+  const transformDrawerItem = useCallback(
+    (item: NavItem) => {
+      if (profileUser && item.href === "/compose") {
+        return {
+          href: `/compose?text=${encodeURIComponent("@" + profileUser + " ")}`,
+          label: "Mention",
+        };
+      }
+      return { href: item.href, label: item.label };
+    },
+    [profileUser],
   );
 
   if (!mounted || !isAuthenticated) return null;
@@ -263,8 +192,8 @@ export default function MobileNav() {
               justifyContent: "center",
             }}
           >
-            {QUICK_ITEMS.map((item) => {
-              const active = isActive(item.href, item.exact);
+            {QUICK_NAV_ITEMS.map((item) => {
+              const active = isActive(item);
               // Returning from cast detail uses FeedList's saved anchor, so
               // don't let Next's default top-scroll override that restoration.
               return (
@@ -303,7 +232,9 @@ export default function MobileNav() {
                       alignItems: "center",
                     }}
                   >
-                    {item.icon}
+                    {item.icon !== "alerts" && (
+                      <AppIcon name={item.icon} className="w-5 h-5" />
+                    )}
                     {item.href === "/learn" && !hasLearnPlan && !active && (
                       <span
                         className="learn-pulse-dot"
@@ -421,78 +352,11 @@ export default function MobileNav() {
 
             {/* Drawer body — full nav */}
             <div style={{ flex: 1, overflowY: "auto", padding: "16px 12px" }}>
-              <nav
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 2,
-                  marginBottom: 20,
-                }}
-              >
-                {NAV_ITEMS.map((item) => {
-                  const active = isActive(item.href, item.exact);
-                  // If on /profile and it's the Cast item, show Mention variant
-                  const isCast = item.href === "/compose";
-                  const href =
-                    profileUser && isCast
-                      ? `/compose?text=${encodeURIComponent("@" + profileUser + " ")}`
-                      : item.href;
-                  const label = profileUser && isCast ? "Mention" : item.label;
-                  return (
-                    <Link
-                      key={item.href}
-                      data-feed-navigation={
-                        item.href === "/feed" ? "true" : undefined
-                      }
-                      href={href}
-                      onClick={() => setDrawerOpen(false)}
-                      scroll={
-                        item.href === "/feed" && pathname.startsWith("/cast/")
-                          ? false
-                          : undefined
-                      }
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 12,
-                        padding: "11px 12px",
-                        borderRadius: 10,
-                        textDecoration: "none",
-                        fontWeight: active ? 600 : 400,
-                        fontSize: 15,
-                        color: active
-                          ? "var(--accent)"
-                          : "var(--muted-on-dark)",
-                        background: active
-                          ? "var(--accent-soft)"
-                          : "transparent",
-                        transition: "background 0.15s, color 0.15s",
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!active)
-                          (e.currentTarget as HTMLElement).style.background =
-                            "var(--surface-subtle)";
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!active)
-                          (e.currentTarget as HTMLElement).style.background =
-                            "transparent";
-                      }}
-                    >
-                      <span
-                        style={{
-                          flexShrink: 0,
-                          display: "flex",
-                          alignItems: "center",
-                        }}
-                      >
-                        {item.icon}
-                      </span>
-                      <span>{label}</span>
-                    </Link>
-                  );
-                })}
-              </nav>
+              <NavSections
+                itemPadding="11px 12px"
+                transformItem={transformDrawerItem}
+                onNavigate={() => setDrawerOpen(false)}
+              />
 
               <GettingStartedButton onOpen={() => setDrawerOpen(false)} />
 
