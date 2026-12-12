@@ -82,7 +82,7 @@ const PILLARS = [
       </svg>
     ),
     title: "Keep: notes and drafts that stay yours",
-    desc: "Collect ideas, lessons and drafts in one place. We are building end-to-end encryption so your private notes can only be read by you.",
+    desc: "Collect ideas and lessons in one place. Turn on your private vault and your notes are end-to-end encrypted: only you can read them, on all your devices.",
     color: "#f59e0b",
     bg: "rgba(245,158,11,0.08)",
     border: "rgba(245,158,11,0.2)",
