@@ -151,7 +151,7 @@ export default function ChannelDirectoryClient() {
       </header>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 pb-24 lg:pb-8 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,680px)] gap-6">
-        <aside className="hidden lg:block">
+        <aside className="hidden lg:block hh-desktop-sidebar">
           <SidebarNav />
         </aside>
         <main className="min-w-0">
