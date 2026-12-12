@@ -46,8 +46,8 @@ We are still bringing people over from Farcaster. HomieHouse needs a guided path
 
 ## Roadmap (build order)
 
-1. **Learning-first home and navigation** _(this PR)_. Landing page rewritten for digital-first business owners; signed-in home leads with the learning path; navigation grouped into Grow / Keep / Share, with money and power-user features under "More".
-2. **Encrypted vault for notes and drafts.** Client-side encryption (AES-GCM) with a key wrapped by a passkey (WebAuthn PRF where supported) and a printable recovery kit; ciphertext stored in Postgres or QStorage; migration for existing plaintext notes; the AI only gets notes the user explicitly shares.
+1. **Learning-first home and navigation** _(done, #567)_. Landing page rewritten for digital-first business owners; signed-in home leads with the learning path; navigation grouped into Grow / Keep / Share, with money and power-user features under "More".
+2. **Encrypted vault for notes** _(notes done, see `docs/ENCRYPTED_VAULT.md`; drafts next)_. Client-side encryption (AES-GCM) with a key wrapped by a passkey (WebAuthn PRF where supported) and a printable recovery kit; ciphertext stored in Postgres or QStorage; migration for existing plaintext notes; the AI only gets notes the user explicitly shares.
 3. **Wallet-first onboarding course.** First-run flow: wallet basics lesson → connect or create a wallet → set up recovery → first cast. Ties into the embedded-wallet spike in `docs/EMBEDDED_EVM_WALLET.md`.
 4. **Farcaster export course.** Step-by-step migration lesson (see above).
 5. **Digital-first business track.** Courses for Instagram-first business owners: knowledge management (a second brain), turning followers into a community, the creator economy on decentralized social, moving an audience to Hypersnap, AI as a business assistant. Starts from the existing `creator-first-100-fans` module.

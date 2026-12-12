@@ -104,6 +104,20 @@ export const USER_DATA: UserDataTable[] = [
     disposition: "delete",
   },
   {
+    table: "vault_keys",
+    where: "fid = $1",
+    label:
+      "Encrypted vault keys (locked copies only your passkey or recovery code can open)",
+    disposition: "delete",
+  },
+  {
+    table: "vault_items",
+    where: "fid = $1",
+    label:
+      "Encrypted notes and drafts (ciphertext; HomieHouse cannot read them)",
+    disposition: "delete",
+  },
+  {
     table: "muted_accounts",
     where: "user_fid = $1",
     label: "Muted accounts",
