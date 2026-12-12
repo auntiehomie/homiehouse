@@ -928,7 +928,7 @@ export default function NotesPage() {
       <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
         {/* Sidebar — desktop only */}
         <aside
-          className="hidden lg:block shrink-0"
+          className="hidden lg:block shrink-0 hh-desktop-sidebar"
           style={{
             width: 220,
             borderRight: "1px solid var(--border)",

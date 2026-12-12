@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 interface Props {
   size?: number;
@@ -15,20 +15,23 @@ export default function HHLogo({ size = 36 }: Props) {
         width: size,
         height: size,
         borderRadius: radius,
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         fontWeight: 800,
         fontSize,
-        color: '#ffffff',
+        color: "var(--text-on-dark, #ffffff)",
         flexShrink: 0,
-        letterSpacing: '-0.5px',
-        userSelect: 'none',
+        letterSpacing: "-0.5px",
+        userSelect: "none",
       }}
     >
-      H<sup style={{ fontSize: supSize, lineHeight: 1, verticalAlign: 'super' }}>2</sup>
+      H
+      <sup style={{ fontSize: supSize, lineHeight: 1, verticalAlign: "super" }}>
+        2
+      </sup>
     </div>
   );
 }

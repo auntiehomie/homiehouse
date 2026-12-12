@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import AppIcon, { type AppIconName } from "@/components/AppIcon";
 import { useFarcasterAuth } from "@/lib/farcaster-auth";
 
 interface LearningPlan {
@@ -25,6 +26,26 @@ const cardStyle: React.CSSProperties = {
   textDecoration: "none",
   color: "inherit",
 };
+
+function CardIcon({ name, color }: { name: AppIconName; color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 42,
+        height: 42,
+        borderRadius: 12,
+        color,
+        background: `color-mix(in srgb, ${color} 16%, transparent)`,
+      }}
+    >
+      <AppIcon name={name} className="w-5 h-5" />
+    </span>
+  );
+}
 
 export default function AuthenticatedHome() {
   const { fid, displayName, username } = useFarcasterAuth();
@@ -67,9 +88,9 @@ export default function AuthenticatedHome() {
   const pathHref = modules.length ? "/learn?tab=plan" : "/learn?tab=catalog";
 
   return (
-    <AppShell>
+    <AppShell rail>
       <main
-        style={{ maxWidth: 1040, margin: "0 auto", padding: "12px 16px 44px" }}
+        style={{ maxWidth: 1040, margin: "0 auto", padding: "12px 0 44px" }}
       >
         <header style={{ margin: "10px 0 28px" }}>
           <p
@@ -109,15 +130,17 @@ export default function AuthenticatedHome() {
 
         <section
           aria-label="Your HomieHouse destinations"
+          className="hh-stagger"
           style={{
             display: "grid",
             gridTemplateColumns:
-              "repeat(auto-fit, minmax(min(100%, 270px), 1fr))",
+              "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
             gap: 16,
           }}
         >
           <Link
             href={pathHref}
+            className="hh-lift"
             style={{
               ...cardStyle,
               gridColumn: "1 / -1",
@@ -126,9 +149,7 @@ export default function AuthenticatedHome() {
                 "linear-gradient(145deg, rgba(190,44,48,.22), var(--surface) 75%)",
             }}
           >
-            <span aria-hidden="true" style={{ fontSize: 28 }}>
-              📚
-            </span>
+            <CardIcon name="learn" color="#f87171" />
             <h2
               style={{
                 margin: "16px 0 6px",
@@ -178,6 +199,7 @@ export default function AuthenticatedHome() {
                       borderRadius: 99,
                       background: "var(--accent)",
                     }}
+                    className="hh-progress-fill"
                   />
                 </div>
                 <span
@@ -217,15 +239,14 @@ export default function AuthenticatedHome() {
 
           <Link
             href="/notes"
+            className="hh-lift"
             style={{
               ...cardStyle,
               background:
                 "linear-gradient(145deg, rgba(52,211,153,.14), var(--surface) 75%)",
             }}
           >
-            <span aria-hidden="true" style={{ fontSize: 28 }}>
-              🗂️
-            </span>
+            <CardIcon name="knowledge" color="#34d399" />
             <h2
               style={{
                 margin: "16px 0 6px",
@@ -258,15 +279,14 @@ export default function AuthenticatedHome() {
 
           <Link
             href="/feed"
+            className="hh-lift"
             style={{
               ...cardStyle,
               background:
                 "linear-gradient(145deg, rgba(251,191,36,.14), var(--surface) 75%)",
             }}
           >
-            <span aria-hidden="true" style={{ fontSize: 28 }}>
-              📰
-            </span>
+            <CardIcon name="feed" color="#fbbf24" />
             <h2
               style={{
                 margin: "16px 0 6px",
@@ -299,15 +319,14 @@ export default function AuthenticatedHome() {
 
           <Link
             href="/ask-homie"
+            className="hh-lift"
             style={{
               ...cardStyle,
               background:
                 "linear-gradient(145deg, rgba(99,102,241,.18), var(--surface) 75%)",
             }}
           >
-            <span aria-hidden="true" style={{ fontSize: 28 }}>
-              🤖
-            </span>
+            <CardIcon name="ask" color="#818cf8" />
             <h2
               style={{
                 margin: "16px 0 6px",

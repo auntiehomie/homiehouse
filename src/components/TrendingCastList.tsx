@@ -48,7 +48,7 @@ export default function TrendingCastList({
   excludeHash?: string;
   title?: string;
   /** Analytics label for where the list is shown. */
-  surface: 'home' | 'cast';
+  surface: 'home' | 'cast' | 'rail';
   showFeedLink?: boolean;
 }) {
   const [casts, setCasts] = useState<TrendingCast[] | null>(null);
@@ -87,7 +87,7 @@ export default function TrendingCastList({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                     {author.pfp_url
-                      // eslint-disable-next-line @next/next/no-img-element
+                       
                       ? <img src={author.pfp_url} alt="" width={28} height={28} loading="lazy" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
                       : <div aria-hidden="true" style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', flexShrink: 0 }} />}
                     <div style={{ minWidth: 0 }}>

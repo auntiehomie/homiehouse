@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useFarcasterAuth } from "@/lib/farcaster-auth";
 import FeedTrendingTabs from "@/components/FeedTrendingTabs";
 import SidebarNav from "@/components/SidebarNav";
+import DesktopRail from "@/components/DesktopRail";
 // LearningHeroCard removed — feed page is pure Farcaster feed only.
 // The home page (AuthenticatedHome) serves as the learning hub home base.
 import SignInButton from "@/components/SignInButton";
@@ -177,7 +178,7 @@ export default function FeedClient() {
       <main className="max-w-7xl mx-auto px-3 sm:px-6 pb-24">
         <div className="flex gap-6 items-start">
           <aside
-            className="hidden lg:block shrink-0"
+            className="hidden lg:block shrink-0 hh-desktop-sidebar"
             style={{
               width: 220,
               position: "sticky",
@@ -187,7 +188,7 @@ export default function FeedClient() {
               scrollbarWidth: "none",
             }}
           >
-            <SidebarNav />
+            <SidebarNav showBrand={false} />
           </aside>
           <div className="flex-1 min-w-0 hh-feed-column">
             <section
@@ -279,6 +280,7 @@ export default function FeedClient() {
               <FeedTrendingTabs key="guest" defaultFeedScope="global" />
             )}
           </div>
+          <DesktopRail showFeedLink={false} top={72} />
         </div>
       </main>
     </div>
