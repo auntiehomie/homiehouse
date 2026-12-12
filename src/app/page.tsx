@@ -1,29 +1,29 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import HomeClient from '@/app/_page-clients/HomeClient';
-import SentryErrorBoundary from '@/components/SentryErrorBoundary';
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import HomeClient from "@/app/_page-clients/HomeClient";
+import SentryErrorBoundary from "@/components/SentryErrorBoundary";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://homiehouse.lol';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.lol";
 
 export const metadata: Metadata = {
-  title: 'HomieHouse — Learn, cast, and connect',
+  title: "HomieHouse — Learn, keep, and share in the digital-first world",
   description:
-    'Turn conversations into personalized lessons, plain English answers, and ideas you can build with.',
+    "Your cozy corner of the internet: learn to grow online, keep your notes yours, and share what you grow on Hypersnap.",
   alternates: { canonical: BASE_URL },
   openGraph: {
-    type: 'website',
-    title: 'HomieHouse — Learn, cast, and connect',
+    type: "website",
+    title: "HomieHouse — Learn, keep, and share in the digital-first world",
     description:
-      'Turn conversations into personalized lessons, plain English answers, and ideas you can build with.',
+      "Your cozy corner of the internet: learn to grow online, keep your notes yours, and share what you grow on Hypersnap.",
     url: BASE_URL,
-    siteName: 'HomieHouse',
+    siteName: "HomieHouse",
     images: [{ url: `${BASE_URL}/api/og`, width: 1200, height: 630 }],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'HomieHouse — Learn, cast, and connect',
+    card: "summary_large_image",
+    title: "HomieHouse — Learn, keep, and share in the digital-first world",
     description:
-      'Turn conversations into personalized lessons, plain English answers, and ideas you can build with.',
+      "Your cozy corner of the internet: learn to grow online, keep your notes yours, and share what you grow on Hypersnap.",
     images: [`${BASE_URL}/api/og`],
   },
 };
