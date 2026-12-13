@@ -16,6 +16,8 @@ import {
  * The encrypted vault: wrapped keys and ciphertext only.
  *
  * GET    → { vault: { vaultId, wrappers, createdAt } | null, items }
+ *          ?since=ISO   only items changed after that time
+ *          ?kind=note|draft   only items of that kind (compose reads drafts only)
  * POST   { vaultId, wrappers }  → create (409 if one exists)
  * PATCH  { vaultId, wrappers }  → replace wrappers, e.g. add a passkey
  * DELETE { confirm }            → erase the vault and every item
@@ -54,10 +56,14 @@ export async function GET(req: NextRequest) {
     if (tooMany) return tooMany;
     const vault = await getVault(fid);
     const since = req.nextUrl.searchParams.get("since") ?? undefined;
+    const kindParam = req.nextUrl.searchParams.get("kind");
+    const kind =
+      kindParam === "note" || kindParam === "draft" ? kindParam : undefined;
     const items = vault
       ? await listItems(
           fid,
           since && !Number.isNaN(Date.parse(since)) ? since : undefined,
+          kind,
         )
       : [];
     return NextResponse.json({ ok: true, vault, items }, { headers: noStore });

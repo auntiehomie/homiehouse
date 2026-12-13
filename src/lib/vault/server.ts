@@ -227,13 +227,15 @@ export async function updateWrappers(
 export async function listItems(
   fid: number,
   since?: string,
+  kind?: EncryptedItem["kind"],
 ): Promise<EncryptedItem[]> {
   await ensureVaultTables();
   const { rows } = await getDb().query(
     `SELECT item_id, kind, iv, ciphertext, deleted, updated_at FROM vault_items
      WHERE fid = $1 AND ($2::timestamptz IS NULL OR updated_at > $2::timestamptz)
+       AND ($3::text IS NULL OR kind = $3::text)
      ORDER BY updated_at DESC`,
-    [fid, since ?? null],
+    [fid, since ?? null, kind ?? null],
   );
   return rows.map((row) => ({
     id: row.item_id,
