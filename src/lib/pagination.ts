@@ -38,6 +38,3 @@ export function getNextPageCursor<T>(
   return undefined;
 }
 
-): (args: TArgs & { cursor?: string | undefined }) => Promise<TResponse> {
-  return (args) => fetcher(args as TArgs & { cursor: string | undefined });
-}

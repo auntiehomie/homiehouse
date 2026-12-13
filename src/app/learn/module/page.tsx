@@ -574,10 +574,6 @@ function Skeleton() {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-  beginner: { color: "#22c55e" },
-  intermediate: { color: "#f97316" },
-  advanced: { color: "#a855f7" },
-};
 
 function ModuleLessonContent() {
   const searchParams = useSearchParams();
