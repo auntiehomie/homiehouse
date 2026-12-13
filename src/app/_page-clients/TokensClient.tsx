@@ -3,8 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { fmtLarge, fmtPrice } from '@/lib/format';
-
+import { fmtPrice } from '@/lib/format';
 interface Token {
   id: string;
   symbol: string;

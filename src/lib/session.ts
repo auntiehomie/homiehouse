@@ -20,7 +20,6 @@ import { sql } from "./db";
 // ── Configuration ────────────────────────────────────────────────────────────
 
 const SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
-const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days absolute max with renewal
 const REFRESH_WINDOW_MS = 1 * 60 * 60 * 1000; // can refresh within last hour
 
 export type SessionScope =

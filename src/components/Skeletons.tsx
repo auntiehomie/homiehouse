@@ -1,7 +1,5 @@
 "use client";
 
-import React from "react";
-
 export function FeedSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div aria-hidden="true">

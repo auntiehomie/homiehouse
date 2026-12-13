@@ -10,7 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyFarcasterSignerAuth } from '@/lib/auth';
-import { verifyUsdcTransfer, recordCryptoSubscription, PRO_TREASURY_ADDRESS, PRO_PRICE_USDC, BASE_CHAIN_ID } from '@/lib/crypto-pro';
+import { verifyUsdcTransfer, recordCryptoSubscription, PRO_TREASURY_ADDRESS, PRO_PRICE_USDC } from '@/lib/crypto-pro';
 import { createApiLogger } from '@/lib/logger';
 import { rateLimit } from '@/lib/ratelimit';
 

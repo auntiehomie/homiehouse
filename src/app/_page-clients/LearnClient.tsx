@@ -11,7 +11,6 @@ import HHLogo from '@/components/HHLogo';
 import { ChannelSidebar } from '@/components/ChannelStrip';
 import { getEli5Mode } from '@/lib/eli5';
 import { useAccount, useReadContract, useChainId } from 'wagmi';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { base as baseChain } from 'wagmi/chains';
 import { formatUnits } from 'viem';
 import { prefetchLesson } from '@/lib/lesson-client-cache';

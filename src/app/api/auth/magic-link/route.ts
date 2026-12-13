@@ -10,9 +10,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'crypto';
-import { getUserByEmail, createOrUpdateUser, createMagicLinkToken } from '@/lib/onboarding-storage';
+import { createOrUpdateUser, createMagicLinkToken } from '@/lib/onboarding-storage';
 import { sendMagicLinkEmail } from '@/lib/email';
-import { AuthError } from '@/lib/errors';
 import { rateLimit } from '@/lib/ratelimit';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

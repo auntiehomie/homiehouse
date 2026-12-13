@@ -234,15 +234,6 @@ export async function fallbackFetch(
   return null;
 }
 
-/**
- * Fetch notifications with a node fallback. Notifications drive the autonomous
- * mention agent, so a transient primary-node failure must not look like an
- * empty inbox.
- */
-async function fallbackNotifications(endpoint: string): Promise<any> {
-  return fallbackFetch(endpoint, { cache: "no-store" });
-}
-
 // Legacy fetch alias removed — use hypersnapFetch directly
 
 // ─── Read endpoints ──────────────────────────────────────────────────────────

@@ -574,7 +574,6 @@ function Skeleton() {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-const DIFF_BADGE: Record<string, { color: string }> = {
   beginner: { color: "#22c55e" },
   intermediate: { color: "#f97316" },
   advanced: { color: "#a855f7" },

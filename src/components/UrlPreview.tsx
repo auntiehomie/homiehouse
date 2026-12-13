@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 function openUrl(url: string) {
   // Article links are regular websites, and many reject iframe embedding with
   // X-Frame-Options or CSP. Open them in the device browser instead of showing

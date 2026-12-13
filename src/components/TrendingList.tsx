@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { TooltipTrigger } from "@/lib/progressive-disclosure";
 import { TrendingSkeleton } from "./Skeletons";
 import { formatDistanceToNow } from "date-fns";
@@ -59,10 +59,6 @@ function requestTrending(
     if (trendingRequests.get(url) === request) trendingRequests.delete(url);
   }, 60_000);
   return request;
-}
-
-export function prefetchTrending(limit = 10): void {
-  void requestTrending(limit).catch(() => {});
 }
 
 function SponsoredCastCard({ sponsored }: { sponsored: SponsoredCast }) {

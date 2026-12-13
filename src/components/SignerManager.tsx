@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { useFarcasterWrites } from "@/hooks/useFarcasterWrites";
 
 export default function SignerManager() {
