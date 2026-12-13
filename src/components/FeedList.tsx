@@ -29,7 +29,6 @@ import React, {
   useState,
   useMemo,
 } from "react";
-import UrlPreview from "./UrlPreview";
 import EmbedRenderer, {
   findFarcasterCastUrls,
   parseFarcasterCastUrl,

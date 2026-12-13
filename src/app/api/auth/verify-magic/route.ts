@@ -9,7 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { SignJWT } from 'jose';
-import { verifyMagicLinkToken, getUserByEmail, getOnboardingState } from '@/lib/onboarding-storage';
+import { verifyMagicLinkToken, getUserByEmail } from '@/lib/onboarding-storage';
 import { updateOnboardingStage } from '@/lib/onboarding-storage';
 
 // ── JWT helpers ──────────────────────────────────────────────────────────────

@@ -13,7 +13,6 @@ import { getNextPageCursor } from '@/lib/pagination';
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 /** @deprecated Use `feed_type: 'following'` inside `fetchFeed` directly. */
-export type FeedType = 'following' | 'trending' | 'channel';
 
 export interface CastResult {
   hash: string;

@@ -306,34 +306,6 @@ async function fetchYouTubeTranscript(videoId: string): Promise<string | null> {
 
 const DEEPGRAM_API_KEY = process.env.DEEPGRAM_API_KEY;
 
-/**
- * Transcribe audio bytes via Deepgram Nova 3.
- * Only callable when DEEPGRAM_API_KEY is set.
- */
-async function transcribeAudio(audioBuffer: Uint8Array, mimeType = 'audio/mpeg'): Promise<string> {
-  if (!DEEPGRAM_API_KEY) {
-    throw new Error('DEEPGRAM_API_KEY not configured');
-  }
-
-  const res = await fetch('https://api.deepgram.com/v1/listen?model=nova-3&smart_format=true', {
-    method: 'POST',
-    headers: {
-      Authorization: `Token ${DEEPGRAM_API_KEY}`,
-      'Content-Type': mimeType,
-    },
-    body: audioBuffer as unknown as BodyInit,
-    signal: AbortSignal.timeout(60000),
-  });
-
-  if (!res.ok) {
-    const errBody = await res.text().catch(() => '');
-    throw new Error(`Deepgram API ${res.status}: ${errBody.slice(0, 200)}`);
-  }
-
-  const data: any = await res.json();
-  return data?.results?.channels?.[0]?.alternatives?.[0]?.transcript ?? '';
-}
-
 // ─── LLM summarization ────────────────────────────────────────────────────────
 
 const SUMMARIZE_PROMPT = `You are summarizing a transcript from a video/podcast for a knowledge base. 

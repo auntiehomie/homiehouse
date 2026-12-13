@@ -4,8 +4,7 @@ import { handleApiError } from '@/lib/errors';
 import { createApiLogger } from '@/lib/logger';
 import { validateCastText, validateEmbeds, validateChannelKey } from '@/lib/validation';
 import { verifyFarcasterSignerAuth } from '@/lib/auth';
-import { enforceRateLimit, rateLimitKeyFromRequest } from '@/lib/ratelimit';
-
+import { enforceRateLimit } from '@/lib/ratelimit';
 export async function POST(request: NextRequest) {
   const logger = createApiLogger('/compose');
   logger.start();

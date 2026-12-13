@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/ratelimit';
-import { getTokenData, searchTokens, formatTokenDisplay } from '@/lib/token-data';
-
+import { searchTokens } from '@/lib/token-data';
 /**
  * GET /api/tokens/search?q=ethereum&limit=10
  * Search for tokens by name, symbol, or address

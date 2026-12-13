@@ -6,7 +6,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { setIdentityMode } from '@/lib/onboarding-storage';
 
 interface OnboardingClientProps {
   userId: number;

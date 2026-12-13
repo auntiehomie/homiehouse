@@ -38,16 +38,3 @@ export function getNextPageCursor<T>(
   return undefined;
 }
 
-/**
- * Type-safe adapter that wraps a fetcher so its cursor argument is
- * optional in the public signature yet required when the fetcher
- * actually executes.  Useful for standardising the call-site shape.
- */
-export function wrapPaginatedFetcher<
-  TArgs,
-  TResponse extends PaginatedResponse<unknown>
->(
-  fetcher: (args: TArgs & { cursor: string | undefined }) => Promise<TResponse>,
-): (args: TArgs & { cursor?: string | undefined }) => Promise<TResponse> {
-  return (args) => fetcher(args as TArgs & { cursor: string | undefined });
-}

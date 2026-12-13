@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/lib/db';
 import { rateLimit } from '@/lib/ratelimit';
-import { verifyFarcasterSignerAuth, verifyFarcasterSigner, verifyFarcasterSignerKey } from '@/lib/auth';
+import { verifyFarcasterSignerAuth, verifyFarcasterSignerKey } from '@/lib/auth';
 import { AuthError } from '@/lib/errors';
 import { encryptSignerKey } from '@/lib/signer-crypto';
 import { castTypeForText } from '@/lib/cast-text';

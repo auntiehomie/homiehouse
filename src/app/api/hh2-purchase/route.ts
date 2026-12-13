@@ -10,8 +10,6 @@ import {
   SHOP_ITEMS,
 } from "@/app/api/hh2-shop/route";
 import { activateBoost } from "@/lib/active-boosts";
-import { recordBurn } from "@/app/api/hh2-stake/route";
-
 // 10% of every shop purchase is permanently burned, creating deflationary pressure
 const BURN_PERCENTAGE = 0.1;
 

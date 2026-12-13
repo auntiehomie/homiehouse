@@ -119,13 +119,3 @@ export async function fetchXMentions(sinceId?: string): Promise<XPost[]> {
   });
 }
 
-/**
- * Fetch a user's profile by username. Useful for the same "who is this
- * person" context the Farcaster bot builds via fetchUserByUsername.
- */
-export async function fetchXUserByUsername(username: string): Promise<{ id: string; username: string; name: string } | null> {
-  const client = getClient();
-  const res = await client.v2.userByUsername(username);
-  if (!res.data) return null;
-  return { id: res.data.id, username: res.data.username, name: res.data.name };
-}

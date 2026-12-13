@@ -7,7 +7,7 @@
  * Shows a welcome screen with new and existing account setup choices.
  */
 
-import { cookies, headers } from 'next/headers';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { jwtVerify } from 'jose';
 import type { Metadata } from 'next';

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { startTransition, useState, ViewTransition } from "react";
+import { startTransition, useState, ViewTransition } from "react";
 import Link from "next/link";
 import FeedList from "./FeedList";
 import AddDisplayNamePrompt from "./AddDisplayNamePrompt";

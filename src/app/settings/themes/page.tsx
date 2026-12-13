@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { applyCustomThemeVars, clearCustomThemeVars } from "../../../components/ThemeSync";
 import { getAuthHeaders, getStoredFid } from "@/lib/client-auth";
