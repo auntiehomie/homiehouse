@@ -66,13 +66,15 @@ async function call<T>(
   return data as T;
 }
 
-export async function fetchVault(): Promise<{
+export async function fetchVault(options?: {
+  kind?: EncryptedItem["kind"];
+}): Promise<{
   vault: VaultInfo | null;
   items: EncryptedItem[];
 }> {
   const data = await call<{ vault: VaultInfo | null; items: EncryptedItem[] }>(
     "GET",
-    "/api/vault",
+    options?.kind ? `/api/vault?kind=${options.kind}` : "/api/vault",
   );
   return { vault: data.vault, items: data.items ?? [] };
 }
@@ -282,6 +284,73 @@ export async function pushNotes(params: {
     stale.push(...(result.stale ?? []));
   }
   return stale;
+}
+
+// ─── Compose drafts ──────────────────────────────────────────────────────────
+
+/** The unfinished cast in the compose window. One per person, like before. */
+export interface ComposeDraft {
+  text: string;
+  imageUrls?: string[];
+  stickerUrls?: string[];
+  selectedChannel?: string;
+  /** Older browser drafts kept a single image here. */
+  imageUrl?: string;
+  /** Milliseconds since 1970, when the draft was last edited. */
+  timestamp: number;
+}
+
+/** Drafts share one vault item, so every device sees the latest one. */
+export const COMPOSE_DRAFT_ID = "compose";
+
+/** The current draft from vault items, or null if there is none or it was cleared. */
+export async function decryptDraft(
+  key: CryptoKey,
+  fid: number,
+  items: EncryptedItem[],
+): Promise<ComposeDraft | null> {
+  const item = items.find(
+    (i) => i.kind === "draft" && i.id === COMPOSE_DRAFT_ID,
+  );
+  if (!item || item.deleted) return null;
+  try {
+    return await decryptItem<ComposeDraft>({ key, fid, item });
+  } catch {
+    return null;
+  }
+}
+
+/** Encrypts and saves the draft, or clears it when `draft` is null. */
+export async function pushDraft(params: {
+  key: CryptoKey;
+  fid: number;
+  vaultId: string;
+  draft: ComposeDraft | null;
+}): Promise<void> {
+  const updatedAt = new Date(
+    params.draft ? params.draft.timestamp : Date.now(),
+  ).toISOString();
+  const item: EncryptedItem = params.draft
+    ? await encryptItem({
+        key: params.key,
+        fid: params.fid,
+        id: COMPOSE_DRAFT_ID,
+        kind: "draft",
+        value: params.draft,
+        updatedAt,
+      })
+    : {
+        id: COMPOSE_DRAFT_ID,
+        kind: "draft",
+        iv: "",
+        ciphertext: "",
+        updatedAt,
+        deleted: true,
+      };
+  await call("PUT", "/api/vault/items", {
+    vaultId: params.vaultId,
+    items: [item],
+  });
 }
 
 export async function resetVaultOnServer(): Promise<void> {

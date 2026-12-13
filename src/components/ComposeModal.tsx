@@ -16,6 +16,8 @@ import Image from "next/image";
 import StickerPicker from "@/components/StickerPicker";
 import { MAX_CAST_EMBEDS, MAX_CAST_PHOTOS } from "@/lib/cast-embeds";
 import { buildCastGalleryUrl } from "@/lib/cast-gallery";
+import { useComposeDraft } from "@/components/vault/useComposeDraft";
+import type { ComposeDraft } from "@/lib/vault/client";
 
 // Module-level cache so channels are fetched once per session, not on every modal open
 let cachedChannels: any[] | null = null;
@@ -95,6 +97,7 @@ export default function ComposeModal() {
   const [isLongForm, setIsLongForm] = useState(false);
   const [showDraftDialog, setShowDraftDialog] = useState(false);
   const [hasDraft, setHasDraft] = useState(false);
+  const [savedDraft, setSavedDraft] = useState<ComposeDraft | null>(null);
   const [requestedEmbeds, setRequestedEmbeds] = useState<string[]>([]);
   const composeCompletionRef = useRef<
     ((cast: ComposeCastResult | null) => void) | null
@@ -163,39 +166,42 @@ export default function ComposeModal() {
     complete?.(cast);
   }
 
-  // Check for saved draft when modal opens with no pre-filled text
+  // Check for a saved draft when the modal opens. With an unlocked vault the
+  // draft is end-to-end encrypted; otherwise it lives in this browser.
+  const drafts = useComposeDraft(userFid);
+  const textRef = useRef(text);
+  useEffect(() => {
+    textRef.current = text;
+  }, [text]);
   useEffect(() => {
     if (!open) return;
-    try {
-      const raw = localStorage.getItem("hh_compose_draft");
-      if (raw && !text) {
-        const draft = JSON.parse(raw);
-        if (draft.text) setHasDraft(true);
-      }
-    } catch {}
-  }, [open]);
+    let cancelled = false;
+    void drafts.load().then((draft) => {
+      if (cancelled) return;
+      setSavedDraft(draft);
+      if (draft?.text && !textRef.current) setHasDraft(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, drafts.load]);
 
   // Auto-save draft continuously as the user types so the text survives
   // accidental dismissals (back swipe, app backgrounded, tap outside).
-  // Debounced to avoid hammering localStorage on every keystroke.
+  // Debounced to avoid saving on every keystroke.
   useEffect(() => {
     if (!open || (!text.trim() && !imageUrls.length)) return;
     const t = setTimeout(() => {
-      try {
-        localStorage.setItem(
-          "hh_compose_draft",
-          JSON.stringify({
-            text,
-            imageUrls,
-            stickerUrls,
-            selectedChannel,
-            timestamp: Date.now(),
-          }),
-        );
-      } catch {}
+      drafts.save({
+        text,
+        imageUrls,
+        stickerUrls,
+        selectedChannel,
+        timestamp: Date.now(),
+      });
     }, 500);
     return () => clearTimeout(t);
-  }, [open, text, imageUrls, stickerUrls, selectedChannel]);
+  }, [open, text, imageUrls, stickerUrls, selectedChannel, drafts.save]);
 
   // Channel discovery is public data; do not wait for the signer/FID to load.
   // Cache successful results for the session, and let the user retry node reads.
@@ -560,6 +566,7 @@ export default function ComposeModal() {
 
         if (data.ok) {
           finishComposeRequest(null);
+          discardDraft();
           setStatus(
             useGalleryForSchedule
               ? "✓ Cast scheduled with a Homiehouse photo gallery."
@@ -635,6 +642,7 @@ export default function ComposeModal() {
         const postedEmbeds = usedGalleryFallback
           ? [{ url: buildCastGalleryUrl(imageUrls) }]
           : body.embeds;
+        discardDraft();
         finishComposeRequest({
           hash: firstHash,
           text: castText,
@@ -676,22 +684,25 @@ export default function ComposeModal() {
 
   function saveDraft() {
     if (!text.trim()) return;
-    localStorage.setItem(
-      "hh_compose_draft",
-      JSON.stringify({
-        text,
-        imageUrls,
-        selectedChannel,
-        timestamp: Date.now(),
-      }),
-    );
+    drafts.save({
+      text,
+      imageUrls,
+      stickerUrls,
+      selectedChannel,
+      timestamp: Date.now(),
+    });
+    void drafts.flush();
+  }
+
+  function discardDraft() {
+    setSavedDraft(null);
+    void drafts.clear();
   }
 
   function restoreDraft() {
     try {
-      const raw = localStorage.getItem("hh_compose_draft");
-      if (!raw) return;
-      const draft = JSON.parse(raw);
+      const draft = savedDraft;
+      if (!draft) return;
       if (draft.text) setText(draft.text);
       if (Array.isArray(draft.imageUrls))
         setImageUrls(draft.imageUrls.slice(0, MAX_CAST_PHOTOS));
@@ -708,7 +719,7 @@ export default function ComposeModal() {
   }
 
   function dismissDraft() {
-    localStorage.removeItem("hh_compose_draft");
+    discardDraft();
     setHasDraft(false);
   }
 
@@ -853,7 +864,9 @@ export default function ComposeModal() {
                 }}
               >
                 <span style={{ fontSize: 13, color: "#a78bfa" }}>
-                  You have a saved draft
+                  {drafts.secure
+                    ? "You have a saved draft in your private vault"
+                    : "You have a saved draft"}
                 </span>
                 <div style={{ display: "flex", gap: 8 }}>
                   <button
@@ -1327,7 +1340,11 @@ export default function ComposeModal() {
                     Save draft
                   </button>
                   <button
-                    onClick={doClose}
+                    onClick={() => {
+                      // The draft was auto-saved while typing: discarding removes it.
+                      discardDraft();
+                      doClose();
+                    }}
                     style={{
                       width: "100%",
                       padding: "13px",

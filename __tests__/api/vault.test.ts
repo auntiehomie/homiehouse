@@ -154,6 +154,27 @@ describe("vault routes", () => {
     expect(select?.[1]).toEqual([7]);
   });
 
+  it("lists only drafts when the compose window asks for them", async () => {
+    vaultRow = {
+      vault_id: VAULT_ID,
+      version: 1,
+      wrappers: [recovery],
+      created_at: new Date("2026-12-12"),
+    };
+    await GET(request("GET", "/api/vault?kind=draft"));
+    const draftSelect = query.mock.calls.find(([text]) =>
+      text.startsWith("SELECT item_id"),
+    );
+    expect(draftSelect?.[1]).toEqual([7, null, "draft"]);
+
+    query.mockClear();
+    await GET(request("GET", "/api/vault?kind=secret"));
+    const anySelect = query.mock.calls.find(([text]) =>
+      text.startsWith("SELECT item_id"),
+    );
+    expect(anySelect?.[1]).toEqual([7, null, null]);
+  });
+
   it("rejects unauthenticated requests", async () => {
     (verifyFarcasterSignerAuth as jest.Mock).mockRejectedValue(
       new AuthError("Missing x-session-token header", 401),
