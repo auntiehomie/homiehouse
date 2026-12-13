@@ -19,6 +19,14 @@ import {
   passkeysSupported,
 } from "@/lib/vault/passkey";
 import type { NotesVault } from "./useNotesVault";
+import {
+  type SetupStep,
+  clearSetupProgress,
+  preparePendingOnce,
+  readSetupProgress,
+  setupInProgress,
+  writeSetupProgress,
+} from "./setupProgress";
 
 interface VaultPanelProps {
   fid: number | null | undefined;
@@ -113,11 +121,18 @@ function downloadKit(code: string, username?: string | null) {
     type: "text/plain",
   });
   const url = URL.createObjectURL(blob);
+  // Some browsers ignore clicks on a link that isn't in the page, or open it
+  // as a page instead of saving it, so add it, click it and take it away.
   const a = document.createElement("a");
   a.href = url;
   a.download = "homiehouse-vault-recovery-kit.txt";
+  a.rel = "noopener";
+  a.style.display = "none";
+  document.body.appendChild(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  a.remove();
+  // Leave the file available while the save dialog is open.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 function printKit(code: string, username?: string | null) {
@@ -135,8 +150,6 @@ function printKit(code: string, username?: string | null) {
 
 // ─── Setup flow ──────────────────────────────────────────────────────────────
 
-type SetupStep = "why" | "code" | "passkey" | "saving" | "done";
-
 function SetupSheet({
   fid,
   username,
@@ -150,10 +163,13 @@ function SetupSheet({
   onClose: () => void;
   onDone: (key: CryptoKey) => Promise<void>;
 }) {
-  const [step, setStep] = useState<SetupStep>("why");
-  const [pending, setPending] = useState<PendingVault | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [confirm, setConfirm] = useState("");
+  // Start from any progress this tab already has, so the sheet keeps its step
+  // and the same recovery code if it is mounted again.
+  const [initial] = useState(() => readSetupProgress(fid));
+  const [step, setStep] = useState<SetupStep>(initial.step);
+  const [pending, setPending] = useState<PendingVault | null>(initial.pending);
+  const [saved, setSaved] = useState(initial.saved);
+  const [confirm, setConfirm] = useState(initial.confirm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [passkeyNote, setPasskeyNote] = useState<string | null>(null);
@@ -161,13 +177,22 @@ function SetupSheet({
 
   useEffect(() => {
     let active = true;
-    prepareVault(fid)
+    preparePendingOnce(fid, prepareVault)
       .then((p) => active && setPending(p))
       .catch((e) => active && setError(errorText(e)));
     return () => {
       active = false;
     };
   }, [fid]);
+
+  useEffect(() => {
+    writeSetupProgress(fid, { pending, step, saved, confirm });
+  }, [fid, pending, step, saved, confirm]);
+
+  function close() {
+    clearSetupProgress(fid);
+    onClose();
+  }
 
   const lastGroup = pending?.recoveryCode.split("-").pop() ?? "";
   const confirmed = confirm.trim().toUpperCase() === lastGroup;
@@ -287,7 +312,7 @@ function SetupSheet({
               >
                 {pending ? "Make my recovery kit" : "Preparing…"}
               </button>
-              <button className="hh-vault-btn" onClick={onClose}>
+              <button className="hh-vault-btn" onClick={close}>
                 Not now
               </button>
             </div>
@@ -400,7 +425,7 @@ function SetupSheet({
               >
                 {canPasskey ? "Next" : "Turn on my vault"}
               </button>
-              <button className="hh-vault-btn" onClick={onClose}>
+              <button className="hh-vault-btn" onClick={close}>
                 Cancel
               </button>
             </div>
@@ -532,7 +557,7 @@ function SetupSheet({
               .
             </p>
             <div className="hh-vault-row" style={{ marginTop: 16 }}>
-              <button className="hh-vault-btn primary" onClick={onClose}>
+              <button className="hh-vault-btn primary" onClick={close}>
                 Done
               </button>
             </div>
@@ -778,7 +803,8 @@ export default function VaultPanel({
   vault,
   localNoteCount,
 }: VaultPanelProps) {
-  const [setupOpen, setSetupOpen] = useState(false);
+  // Reopen setup if it was already showing a recovery code in this tab.
+  const [setupOpen, setSetupOpen] = useState(() => setupInProgress(fid));
   const closeRef = useRef<() => void>(() => setSetupOpen(false));
 
   let body: React.ReactNode = null;
