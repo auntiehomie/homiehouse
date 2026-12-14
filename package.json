@@ -38,7 +38,7 @@
     "@langchain/core": "^1.5.2",
     "@langchain/groq": "^1.2.1",
     "@langchain/openai": "^1.2.2",
-    "@neondatabase/serverless": "^1.1.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@noble/ed25519": "^3.0.0",
     "@rainbow-me/rainbowkit": "^2.2.10",
     "@scure/bip32": "^2.4.0",
