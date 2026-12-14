@@ -13,6 +13,7 @@ import { getMiniAppIdentity, getMiniAppAuthMethod } from '@/lib/miniapp-auth';
 import { signInToMiniApp } from '@/lib/miniapp-auth';
 import { profileHref } from '@/lib/profile-links';
 import { requestMiniAppComposeCast } from '@/lib/compose-modal-events';
+import { MINI_APP_STALL_MS, shouldOfferBrowserFallback } from '@/lib/miniapp-load-fallback';
 import { MiniAppEmbed } from './MiniAppEmbed';
 import styles from './MiniAppViewer.module.css';
 
@@ -63,11 +64,17 @@ export default function MiniAppViewer({ clientFid = 0 }: { clientFid?: number })
   const [signInError, setSignInError] = useState<string | null>(null);
   const [minimized, setMinimized] = useState(false);
   const [ethProvider, setEthProvider] = useState<unknown>(null);
+  // URL of the app that called sdk.actions.ready(), and of the app that hadn't
+  // after MINI_APP_STALL_MS. Keyed by URL so opening another app resets both.
+  const [readyUrl, setReadyUrl] = useState<string | null>(null);
+  const [stalledUrl, setStalledUrl] = useState<string | null>(null);
 
   const close = useCallback(() => {
     setApp(null);
     setMinimized(false);
     setSignInError(null);
+    setReadyUrl(null);
+    setStalledUrl(null);
   }, []);
 
   const navigateToMiniApp = useCallback((url: string, title?: string) => {
@@ -76,6 +83,8 @@ export default function MiniAppViewer({ clientFid = 0 }: { clientFid?: number })
     setApp({ url: safeUrl, title });
     setMinimized(false);
     setSignInError(null);
+    setReadyUrl(null);
+    setStalledUrl(null);
   }, []);
 
   useEffect(() => {
@@ -86,6 +95,13 @@ export default function MiniAppViewer({ clientFid = 0 }: { clientFid?: number })
     window.addEventListener('hh:open-miniapp', onOpen);
     return () => window.removeEventListener('hh:open-miniapp', onOpen);
   }, [navigateToMiniApp]);
+
+  const appUrl = app?.url ?? null;
+  useEffect(() => {
+    if (!appUrl) return;
+    const timer = window.setTimeout(() => setStalledUrl(appUrl), MINI_APP_STALL_MS);
+    return () => window.clearTimeout(timer);
+  }, [appUrl]);
 
   useEffect(() => {
     if (!app || minimized) return;
@@ -208,7 +224,9 @@ export default function MiniAppViewer({ clientFid = 0 }: { clientFid?: number })
       authorizeSignIn,
       overrides: {
         close,
-        ready: () => undefined,
+        ready: async () => {
+          setReadyUrl(app.url);
+        },
         openUrl: openExternalUrl,
         viewCast: async ({ hash }: { hash: string }) => {
           setMinimized(true);
@@ -367,6 +385,22 @@ export default function MiniAppViewer({ clientFid = 0 }: { clientFid?: number })
         <div role="alert" className="flex items-start gap-3 border-b border-red-800 bg-red-950 px-3 py-2 text-sm text-red-100">
           <span className="min-w-0 flex-1">{signInError}</span>
           <button type="button" onClick={() => setSignInError(null)} aria-label="Dismiss Mini App sign-in error" className="shrink-0 font-bold">×</button>
+        </div>
+      )}
+
+      {shouldOfferBrowserFallback({ url: app.url, stalledUrl, readyUrl }) && (
+        <div className="flex items-center justify-center gap-2 border-b border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200">
+          <span>Still blank? This site may not open inside HomieHouse.</span>
+          <button
+            type="button"
+            className="shrink-0 rounded-md border border-zinc-500 px-2 py-1 font-semibold"
+            onClick={() => {
+              openExternalUrl(app.url);
+              close();
+            }}
+          >
+            Open in browser
+          </button>
         </div>
       )}
 
