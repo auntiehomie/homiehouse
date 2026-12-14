@@ -10,10 +10,6 @@ import AppShell from "@/components/AppShell";
 import MutedAccountsPanel from "@/components/MutedAccountsPanel";
 import YourDataPanel from "@/components/YourDataPanel";
 import { useMutedAccounts } from "@/lib/client-mutes";
-import {
-  provisionSignerWithMnemonic,
-  CustodyMismatchError,
-} from "@/lib/fc-key-add";
 import { getEli5Mode, setEli5Mode } from "@/lib/eli5";
 import { BeginnerModeBadge } from "@/lib/progressive-disclosure";
 import {
