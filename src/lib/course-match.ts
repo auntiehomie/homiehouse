@@ -8,6 +8,7 @@ import { CURATED_CURRICULUM } from './curated-curriculum';
  */
 const COURSE_PATTERNS: Array<{ course: string; pattern: RegExp }> = [
   { course: 'post-quantum-basics', pattern: /\b(quantum|post[- ]?quantum|pqc|shor'?s|ml-kem|ml-dsa|q-day)\b/i },
+  { course: 'farcaster-export', pattern: /\b(migrat\w*|export\w*|leav(e|ing)|mov(e|ing)|import\w*)\b[^.?!]*\bfarcaster\b|\bfarcaster\b[^.?!]*\b(migrat\w*|export\w*|recovery phrase|custody)\b/i },
   { course: 'who-keeps-your-casts', pattern: /\b(hypersnap|snapchain|nodes?|hubs?|signers?|fork(ed)?)\b/i },
   { course: 'agent-payments-with-x402', pattern: /\b(x402|402|agent payments?|pay per (call|request))\b/i },
   { course: 'agent-permissions-and-oversight', pattern: /\b(ai agents?|agentic|agent permissions?|autonomous agents?)\b/i },

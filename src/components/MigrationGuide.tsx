@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { useFarcasterAuth } from '@/lib/farcaster-auth';
 import { useFarcasterWrites } from '@/hooks/useFarcasterWrites';
 import { dismissMigrationGuide, OPEN_MIGRATION_GUIDE, shouldShowMigrationGuide } from '@/lib/migration-guide';
+import { FARCASTER_EXPORT_COURSE_ID } from '@/lib/migration-curriculum';
 import styles from './MigrationGuide.module.css';
 
 const FarcasterLogin = dynamic(() => import('./FarcasterLogin'), { ssr: false });
@@ -95,6 +96,7 @@ export default function MigrationGuide() {
           <p>Connect a wallet linked to your social account, then approve the login message. Your identity and follows stay on the network.</p>
           {isAuthenticated ? <p role="status">You’re signed in.</p> : <button className="btn primary" onClick={() => { dismiss(); setLogin(true); }}>Sign in with my wallet</button>}
           <p className={styles.note} style={{ marginTop: 8 }}>No new account or fund transfer is needed. You never need to enter a recovery phrase here.</p>
+          <p className={styles.note} style={{ marginTop: 8 }}>Signed up in the Farcaster app? Its wallet owns your account. <button type="button" className="btn" onClick={() => visit(`/learn/library/${FARCASTER_EXPORT_COURSE_ID}`)}>Learn to bring it over safely</button></p>
         </details></div></li>
         <li className={styles.step}><span className={styles.number}>{hasActiveSigner ? '✓' : '3'}</span><div>
           <details><summary className={styles.summary}><h3>Enable posting, then say hello</h3></summary>
