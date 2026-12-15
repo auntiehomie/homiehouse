@@ -7,6 +7,7 @@ Notes on HomieHouse are end-to-end encrypted once a person turns on their vault.
 1. **Notes → "Turn on your private vault".** A three-step sheet framed as a lesson:
    - _You hold the keys_: why nobody (including us) can reset it.
    - _Save your recovery code_: download, print or copy the recovery kit, then type the last 4 characters to prove it was saved.
+     On an iPhone, iPad or Home Screen app, "Download kit" opens the share sheet (Save to Files, Notes, a password manager) instead of leaving the app. If the app reloads anyway, setup reopens at the same step with the same code.
    - _Add a passkey_ (where the browser supports it): unlock with Face ID, a fingerprint or a PIN.
 2. Notes already in the browser move into the vault automatically and the plain copy is removed.
 3. A green status bar shows "Saved and encrypted". "Lock this device" removes the key from the device.
@@ -23,6 +24,7 @@ Notes on HomieHouse are end-to-end encrypted once a person turns on their vault.
 | Recovery code: 160 bits, `HHV1-XXXX-…` (Crockford base32, 8 groups)                                 | deliberately unlike a wallet phrase                          |
 | Passkey secret: WebAuthn PRF output, one prompt for all of a person's passkeys (`evalByCredential`) | `src/lib/vault/passkey.ts`                                   |
 | Unlocked key kept on the device as a non-extractable `CryptoKey` in IndexedDB                       | `src/lib/vault/device-store.ts`                              |
+| Unfinished setup (after the code is shown) kept encrypted under a non-extractable key in IndexedDB; deleted on save, cancel or close, ignored after 24 hours | `src/lib/vault/setup-store.ts`                               |
 | API: `GET/POST/PATCH/DELETE /api/vault`, `PUT /api/vault/items`                                     | ciphertext only                                              |
 | Tables: `vault_keys` (wrappers JSON), `vault_items` (ciphertext, iv, updated_at, deleted)           | created lazily; included in `/api/my-data` export and delete |
 | Sync: last write wins by `updated_at`; deletes are tombstones; stale writes are reported back       | `useNotesVault`, notes page                                  |
