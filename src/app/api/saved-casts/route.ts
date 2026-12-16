@@ -3,6 +3,7 @@ import { rateLimit } from '@/lib/ratelimit';
 import { sql } from '@/lib/db';
 import { verifyFarcasterSignerAuth } from '@/lib/auth';
 import { AuthError } from '@/lib/errors';
+import { ensureSavedCastTables, isMissingTableError } from '@/lib/saved-casts-schema';
 
 function matchesFid(value: unknown, authenticatedFid: number): boolean {
   return value === undefined || value === null || String(value) === String(authenticatedFid);
@@ -21,6 +22,10 @@ export async function GET(req: NextRequest) {
     const { success } = await rateLimit(`saved-casts:${ip}`, 30, 60);
     if (!success) return NextResponse.json({ error: 'Rate limited' }, { status: 429 });
 
+    // Reading never needs the tables to exist: no table means nothing saved yet.
+    await ensureSavedCastTables().catch((error) => {
+      console.warn('saved-casts: could not create tables:', error instanceof Error ? error.message : error);
+    });
     const rows = await sql`
       SELECT sc.*, cn.note, cn.id as note_id
       FROM saved_casts sc
@@ -32,6 +37,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ casts: rows }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     if (error instanceof AuthError) return NextResponse.json({ error: error.message }, { status: error.status });
+    if (isMissingTableError(error)) {
+      return NextResponse.json({ casts: [] }, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     console.error('saved-casts GET error:', error);
     return NextResponse.json({ error: 'Database error' }, { status: 500 });
   }
@@ -51,6 +59,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Valid cast data is required' }, { status: 400 });
     }
 
+    await ensureSavedCastTables();
     await sql`INSERT INTO users (fid) VALUES (${authenticatedFid}) ON CONFLICT (fid) DO NOTHING`;
     const [user] = await sql`SELECT id FROM users WHERE fid = ${authenticatedFid}`;
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
@@ -79,6 +88,7 @@ export async function DELETE(req: NextRequest) {
     if (typeof body.cast_hash !== 'string' || !body.cast_hash || body.cast_hash.length > 256) {
       return NextResponse.json({ error: 'Valid cast_hash is required' }, { status: 400 });
     }
+    await ensureSavedCastTables();
     await sql`
       DELETE FROM saved_casts sc
       USING users u

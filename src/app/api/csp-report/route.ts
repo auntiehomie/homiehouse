@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// A 204 response must have no body: NextResponse.json(..., { status: 204 })
+// throws "Invalid response status code 204", which crashed every report.
+
 /**
  * POST /api/csp-report — CSP violation report collector.
  *
@@ -32,9 +35,9 @@ export async function POST(request: NextRequest) {
       }),
     );
 
-    return NextResponse.json({ ok: true }, { status: 204 });
+    return new Response(null, { status: 204 });
   } catch {
-    return NextResponse.json({ ok: true }, { status: 204 });
+    return new Response(null, { status: 204 });
   }
 }
 

@@ -3,6 +3,7 @@ import { rateLimit } from '@/lib/ratelimit';
 import { sql } from '@/lib/db';
 import { verifyFarcasterSignerAuth } from '@/lib/auth';
 import { AuthError } from '@/lib/errors';
+import { ensureSavedCastTables } from '@/lib/saved-casts-schema';
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,6 +16,7 @@ export async function GET(req: NextRequest) {
     const { success } = await rateLimit(`cast-notes:${ip}`, 30, 60);
     if (!success) return NextResponse.json({ error: 'Rate limited' }, { status: 429 });
 
+    await ensureSavedCastTables();
     const notes = await sql`
       SELECT cn.*
       FROM cast_notes cn
@@ -42,6 +44,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Valid cast_id and note are required' }, { status: 400 });
     }
 
+    await ensureSavedCastTables();
     const [user] = await sql`SELECT id FROM users WHERE fid = ${authenticatedFid}`;
     if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
     const [ownedCast] = await sql`SELECT id FROM saved_casts WHERE id = ${castId} AND user_id = ${user.id}`;
