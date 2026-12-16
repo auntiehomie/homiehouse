@@ -1,4 +1,5 @@
 import { sql } from '@/lib/db';
+import { ensureSavedCastTables } from '@/lib/saved-casts-schema';
 import { extractCastText } from '@/lib/agent-context';
 import { fetchCast } from '@/lib/hypersnap';
 
@@ -63,6 +64,7 @@ export async function saveReplyTargetCast(params: {
   const castHash = resolveParentCastHash(cast?.hash) ?? parentHash;
   if (!castText) throw new Error('The parent cast could not be loaded');
 
+  await ensureSavedCastTables();
   await sql`
     INSERT INTO users (fid, username)
     VALUES (${params.userFid}, ${params.username || null})
