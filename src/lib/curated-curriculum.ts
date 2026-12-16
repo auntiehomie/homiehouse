@@ -3,10 +3,11 @@ import { NETWORK_STATE_CURRICULUM } from './network-state-curriculum';
 import { AGENTIC_ECONOMY_CURRICULUM } from './agentic-economy-curriculum';
 import { FRONTIER_CURRICULUM, NEW_COURSE_IDS } from './frontier-curriculum';
 import { MIGRATION_CURRICULUM } from './migration-curriculum';
+import { BUSINESS_CURRICULUM } from './business-curriculum';
 
 export { NEW_COURSE_IDS };
 
-export const CURATED_CURRICULUM = [...SAFETY_CURRICULUM, ...NETWORK_STATE_CURRICULUM, ...AGENTIC_ECONOMY_CURRICULUM, ...FRONTIER_CURRICULUM, ...MIGRATION_CURRICULUM];
+export const CURATED_CURRICULUM = [...SAFETY_CURRICULUM, ...NETWORK_STATE_CURRICULUM, ...AGENTIC_ECONOMY_CURRICULUM, ...FRONTIER_CURRICULUM, ...MIGRATION_CURRICULUM, ...BUSINESS_CURRICULUM];
 export const CURATED_MODULES = CURATED_CURRICULUM.map(({ module }) => module);
 
 export function getCuratedLesson(id: string) {
