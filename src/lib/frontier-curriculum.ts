@@ -45,6 +45,7 @@ export const NEW_COURSE_IDS = new Set([
   'defi-first-swap',
   'how-language-models-answer',
   'farcaster-export',
+  'business-second-brain',
 ]);
 
 /**
