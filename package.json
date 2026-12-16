@@ -60,7 +60,7 @@
     "@walletconnect/ethereum-provider": "^2.26.1",
     "@walletconnect/utils": "^2.26.0",
     "@zerodev/ecdsa-validator": "^5.4.9",
-    "@zerodev/sdk": "^5.5.4",
+    "@zerodev/sdk": "^5.5.12",
     "@zerodev/wallet-core": "^0.0.7",
     "@zerodev/wallet-react": "^0.0.10",
     "date-fns": "^2.30.0",
