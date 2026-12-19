@@ -4,6 +4,7 @@ import { sql } from '@/lib/db';
 import { verifyFarcasterSignerAuth } from '@/lib/auth';
 import { AuthError } from '@/lib/errors';
 import { ensureSavedCastTables, isMissingTableError } from '@/lib/saved-casts-schema';
+import { findOrCreateUserIdForFid } from '@/lib/saved-casts-user';
 
 function matchesFid(value: unknown, authenticatedFid: number): boolean {
   return value === undefined || value === null || String(value) === String(authenticatedFid);
@@ -60,13 +61,12 @@ export async function POST(req: NextRequest) {
     }
 
     await ensureSavedCastTables();
-    await sql`INSERT INTO users (fid) VALUES (${authenticatedFid}) ON CONFLICT (fid) DO NOTHING`;
-    const [user] = await sql`SELECT id FROM users WHERE fid = ${authenticatedFid}`;
-    if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    const userId = await findOrCreateUserIdForFid(authenticatedFid);
+    if (userId == null) return NextResponse.json({ error: 'User not found' }, { status: 404 });
 
     const [saved] = await sql`
       INSERT INTO saved_casts (user_id, cast_hash, cast_author_fid, cast_author_username, cast_text, cast_timestamp, embeds, raw_cast)
-      VALUES (${user.id}, ${cast_hash}, ${cast_author_fid ?? null}, ${cast_author_username ?? null}, ${cast_text ?? null}, ${cast_timestamp ?? null}, ${JSON.stringify(embeds || [])}, ${JSON.stringify(raw_cast || {})})
+      VALUES (${userId}, ${cast_hash}, ${cast_author_fid ?? null}, ${cast_author_username ?? null}, ${cast_text ?? null}, ${cast_timestamp ?? null}, ${JSON.stringify(embeds || [])}, ${JSON.stringify(raw_cast || {})})
       ON CONFLICT (user_id, cast_hash) DO NOTHING
       RETURNING id
     `;
