@@ -1851,6 +1851,167 @@
       ],
       "addedAt": "2026-12-05",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "chatlaw-multi-agent-legal-assistant-moe",
+      "title": "Chatlaw: A Multi-Agent Legal Assistant based on a Role-Aligned Mixture-of-Experts Architecture",
+      "url": "https://www.sciencedirect.com/science/article/pii/S2667325826004048",
+      "source": "sciencedirect.com / Peking University",
+      "tags": [
+        "ai",
+        "llm",
+        "legal tech",
+        "mixture of experts",
+        "agents"
+      ],
+      "summary": "A Peking University paper (Elsevier, 2026; first posted on arXiv in 2023) describing Chatlaw, a Chinese legal-consultation assistant built to reduce AI hallucinations by imitating how a law firm works. Four AI roles run in sequence: a legal assistant uses a knowledge graph to decide which facts it must collect and keeps asking follow-up questions; a legal researcher retrieves current statutes and judicial interpretations, checked by a critic model; a senior lawyer writes the advice with a risk check; and a legal editor turns it into formal documents from templates. The underlying model is a mixture-of-experts version of InternLM2, which routes each token to two of four expert layers, trained on about 4 million legal samples across 44 task types. As reported, it averaged 60.08 on the LawBench benchmark versus 52.35 for GPT-4, beat GPT-4 on China's legal qualification exam, and was rated best by legal experts on real consultations. The authors say it can still cite fabricated or outdated laws, can be misled by users, and needs stronger privacy protection. This summary is based on the open arXiv version; the journal version may differ.",
+      "learningPoints": [
+        "Giving an LLM a fixed procedure with separate roles (intake, research, advice, drafting) is a practical way to make it behave more like a careful professional.",
+        "A knowledge graph can steer the conversation, listing the facts the assistant must ask about before it answers.",
+        "Retrieving current rules at answer time, then having a second model check the result, reduces reliance on what the model memorized during training.",
+        "Mixture-of-experts adds capacity cheaply by sending each token to only a few expert layers instead of the whole network.",
+        "Benchmark wins on legal exams do not remove the core risks: fabricated citations, users steering the model, and sensitive personal data in prompts."
+      ],
+      "addedAt": "2026-12-13",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "non-determinism-chatgpt-code-generation",
+      "title": "An Empirical Study of the Non-determinism of ChatGPT in Code Generation",
+      "url": "https://doi.org/10.1145/3697010",
+      "source": "ACM TOSEM / King's College London, UCL, University of Bristol",
+      "tags": [
+        "ai",
+        "llm",
+        "code generation",
+        "software engineering",
+        "reproducibility"
+      ],
+      "summary": "A study in ACM Transactions on Software Engineering and Methodology by Ouyang, Zhang, Harman and Wang measuring how much ChatGPT's code changes when you ask the same question repeatedly. They sent each of 829 Python problems from three benchmarks (CodeContests, APPS, HumanEval) to ChatGPT five times and compared whether the programs passed the same tests, how similar their text was, and how similar their structure was. At the default temperature, the share of problems where no two of the five programs produced the same test outputs was 75.76% on CodeContests, 51.00% on APPS and 47.56% on HumanEval, and for some problems one run passed every test while another passed none. Setting temperature to 0 helped but did not make output deterministic: 18% to 44% of problems still had no matching outputs. Longer and harder problems varied more, GPT-4 was somewhat steadier than GPT-3.5 at default settings, and asking for concise code was more stable than chain-of-thought prompting. Only 21.1% of 76 recent code-generation papers accounted for this randomness, so the authors urge repeated runs and reporting variance.",
+      "learningPoints": [
+        "A single LLM answer is one sample: for half or more of benchmark problems, five identical requests gave programs that behaved differently.",
+        "Temperature 0 reduces randomness but does not guarantee the same output, so it is not a reproducibility guarantee.",
+        "Longer and harder task descriptions produce more variation between runs.",
+        "Prompt style affects stability: asking for concise code was steadier than chain-of-thought, which was slightly more accurate but less consistent.",
+        "Evaluations of AI coding tools should repeat runs, report variance and use more than one benchmark."
+      ],
+      "addedAt": "2026-12-13",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "promptware-engineering",
+      "title": "Promptware Engineering: Software Engineering for Prompt-Enabled Systems",
+      "url": "https://doi.org/10.1145/3796535",
+      "source": "ACM TOSEM / Tsinghua, NTU, Peking University, King's College London",
+      "tags": [
+        "ai",
+        "llm",
+        "prompt engineering",
+        "software engineering",
+        "agents"
+      ],
+      "summary": "A 2026 vision paper in ACM Transactions on Software Engineering and Methodology by Zhenpeng Chen and colleagues arguing that prompts have become the code of LLM applications, which the authors call promptware, yet they are still written by trial and error, a situation they call the promptware crisis. They list ten ways prompts differ from ordinary code: natural language is unstructured and ambiguous; there is no single correct wording; the same prompt gives different outputs; models show bias and human-like traits; their capabilities are unclear and change between versions; errors fail silently; execution control is indirect; prompt injection undermines access control; and there is no memory between calls. The paper then walks through requirements, design, implementation, testing, debugging, evolution, deployment and monitoring, proposing 27 research directions such as typed output contracts, prompt compilers, pass thresholds over repeated test runs, metamorphic testing, version control with rollback, and staged rollouts with guardrails and audit logs. It is a roadmap, not an empirical study.",
+      "learningPoints": [
+        "Treat prompts as software: version them, review them, test them and be able to roll them back.",
+        "LLMs fail silently and vary between runs, so prompt tests need repeated runs with a pass threshold rather than one expected answer.",
+        "Metamorphic testing checks that related inputs give consistently related outputs, which works when there is no single correct answer.",
+        "Swapping or upgrading the model is a change to the program, so every prompt should be re-validated afterward.",
+        "Prompt injection and weak access control mean security has to be designed into prompt-based systems from the start."
+      ],
+      "addedAt": "2026-12-13",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "limits-of-the-network-state-molodtsov",
+      "title": "The Limits of the Network State",
+      "url": "https://molodtsov.me/2025/08/the-limits-of-the-network-state/",
+      "source": "molodtsov.me / Yury Molodtsov",
+      "tags": [
+        "network states",
+        "governance",
+        "sovereignty",
+        "critique",
+        "opinion"
+      ],
+      "summary": "An opinion essay (August 2025) by Yury Molodtsov arguing that Balaji Srinivasan's network state, which plans to \"go cloud first, land last\" and win diplomatic recognition, cannot become more than a club or online forum. The author says he likes the vision but that sovereign states hold three monopolies they will not share. Identity: crypto IDs such as ENS names or Palau's blockchain Digital Residency are a \"library card\" that gets you into zero countries, while only the Vatican and the Order of Malta issue recognized passports without territory, and sparingly. Taxation: the US treats crypto as property and requires brokers to report digital-asset sales to the IRS from 2025, so network-state members would pay normal taxes plus any internal dues. Force: following Max Weber, a state is defined by its monopoly on legitimate violence; a network state hosted by a weak state invites crime or takeover, and strong states such as the US or Singapore will not cede sovereignty. Partly recognized places like Abkhazia or Northern Cyprus got recognition from a regional power for political reasons, not merit. New land is no escape either: artificial islands are oil-funded (Dubai) or used to press territorial claims (China in the South China Sea).",
+      "learningPoints": [
+        "The essay's core test is three state monopolies: identity, taxation and the legitimate use of force. A network state lacks all three.",
+        "A crypto identity is not citizenship unless other countries accept it at the border; today none do.",
+        "Recognition of new or partial states has historically come from a regional power for political reasons, which a startup community cannot offer.",
+        "Tax authorities are tightening crypto reporting, so members would likely pay their home country's taxes on top of any network-state dues.",
+        "Seasteading and artificial islands either need oil-state money or become pieces in existing territorial disputes."
+      ],
+      "addedAt": "2026-12-13",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "network-societies-not-network-states",
+      "title": "We need network societies, not network states",
+      "url": "https://www.cip.org/blog/network-societies",
+      "source": "cip.org / Collective Intelligence Project",
+      "tags": [
+        "network states",
+        "governance",
+        "democracy",
+        "collective intelligence",
+        "critique",
+        "opinion"
+      ],
+      "summary": "A critique by Divya Siddarth, Glen Weyl and Anne-Marie Slaughter, published by the Collective Intelligence Project, of Balaji Srinivasan's book The Network State, which they call \"slapdash but sincere.\" They label its ideology \"exitocracy\": leaving systems you dislike instead of reforming them. Exit matters, they argue, but it needs somewhere good to go, and the book's model is \"less Star Trek and more Game of Thrones\": founder-led communities built around one commandment (examples from the book include \"keto kosher\" and \"biofreedom\"), with founders holding administrative control over members' on-chain assets, which makes exit lopsided in the founder's favor. They estimate at most about 1% of people would want to join, since religious believers, people rooted in a place or family, people committed to equality or democracy and people who cannot afford property drop out, and they note that historical new states (Utah, Liberia, Israel) needed far deeper shared ideologies. Drawing on J.C.R. Licklider's \"network of networks\" and his warning that weak protocols would let monopolies capture networks, they propose \"network societies\" instead: overlapping, pluralist communities using collective-intelligence tools (Taiwan, Estonia, Wikipedia), public-goods funding and data cooperatives to fix physical-world problems like housing and education.",
+      "learningPoints": [
+        "The essay separates exit (leaving) from voice (changing a system from inside) and argues a healthy society needs both.",
+        "Single-commandment communities with founder control over members' assets concentrate power rather than spread it.",
+        "Who would actually join is a hard constraint: the authors estimate the likely population at about 1% of the world.",
+        "Their alternative is pluralism: people belong to many overlapping networks, with no single \"right scale\" of governance.",
+        "Most urgent problems (housing, education, supply chains, representation) are physical, so network tools should strengthen existing institutions rather than replace them."
+      ],
+      "addedAt": "2026-12-13",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "no-country-for-tech-bros",
+      "title": "No Country for Tech Bros",
+      "url": "https://thepointmag.com/politics/no-country-for-tech-bros/",
+      "source": "thepointmag.com / Sam Venis",
+      "tags": [
+        "network states",
+        "governance",
+        "reportage",
+        "critique",
+        "opinion"
+      ],
+      "summary": "A long reported essay by Sam Venis in The Point (web, September 2026) from the Network State Conference in Singapore and Balaji Srinivasan's Network School in Forest City, a largely empty Chinese-backed development in Malaysia. Venis set the movement against the political attention it gained in 2025 and 2026, including Próspera's legal fight with Honduras and the Trump administration's \"Freedom Cities\" proposal, and argues it borrows heavily from Singapore's authoritarian-technocratic model and from special economic zones. As he reports it, the school was secretive, students faced mold and pressure to sign NDAs, recordings show Srinivasan dismissing the mold as \"social contagion\" and steering the community toward real-estate work, and one student compared the change to platform \"enshittification.\" He criticizes Srinivasan's framing of tech elites as a persecuted group on the model of Zionism. In July 2026, he reports, Malaysian authorities revoked the school's business license and Srinivasan announced a move to Kazakhstan. Venis's conclusion is that a network state cannot escape geography, host-country law or the ordinary problems of governing people.",
+      "learningPoints": [
+        "The network state moved from a cloud-first idea to a physical one, which exposed it to host-country law, as shown when Malaysia revoked the school's license.",
+        "Its governance style, opt in or leave, resembles how a platform company treats users more than how a state treats citizens.",
+        "Much of the movement's model comes from Singapore and special economic zones: technocratic, investor-friendly and not democratic.",
+        "Reported problems on the ground (living conditions, NDAs, leadership dismissing complaints) are a test of whether founder-led communities protect members.",
+        "This is one journalist's account, written partly from documents and recordings; read it alongside the movement's own materials."
+      ],
+      "addedAt": "2026-12-13",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "assessing-the-network-state-in-2050",
+      "title": "Assessing the Network-State in 2050",
+      "url": "https://divergentoptions.org/2022/12/26/assessing-the-network-state-in-2050/",
+      "source": "divergentoptions.org / Bryce Johnston",
+      "tags": [
+        "network states",
+        "geopolitics",
+        "national security",
+        "governance"
+      ],
+      "summary": "A short national-security assessment (Divergent Options, December 2022) by Bryce Johnston, a US Army officer writing in a personal capacity, that treats Balaji Srinivasan's network state as a possible future rival to nation-states and asks what governments should prepare for. Johnston defines a network state as \"a cohesive digital community that is capable of achieving political aims.\" It has a weak claim to the classic monopoly on violence, he says, but could instead gain power by controlling networks such as payments, communication and transport, and online groups like QAnon and WallStreetBets show digital communities can mobilize people offline. He argues the network state \"is not inevitable\" and needs three trends by 2050: the marginal cost of capital, of computing and of energy all approaching zero. He rates the likelihood high, which would mean a multipolar world with more friction and miscalculation, where \"advanced missile systems and drones will do little\" against a network state and competition shifts to protecting infrastructure, information campaigns and cyber operations. Unlike the other critiques in the collection, it does not oppose the idea; it is a threat assessment written for states.",
+      "learningPoints": [
+        "This is a threat assessment from a nation-state's point of view, not an advocacy piece or a takedown.",
+        "Power can come from controlling networks (money, communication, transport), not only from controlling territory or force.",
+        "The author's argument rests on three conditions: near-zero marginal costs of capital, computing and energy by 2050. Interest rates were already rising fast when he wrote, which puts the first in doubt.",
+        "If network states emerge, conflict with them would be fought through cyber operations and information, not missiles.",
+        "Several sources in the article are secondary or simplified, so treat its specific figures with care."
+      ],
+      "addedAt": "2026-12-13",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
