@@ -6,6 +6,7 @@ import { useFarcasterAuth } from '@/lib/farcaster-auth';
 import { useFarcasterWrites } from '@/hooks/useFarcasterWrites';
 import StickerPicker from '@/components/StickerPicker';
 import CharacterMeter from '@/components/CharacterMeter';
+import ComposeMarkdownPreview from '@/components/ComposeMarkdownPreview';
 import ComposeInspiration from '@/components/ComposeInspiration';
 import { splitCastText, publishCastParts, castTextBytes, MAX_CAST_BYTES, type ThreadProgress } from '@/lib/cast-text';
 import { ensureAuthHeaders, requirePostingAuthHeaders } from '@/lib/client-auth';
@@ -692,6 +693,7 @@ function ComposePageInner() {
                 </div>
               )}
             </div>
+            <ComposeMarkdownPreview text={text} />
 
             {/* Image previews */}
             {uploadedImages.length > 0 && (
