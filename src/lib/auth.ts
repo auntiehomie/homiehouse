@@ -256,6 +256,7 @@ function requiredSessionScope(request: NextRequest): SessionScope | null {
       "write:profile",
       ["/api/pfp-studio", "/api/push/subscribe", "/api/my-data"],
     ],
+    ["write:wallet", ["/api/wallet/link"]],
   ];
 
   for (const [scope, prefixes] of groups) {

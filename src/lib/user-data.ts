@@ -118,6 +118,18 @@ export const USER_DATA: UserDataTable[] = [
     disposition: "delete",
   },
   {
+    table: "linked_wallets",
+    where: "fid = $1",
+    label: "Wallets you linked to your account (addresses only, no keys)",
+    disposition: "delete",
+  },
+  {
+    table: "wallet_link_challenges",
+    where: "fid = $1",
+    label: "Unused wallet-link requests (expire after 5 minutes)",
+    disposition: "delete",
+  },
+  {
     table: "muted_accounts",
     where: "user_fid = $1",
     label: "Muted accounts",

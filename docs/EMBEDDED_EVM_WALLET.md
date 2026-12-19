@@ -1,6 +1,6 @@
 # Embedded EVM wallet implementation plan
 
-**Status:** ZeroDev passkey wallet spike implemented for Preview on Base Sepolia; manual dashboard and device testing remains.
+**Status:** ZeroDev passkey wallet spike implemented for Preview on Base Sepolia, with server-verified account linking. Manual dashboard and device testing remains.
 **Research date:** 2026-11-11
 
 ## Current HomieHouse state
@@ -25,7 +25,7 @@ Do not assume a ZeroDev passkey is automatically linked to a HomieHouse account.
 
 ## What Amanda needs to set up
 
-1. Create a ZeroDev dashboard account and a separate test project for HomieHouse.
+1. Create a ZeroDev dashboard account at https://dashboard.zerodev.app and a separate test project for HomieHouse.
 2. Enable **Base Sepolia** and the **passkey** auth method for that project.
 3. Add the exact preview origin being tested and `http://localhost:3000` if local testing will be used. Do not allowlist production until the test flow is approved.
 4. Copy the ZeroDev **project ID**. It is a client configuration value; do not send or commit secret API keys.
@@ -41,7 +41,12 @@ Do not set a ZeroDev AA host variable initially; the Wallet SDK defaults to `htt
 - Signed-in HomieHouse users can create a ZeroDev wallet with a passkey or log in with a previously registered passkey.
 - The route displays the test ETH balance and supports a user-entered native testnet transfer with transaction hash, confirmation, and error states.
 - The entry point appears on the HH2 wallet page only when `NEXT_PUBLIC_ZERODEV_PROJECT_ID` is configured in the build environment.
-- The wallet is not yet bound to a HomieHouse profile through a server-verified signed challenge. Do not treat it as a production account-linked wallet or use the address for mainnet HH2.
+- **Account linking (Dec 2026):** a signed-in user taps "Link to my account". The browser calls `POST /api/wallet/link/challenge` with `{ address, chainId }`; the server stores a single-use nonce for the session FID and returns a message naming the domain, FID, address, chain and a 5-minute expiry. The wallet signs it, and `POST /api/wallet/link` with `{ nonce, signature }` consumes the nonce first, verifies the signature (offline ECDSA for plain EOAs, then viem `verifyMessage` for ERC-1271/ERC-6492 smart accounts), and stores the address in `linked_wallets`. `GET` lists your wallets and `DELETE { address }` unlinks one.
+  - The FID comes only from the session. The address is the table's primary key, so one address can belong to one account. Max 5 wallets per account. Base Sepolia (84532) only.
+  - New session scope `write:wallet`. Wallet sign-ins and signer sessions both get it; sessions issued before this change must sign in again.
+  - Both tables are in my-data export and delete.
+  - Not yet verified on a device: what signature format ZeroDev returns in `7702` mode before the account has sent its first transaction. If linking fails with "signature does not match", send one test transaction first, then retry, and report it.
+- Do not use the linked address for mainnet HH2 yet.
 - Manual testing still needs the configured ZeroDev project, an allowlisted Preview origin, a passkey-capable browser/device, and Base Sepolia ETH.
 
 ## Implementation sequence
