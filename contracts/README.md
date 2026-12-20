@@ -14,6 +14,8 @@ The tests cover constructor validation, tier minimum/maximum amounts, token cust
 
 Before any deployment, also confirm the production HH2 token reports 18 decimals; the contract's bounds use `ether` units.
 
+Step-by-step deploy commands, including a Base Sepolia trial with the throwaway `testnet/TestHH2.sol` token, are in `docs/HH2_STAKING_DEPLOY.md`.
+
 Before enabling the staking UI:
 
 1. Compile and review the contract, then deploy it to Base with the HH2 token address `0x5C5F3618e82C4b32e26De858ca66331D9A722B07`.
