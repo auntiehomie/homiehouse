@@ -6,7 +6,13 @@ Try the staking contract on Base Sepolia first with a throwaway test token, then
 
 ## Before you start
 
-- Install Foundry: <https://getfoundry.sh>. Open a new terminal afterwards, or `forge` won't be found.
+- Install Foundry: <https://getfoundry.sh>. Open a new terminal afterwards. If `forge` or `foundryup` still isn't found, add Foundry to your PATH (the colon after `$PATH` matters):
+
+  ```sh
+  echo 'export PATH="$PATH:$HOME/.foundry/bin"' >> ~/.bashrc
+  source ~/.bashrc
+  ```
+
 - Run every command below from the root of an up-to-date `homiehouse` checkout (the folder with `foundry.toml`). Start with `forge test`; every test should pass.
 - Use a separate test wallet for Base Sepolia, not the wallet that holds real HH2 or the treasury.
 - Get free Base Sepolia ETH, once you have the test wallet's address (below), from a faucet listed at <https://docs.base.org/base-chain/network-information/network-faucets>. Some faucets need mainnet ETH or past activity in the wallet, so a brand-new wallet is refused; try another on the list.
@@ -99,7 +105,7 @@ cast send $STAKING "withdraw(uint256,uint256)" 1 $FID --rpc-url $RPC --account h
 
 | Message | Likely cause and fix |
 | --- | --- |
-| `forge: command not found` | Open a new terminal, or run `foundryup` again. |
+| `forge: command not found` | Foundry isn't on your PATH. Use the PATH fix under "Before you start", then run `foundryup` if `forge` is still missing. |
 | `syntax error near unexpected token` | A placeholder still has angle brackets. Set the variable again with just the value. |
 | `No such file or directory` for a contract, or "no contract found" | You're not in the repo root, or your checkout is old. Run `git pull` on `master`. |
 | `insufficient funds for gas` | The test wallet has no Base Sepolia ETH. Mainnet ETH doesn't count. |
