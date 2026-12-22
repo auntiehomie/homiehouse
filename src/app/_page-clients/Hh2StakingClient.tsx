@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
   useAccount,
@@ -26,6 +27,9 @@ import {
   HH2_TOKEN_ABI,
   HH2_TOKEN_ADDRESS,
 } from "@/lib/hh2-contracts";
+
+/** Amanda, who runs Homiehouse and is looking for staking testers. */
+const STAKING_CONTACT_FID = 3103;
 
 interface StakingTier {
   id: string;
@@ -457,24 +461,36 @@ export default function Hh2StakingClient() {
         </div>
       </div>
 
-      {!HH2_STAKING_ADDRESS && (
-        <div
-          style={{
-            ...styles.card,
-            marginBottom: 12,
-            borderColor: "rgba(251,191,36,0.4)",
-          }}
-        >
-          <strong style={{ color: "#fbbf24" }}>
-            Staking contract deployment is required
-          </strong>
-          <p style={{ ...styles.muted, marginBottom: 0 }}>
-            The old staking entries did not lock wallet tokens. New stakes will
-            be enabled after the verified Base staking contract is deployed and
-            configured.
-          </p>
-        </div>
-      )}
+      <div
+        role="note"
+        style={{
+          ...styles.card,
+          marginBottom: 12,
+          borderColor: "rgba(251,191,36,0.4)",
+        }}
+      >
+        <strong style={{ color: "#fbbf24" }}>
+          {HH2_STAKING_ADDRESS
+            ? "Staking is in testing"
+            : "Staking is in testing and isn\u2019t open here yet"}
+        </strong>
+        <p style={{ ...styles.muted, margin: "6px 0 10px" }}>
+          The staking contract has not had an independent security review. A bug
+          could lock your HH2 permanently, and Homiehouse can&apos;t pause the
+          contract or recover your tokens. Only stake what you can afford to
+          lose.
+        </p>
+        <p style={{ ...styles.muted, margin: 0 }}>
+          Want to help test staking? Contact me first through{" "}
+          <Link
+            href={`/profile?fid=${STAKING_CONTACT_FID}`}
+            style={{ color: "#c4b5fd", textDecoration: "underline" }}
+          >
+            my profile
+          </Link>
+          : reply to one of my casts or mention me in yours.
+        </p>
+      </div>
       {HH2_STAKING_ADDRESS && !address && (
         <div style={{ ...styles.card, ...styles.muted, marginBottom: 12 }}>
           Connect your wallet to read your Base HH2 balance and stake tokens.
@@ -820,8 +836,8 @@ function StakingTierCard({
               disabled={busy}
               onChange={(event) => setUnderstood(event.target.checked)}
             />
-            I understand I can&apos;t get this HH2 back for {tier.lockDays}{" "}
-            days.
+            I understand this is in testing and has not been security reviewed,
+            and that I can&apos;t get this HH2 back for {tier.lockDays} days.
           </label>
           <div
             style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}
