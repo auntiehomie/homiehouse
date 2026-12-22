@@ -302,7 +302,7 @@ export default function Hh2Client() {
                   padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600,
                   background: '#fbbf24', color: '#000', textDecoration: 'none',
                 }}>
-                  Earn More →
+                  Keep learning →
                 </Link>
                 <Link href="/shop" style={{
                   padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600,
