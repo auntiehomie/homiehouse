@@ -29,6 +29,7 @@ export type SessionScope =
   | "write:profile"
   | "write:shop"
   | "write:vault"
+  | "write:wallet"
   | "read:all";
 
 interface SessionClaims {
@@ -150,6 +151,7 @@ export async function createSession(
     "write:profile",
     "write:shop",
     "write:vault",
+    "write:wallet",
   ];
 
   const now = Math.floor(Date.now() / 1000);

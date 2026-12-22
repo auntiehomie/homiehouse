@@ -14,6 +14,7 @@ import {
 } from "@/lib/compose-modal-events";
 import Image from "next/image";
 import StickerPicker from "@/components/StickerPicker";
+import ComposeMarkdownPreview from "@/components/ComposeMarkdownPreview";
 import { MAX_CAST_EMBEDS, MAX_CAST_PHOTOS } from "@/lib/cast-embeds";
 import { buildCastGalleryUrl } from "@/lib/cast-gallery";
 import { useComposeDraft } from "@/components/vault/useComposeDraft";
@@ -1082,6 +1083,7 @@ export default function ComposeModal() {
                 </div>
               )}
             </div>
+            <ComposeMarkdownPreview text={text} />
 
             {/* Hidden file input */}
             <input
