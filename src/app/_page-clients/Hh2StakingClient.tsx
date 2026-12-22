@@ -425,7 +425,7 @@ export default function Hh2StakingClient() {
           margin: "0 0 14px",
         }}
       >
-        🔒 HH2 Staking — Lock & Earn More
+        🔒 HH2 Staking — Lock & boost your learning rewards
       </h2>
       <div
         style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}
