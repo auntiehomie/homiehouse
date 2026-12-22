@@ -44,6 +44,8 @@ export const NEW_COURSE_IDS = new Set([
   'creator-first-100-fans',
   'defi-first-swap',
   'how-language-models-answer',
+  'farcaster-export',
+  'business-second-brain',
 ]);
 
 /**

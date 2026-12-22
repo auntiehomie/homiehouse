@@ -1512,3 +1512,36 @@ nav a:not(.no-underline):hover { color: var(--accent); }
   .hh-progress-fill { animation: none !important; }
   .hh-lift, .hh-lift:hover { transition: none; transform: none; }
 }
+
+/* ── Compose markdown preview (src/components/ComposeMarkdownPreview.tsx) ── */
+.compose-md-preview {
+  margin-top: 8px;
+}
+.compose-md-preview-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted-on-dark);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.compose-md-preview-toggle[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.compose-md-preview-panel {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.compose-md-preview-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--muted-on-dark);
+}

@@ -129,7 +129,7 @@ export default function WalletPage() {
             <ConnectButton label="Connect" />
           </div>
 
-          {process.env.NEXT_PUBLIC_ZERODEV_PROJECT_ID && (
+          {process.env.NEXT_PUBLIC_PASSKEY_WALLET_ENABLED === '1' && (
             <div style={{
               display: 'flex',
               alignItems: 'center',
@@ -142,10 +142,10 @@ export default function WalletPage() {
               marginBottom: 24,
             }}>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-on-dark)' }}>Try the embedded wallet</div>
-                <div style={{ fontSize: 12, color: 'var(--muted-on-dark)', marginTop: 4 }}>Preview experiment on Base Sepolia testnet</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-on-dark)' }}>Try the HomieHouse passkey wallet</div>
+                <div style={{ fontSize: 12, color: 'var(--muted-on-dark)', marginTop: 4 }}>Your own wallet, unlocked by a passkey. Base Sepolia testnet preview.</div>
               </div>
-              <Link href="/wallet/embedded" style={{
+              <Link href="/wallet/passkey" style={{
                 background: 'var(--btn-primary-bg)',
                 color: 'var(--btn-primary-color)',
                 border: '1px solid var(--border)',
