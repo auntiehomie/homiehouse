@@ -5,7 +5,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 
   test.describe(`${viewport.width}px`, () => {
     test.use({ viewport, serviceWorkers: 'block' });
 
-    test('paid checkout return unlocks premium listing and lesson; Messages exposes the encrypted-message test', async ({ page }) => {
+    test('paid checkout return unlocks premium listing and lesson; Messages shows the inbox', async ({ page }) => {
       await page.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin !== 'http://localhost:3000') return route.abort();
@@ -46,8 +46,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1180 
       }
       await expect(page.getByText('Paid lesson content', { exact: true })).toBeVisible();
       await page.goto('/messages', { waitUntil: 'domcontentloaded' });
-      await expect(page.getByRole('heading', { name: 'Encrypted message test' })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Run E2EE test' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Messages', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'New message' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Encrypted message test' })).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     });
   });
