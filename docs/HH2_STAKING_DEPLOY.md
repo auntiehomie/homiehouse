@@ -61,8 +61,10 @@ cast send $TOKEN "mint(address,uint256)" $ME $(cast to-wei 10000) --rpc-url $RPC
 
 ## 2. Deploy the staking contract
 
+Keep `--constructor-args` last: it treats everything after it as a constructor argument.
+
 ```sh
-forge create contracts/HH2Staking.sol:HH2Staking --constructor-args $TOKEN --rpc-url $RPC --account hh2-test --broadcast
+forge create contracts/HH2Staking.sol:HH2Staking --rpc-url $RPC --account hh2-test --broadcast --constructor-args $TOKEN
 ```
 
 Copy the new `Deployed to` address:
@@ -110,6 +112,7 @@ cast send $STAKING "withdraw(uint256,uint256)" 1 $FID --rpc-url $RPC --account h
 | `No such file or directory` for a contract, or "no contract found" | You're not in the repo root, or your checkout is old. Run `git pull` on `master`. |
 | `insufficient funds for gas` | The test wallet has no Base Sepolia ETH. Mainnet ETH doesn't count. |
 | `Dry run enabled, not broadcasting transaction` | `--broadcast` is missing, so nothing was deployed. |
+| `Constructor argument count mismatch` | `--constructor-args` isn't last. Move it, with the token address, to the end of the command. |
 | `MainnetNotAllowed` | `$RPC` points at Base mainnet. Set it to `https://sepolia.base.org`. |
 | `InsufficientAllowance` | The approve step is missing or hasn't confirmed yet. Wait a few seconds, then stake again. |
 | `InsufficientBalance` | The mint step didn't go through, or went to another address. |
@@ -124,7 +127,7 @@ Before repeating a deploy, check whether the first one worked: `cast code <addre
 Only after the Sepolia checks pass:
 
 1. Confirm the real HH2 token reports 18 decimals: `cast call 0x5C5F3618e82C4b32e26De858ca66331D9A722B07 "decimals()(uint8)" --rpc-url https://mainnet.base.org`.
-2. Deploy `HH2Staking` to Base with `--constructor-args 0x5C5F3618e82C4b32e26De858ca66331D9A722B07` and `--rpc-url https://mainnet.base.org`, from the wallet you choose for it. The contract has no owner, so the deploying wallet gets no special power.
+2. Deploy `HH2Staking` to Base with `--rpc-url https://mainnet.base.org` and, at the very end of the command, `--constructor-args 0x5C5F3618e82C4b32e26De858ca66331D9A722B07`, from the wallet you choose for it. The contract has no owner, so the deploying wallet gets no special power.
 3. Verify the source on BaseScan so anyone can read it.
 4. Set `NEXT_PUBLIC_HH2_STAKING_CONTRACT_ADDRESS` in Vercel production and redeploy.
 5. Stake a small amount from the app and check that it shows up with its boost.
