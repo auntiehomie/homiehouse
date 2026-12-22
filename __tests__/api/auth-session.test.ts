@@ -135,7 +135,7 @@ describe("POST /api/auth/session", () => {
     expect(mockVerifyAuth).not.toHaveBeenCalled();
     expect(mockCreateSession).toHaveBeenCalledWith(
       42,
-      expect.objectContaining({ scopes: ["read:all", "write:vault"] }),
+      expect.objectContaining({ scopes: ["read:all", "write:vault", "write:wallet"] }),
     );
   });
 

@@ -4,10 +4,9 @@
  * Channel queries — channel list and per-channel feed.
  */
 
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
-import { fetchChannelList, fetchChannelFeed } from '@/lib/hypersnap';
+import { useQuery } from '@tanstack/react-query';
+import { fetchChannelList } from '@/lib/hypersnap';
 import { channelKeys } from '@/lib/query-keys';
-import { getNextPageCursor } from '@/lib/pagination';
 import type { ChannelInfo } from './users';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -52,25 +51,3 @@ export function useChannelList(limit = 50) {
   });
 }
 
-/** Paginated channel feed (casts in a specific channel). */
-export function useChannelFeed(channelId: string, fid?: number, limit = 25) {
-  return useInfiniteQuery<ChannelFeedPage>({
-    queryKey: channelKeys.feed(channelId),
-    queryFn: async ({ pageParam }) => {
-      const cursor = typeof pageParam === 'string' ? pageParam : undefined;
-      const data = await fetchChannelFeed(channelId, {
-        limit,
-        cursor,
-        ...(fid ? { viewerFid: fid } : {}),
-      });
-      return {
-        casts: data?.casts ?? [],
-        next_cursor: data?.next_cursor ?? null,
-        next: data?.next ?? null,
-      };
-    },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => getNextPageCursor(lastPage),
-    enabled: !!channelId,
-  });
-}

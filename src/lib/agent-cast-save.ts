@@ -1,4 +1,6 @@
 import { sql } from '@/lib/db';
+import { ensureSavedCastTables } from '@/lib/saved-casts-schema';
+import { findOrCreateUserIdForFid } from '@/lib/saved-casts-user';
 import { extractCastText } from '@/lib/agent-context';
 import { fetchCast } from '@/lib/hypersnap';
 
@@ -63,15 +65,12 @@ export async function saveReplyTargetCast(params: {
   const castHash = resolveParentCastHash(cast?.hash) ?? parentHash;
   if (!castText) throw new Error('The parent cast could not be loaded');
 
-  await sql`
-    INSERT INTO users (fid, username)
-    VALUES (${params.userFid}, ${params.username || null})
-    ON CONFLICT (fid) DO UPDATE SET
-      username = COALESCE(EXCLUDED.username, users.username),
-      updated_at = NOW()
-  `;
-  const [user] = await sql`SELECT id FROM users WHERE fid = ${params.userFid} LIMIT 1`;
-  if (!user?.id) throw new Error('Could not find the HomieHouse user record');
+  await ensureSavedCastTables();
+  const userId = await findOrCreateUserIdForFid(params.userFid, params.username || null);
+  if (userId == null) throw new Error('Could not find the HomieHouse user record');
+  if (params.username) {
+    await sql`UPDATE users SET username = ${params.username}, updated_at = NOW() WHERE id = ${userId}`;
+  }
 
   const timestamp = parseCastTimestamp(cast.timestamp);
   const embeds = Array.isArray(cast.embeds) ? cast.embeds : [];
@@ -81,7 +80,7 @@ export async function saveReplyTargetCast(params: {
       cast_text, cast_timestamp, embeds, raw_cast
     )
     VALUES (
-      ${user.id}, ${castHash}, ${cast.author?.fid ?? null},
+      ${userId}, ${castHash}, ${cast.author?.fid ?? null},
       ${cast.author?.username ?? null}, ${castText}, ${timestamp},
       ${JSON.stringify(embeds)}::jsonb, ${JSON.stringify(cast)}::jsonb
     )

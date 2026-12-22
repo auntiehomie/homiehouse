@@ -59,10 +59,6 @@
     "@wagmi/core": "^3.6.10",
     "@walletconnect/ethereum-provider": "^2.26.1",
     "@walletconnect/utils": "^2.26.0",
-    "@zerodev/ecdsa-validator": "^5.4.9",
-    "@zerodev/sdk": "^5.5.4",
-    "@zerodev/wallet-core": "^0.0.7",
-    "@zerodev/wallet-react": "^0.0.10",
     "date-fns": "^2.30.0",
     "draft-js": "^0.11.7",
     "jose": "^6.2.14",
@@ -71,6 +67,7 @@
     "langchain": "^1.4.5",
     "next": "^16.4.6",
     "openai": "^7.34.0",
+    "permissionless": "^0.5.2",
     "pg": "^8.23.1",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.0",
@@ -120,6 +117,7 @@
       "ws": "^8.23.1"
     },
     "immutable": "3.8.4",
-    "@grpc/grpc-js": "^1.14.7"
+    "@grpc/grpc-js": "^1.14.7",
+    "semver@^7.0.0": "^7.8.6"
   }
 }

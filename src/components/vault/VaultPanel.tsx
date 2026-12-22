@@ -24,6 +24,7 @@ import {
   clearSetupProgress,
   preparePendingOnce,
   readSetupProgress,
+  restoreSetupProgress,
   setupInProgress,
   writeSetupProgress,
 } from "./setupProgress";
@@ -116,16 +117,33 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong.";
 }
 
-function downloadKit(code: string, username?: string | null) {
-  const blob = new Blob([recoveryKitText(code, username)], {
-    type: "text/plain",
-  });
+const KIT_FILENAME = "homiehouse-vault-recovery-kit.txt";
+
+/**
+ * True on an iPhone or iPad, or when HomieHouse runs as an app added to the
+ * Home Screen. There a download leaves the app for a file viewer, and coming
+ * back can reload the page, so the kit is saved through the share sheet.
+ */
+function preferShareSheet(): boolean {
+  if (typeof window === "undefined") return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  const standalone =
+    nav.standalone === true ||
+    window.matchMedia?.("(display-mode: standalone)").matches === true;
+  const ios =
+    /iPad|iPhone|iPod/.test(nav.userAgent) ||
+    (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+  return standalone || ios;
+}
+
+function downloadKitFile(text: string) {
+  const blob = new Blob([text], { type: "text/plain" });
   const url = URL.createObjectURL(blob);
   // Some browsers ignore clicks on a link that isn't in the page, or open it
   // as a page instead of saving it, so add it, click it and take it away.
   const a = document.createElement("a");
   a.href = url;
-  a.download = "homiehouse-vault-recovery-kit.txt";
+  a.download = KIT_FILENAME;
   a.rel = "noopener";
   a.style.display = "none";
   document.body.appendChild(a);
@@ -133,6 +151,28 @@ function downloadKit(code: string, username?: string | null) {
   a.remove();
   // Leave the file available while the save dialog is open.
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+async function saveKit(code: string, username?: string | null) {
+  const text = recoveryKitText(code, username);
+  if (preferShareSheet() && typeof File !== "undefined") {
+    const file = new File([text], KIT_FILENAME, { type: "text/plain" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        // The share sheet offers Save to Files, Notes and password managers
+        // without leaving the app.
+        await navigator.share({
+          files: [file],
+          title: "HomieHouse vault recovery kit",
+        });
+        return;
+      } catch (e) {
+        // Closing the share sheet is not an error.
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+  }
+  downloadKitFile(text);
 }
 
 function printKit(code: string, username?: string | null) {
@@ -178,7 +218,17 @@ function SetupSheet({
   useEffect(() => {
     let active = true;
     preparePendingOnce(fid, prepareVault)
-      .then((p) => active && setPending(p))
+      .then((p) => {
+        if (!active) return;
+        // A setup kept from before a reload comes back at the step it was on.
+        const kept = readSetupProgress(fid);
+        if (kept.pending === p && kept.step !== "why") {
+          setStep(kept.step);
+          setSaved(kept.saved);
+          setConfirm(kept.confirm);
+        }
+        setPending(p);
+      })
       .catch((e) => active && setError(errorText(e)));
     return () => {
       active = false;
@@ -190,7 +240,7 @@ function SetupSheet({
   }, [fid, pending, step, saved, confirm]);
 
   function close() {
-    clearSetupProgress(fid);
+    void clearSetupProgress(fid);
     onClose();
   }
 
@@ -348,7 +398,7 @@ function SetupSheet({
             <div className="hh-vault-row" style={{ marginBottom: 14 }}>
               <button
                 className="hh-vault-btn"
-                onClick={() => downloadKit(pending.recoveryCode, username)}
+                onClick={() => void saveKit(pending.recoveryCode, username)}
               >
                 Download kit
               </button>
@@ -806,6 +856,25 @@ export default function VaultPanel({
   // Reopen setup if it was already showing a recovery code in this tab.
   const [setupOpen, setSetupOpen] = useState(() => setupInProgress(fid));
   const closeRef = useRef<() => void>(() => setSetupOpen(false));
+  const status = vault.status;
+
+  // After a reload, reopen a setup that had already shown a recovery code on
+  // this device, with the same code. Once a vault exists, a leftover setup is
+  // stale, so drop it.
+  useEffect(() => {
+    if (!fid || setupOpen) return;
+    let active = true;
+    if (status === "none") {
+      restoreSetupProgress(fid)
+        .then((inProgress) => active && inProgress && setSetupOpen(true))
+        .catch(() => {});
+    } else if (status === "locked" || status === "unlocked") {
+      void clearSetupProgress(fid);
+    }
+    return () => {
+      active = false;
+    };
+  }, [fid, status, setupOpen]);
 
   let body: React.ReactNode = null;
 

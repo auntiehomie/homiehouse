@@ -157,8 +157,9 @@ export async function POST(req: NextRequest) {
       // approved Ed25519 signer for Farcaster writes. Keep this session
       // read-only for the network until the signer-approval flow is
       // completed. The wallet proof is enough to own an encrypted vault,
-      // which only ever stores ciphertext for this FID.
-      ...(protocolAuth ? { scopes: ["read:all", "write:vault"] as const } : {}),
+      // which only ever stores ciphertext for this FID, and to save a
+      // passkey wallet (only public keys and addresses are stored).
+      ...(protocolAuth ? { scopes: ["read:all", "write:vault", "write:wallet"] as const } : {}),
       userAgent: req.headers.get("user-agent"),
       ipAddress: ip,
     });

@@ -6,7 +6,7 @@ updated: 2026-10-11
 
 ## Next
 
-- [ ] Spike ZeroDev passkey wallet on Base Sepolia; compare MetaMask Embedded Wallets for account binding, reconnect/recovery, Wagmi 3 compatibility, and HH2-compatible ERC-20 calls; keep Hypersnap posting authorization separate [added::2026-11-11] [doc::docs/EMBEDDED_EVM_WALLET.md]
+- [ ] Test the HomieHouse passkey wallet (Safe + passkey + recovery code) on Base Sepolia across devices; then work through the production gate in the doc (recovery hardening, RP ID, bundler, network, post-quantum path) [added::2026-12-19] [doc::docs/EMBEDDED_EVM_WALLET.md]
 
 ## In Progress
 
