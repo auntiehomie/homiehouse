@@ -118,6 +118,13 @@ export const USER_DATA: UserDataTable[] = [
     disposition: "delete",
   },
   {
+    table: "passkey_wallets",
+    where: "fid = $1",
+    label:
+      "Your HomieHouse passkey wallet: its address and public keys (no private keys; the wallet keeps working if you delete this)",
+    disposition: "delete",
+  },
+  {
     table: "muted_accounts",
     where: "user_fid = $1",
     label: "Muted accounts",
