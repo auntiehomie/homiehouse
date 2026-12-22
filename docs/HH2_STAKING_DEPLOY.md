@@ -44,6 +44,34 @@ cast balance $ME --ether --rpc-url $RPC
 
 The first must print `84532` (Base Sepolia). The second must be above 0; if not, use a faucet first.
 
+## Practice chain (no faucet needed)
+
+Foundry's `anvil` runs a throwaway chain on your computer, and lets you skip the 30-day lock. Run `anvil` in a second terminal tab and leave it open; closing it erases the chain. In your first tab:
+
+```sh
+export RPC=http://127.0.0.1:8545
+cast rpc anvil_setBalance $ME 0x8AC7230489E80000 --rpc-url $RPC
+```
+
+That gives the test wallet 10 practice ETH. Now follow steps 1 to 4 below. Paste one command at a time: anything pasted after a command that asks for your password is typed in as the password.
+
+Then skip 31 days, withdraw, and check that all 10,000 tHH2 came back:
+
+```sh
+cast rpc evm_increaseTime 2678400 --rpc-url $RPC
+cast rpc evm_mine --rpc-url $RPC
+```
+
+```sh
+cast send $STAKING "withdraw(uint256,uint256)" 1 $FID --rpc-url $RPC --account hh2-test
+```
+
+```sh
+cast call $TOKEN "balanceOf(address)(uint256)" $ME --rpc-url $RPC
+```
+
+`cast` may show the early-withdraw refusal as `custom error 0x16b82bbe` instead of `StillLocked`.
+
 ## 1. Deploy the test token
 
 `TestHH2` (symbol `tHH2`) is an 18-decimal token anyone can mint. It refuses to deploy on Base mainnet.
