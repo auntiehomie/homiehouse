@@ -4,8 +4,9 @@ import { rateLimit } from "@/lib/ratelimit";
 
 /**
  * GET /api/custody-address?fid=12345
- * Returns the custody address that owns a given FID: the IdRegistry on
- * Optimism for legacy FIDs, Hypersnap's native registry for native FIDs.
+ * Returns the custody address that owns a given FID as Hypersnap sees it:
+ * the IdRegistry events it ingested before the Nov 2026 fork for legacy FIDs,
+ * its native registry for native FIDs.
  */
 export async function GET(req: NextRequest) {
   const forwarded = req.headers.get("x-forwarded-for");
