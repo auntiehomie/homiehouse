@@ -61,7 +61,8 @@ function getAppAccount() {
   return { appFid, account: mnemonicToAccount(mnemonic as `${string}`) };
 }
 
-// Legacy FIDs: IdRegistry on Optimism. Native FIDs (>= 2^32): Hypersnap's native registry.
+// Custody as Hypersnap sees it: frozen pre-fork IdRegistry events for legacy FIDs,
+// Hypersnap's native registry for native FIDs (>= 2^32).
 async function custodyOf(fid: number): Promise<`0x${string}`> {
   const custody = await custodyAddressOf(fid);
   if (!custody) throw new UnknownFidError();
