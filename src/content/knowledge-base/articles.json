@@ -2012,6 +2012,108 @@
       ],
       "addedAt": "2026-12-13",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "canada-bill-c22-lawful-access-act-2026",
+      "title": "Bill C-22, Lawful Access Act, 2026 (first reading)",
+      "url": "https://www.parl.ca/documentviewer/en/45-1/bill/C-22/first-reading",
+      "source": "parl.ca / House of Commons of Canada",
+      "tags": [
+        "privacy",
+        "encryption",
+        "lawful access",
+        "surveillance",
+        "canada",
+        "legislation",
+        "cybersecurity"
+      ],
+      "summary": "The first-reading text (March 12, 2026) of Canada's Lawful Access Act, which became law on December 16, 2026 after amendments in both the House and Senate. Part 1 updates the Criminal Code, CSIS Act and other laws so police and CSIS can get data faster: it defines subscriber information (name, address, account numbers, service dates, device identifiers), lets police demand without a warrant that a telecom confirm whether it serves a given person, creates judge-issued orders for subscriber information on reasonable suspicion, adds warrants to examine data on devices police already hold, and sets up requests to and from foreign providers. These matter because Canada's Supreme Court has held that subscriber information and IP addresses carry a reasonable expectation of privacy. Part 2 enacts the Supporting Authorized Access to Information Act, which lets the federal cabinet require designated classes of electronic service providers to build interception and data-production capabilities and to retain metadata (one year in this text, cut to six months by committee), but never message content, browsing history or social media activity. The Minister of Public Safety can issue confidential orders to any provider, subject to Intelligence Commissioner approval. Providers never have to introduce a 'systemic vulnerability' that weakens encryption or security for users. Penalties reach $250,000 per violation for companies and $500,000 per offence. Part 3 requires a parliamentary review three years after the law takes effect.",
+      "learningPoints": [
+        "Lawful access has two halves: legal powers to demand data, and the technical capability to produce it. Part 2 of C-22 is about forcing the second.",
+        "The systemic vulnerability carve-out is the safeguard against encryption backdoors: no provider can be required to weaken security for all users.",
+        "In Canadian law, subscriber information and IP addresses are private enough that getting them counts as a search, so the bill adds judge-authorized routes to them.",
+        "The linked text is the first-reading version; the enacted law differs (six-month retention, a 'credible risk' test, limits on ministerial orders), so check the final version before relying on a clause.",
+        "Much of Part 2's real effect depends on future regulations and confidential orders, which are not public yet."
+      ],
+      "addedAt": "2026-12-23",
+      "reviewBy": "2027-06-14",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "quilibrium-qkms-sdk",
+      "title": "QKMS SDK: threshold MPC key management",
+      "url": "https://github.com/QuilibriumNetwork/qkms-sdk",
+      "source": "github.com / Quilibrium",
+      "tags": [
+        "cryptography",
+        "mpc",
+        "threshold signatures",
+        "key management",
+        "wallets",
+        "crypto",
+        "dev"
+      ],
+      "summary": "A JavaScript SDK from Quilibrium for embedded crypto wallets whose private keys are never held whole. Keys are created by distributed key generation and split between parties, by default 2-of-2 between Quilibrium's QKMS server and the user's browser, and every signature is computed jointly with threshold multi-party computation (MPC). Other layouts include 2-of-2 between two browsers (QKMS only coordinates and never sees key material), 2-of-3 and 3-of-5. It supports secp256k1 ECDSA for Ethereum and Cosmos (DKLs23 protocol), Ed25519 for Solana, Sui and Stellar (FROST), BLS12-381 and BLS48-581 (Feldman verifiable secret sharing), Decaf448 and Ed448, and threshold RSA. Parties talk over an end-to-end encrypted channel using Signal's X3DH and double ratchet design. Users sign in with an email code or an existing wallet, and each can only use keys they created. It ships React, Node.js and vanilla JS packages. Stated limits include no social login or MFA, no key export without all shares, and no Solana sign-and-send. The repository has one contributor, three commits and no releases, and its license is 'all rights reserved', not open source.",
+      "learningPoints": [
+        "Threshold MPC wallets split a key into shares that sign together, so no single breach, even of the provider, exposes the whole key.",
+        "Each signature scheme needs its own threshold protocol: DKLs23 for ECDSA, FROST for EdDSA, Feldman VSS for BLS, Shoup for RSA.",
+        "Who holds the shares is a trust choice: server plus browser is convenient but makes the provider a required co-signer; browser plus browser removes the provider from custody.",
+        "Public code is not open-source code: an 'all rights reserved' repository can be read but not freely reused.",
+        "A small, unaudited, young project should be evaluated carefully before holding real funds with it."
+      ],
+      "addedAt": "2026-12-23",
+      "reviewBy": "2027-06-23",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "altman-federal-agency-frontier-ai",
+      "title": "Sam Altman proposes a federal agency for frontier AI",
+      "url": "https://x.com/sama/status/2135841878721589325",
+      "source": "x.com / Sam Altman (OpenAI)",
+      "tags": [
+        "ai",
+        "ai safety",
+        "regulation",
+        "policy",
+        "superintelligence"
+      ],
+      "summary": "In a post on X on December 23, 2026, OpenAI CEO Sam Altman calls for a new US federal agency to oversee the most advanced AI. He says models are \"now smarter than people in some important ways\" and that this needs the federal government's attention. The agency would have a dual mandate: protect people from serious AI harms and make sure people everywhere get access to the technology and its benefits. He lists five principles. It should cover only the handful of companies building the most advanced systems, and only systems that could cause catastrophic harm. It should set shared capability limits, require a safety case (a documented argument that a system is safe enough) before a company goes past them, and be able to inspect development. Eventually it should limit how smart AI can be relative to people, with limits that can rise over time. National rules are better than state-by-state rules, though OpenAI will keep working with California and other states meanwhile. And the agency should eventually lead international standards. Altman also says OpenAI has \"substantially slowed\" its own capability gains to focus on safety and security. This is a proposal from the head of a company the agency would regulate. The post names no bill, budget, timeline or specific limits, and critics of similar ideas have warned that regulators can be captured by the companies they oversee.",
+      "learningPoints": [
+        "A safety case reverses the usual burden: the company has to show a system is safe enough before it advances, instead of a regulator having to prove harm afterward.",
+        "The proposal is narrow on purpose. It targets a handful of frontier companies and catastrophic risks, not everyday AI apps or smaller developers.",
+        "Altman prefers an agency to fixed legislation because the technology and science change quickly, but he says other legislative approaches could work.",
+        "The hardest questions are left open: how to measure a model's intelligence, where the limits sit, and who decides when they rise.",
+        "Consider who is speaking. OpenAI would be regulated by this agency, so its proposal can be sincere and also serve its interests. Look for independent views before deciding."
+      ],
+      "addedAt": "2026-12-23",
+      "reviewStatus": "curated-summary",
+      "reviewBy": "2027-02-23"
+    },
+    {
+      "id": "gtig-artex-agentic-offensive-frameworks",
+      "title": "ARTEX and Friends: Enter Agentic Offensive Frameworks",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks",
+      "source": "cloud.google.com / Google Threat Intelligence Group (Mandiant)",
+      "tags": [
+        "cybersecurity",
+        "ai",
+        "agents",
+        "threat intelligence",
+        "cloud security",
+        "incident response",
+        "time-sensitive"
+      ],
+      "summary": "An October 30, 2026 report from Google Threat Intelligence Group (GTIG) and Mandiant saying that, since late August 2026, attackers have been running open-source multi-agent AI pentesting frameworks in real intrusions. The main one is ARTEX, a Go-based platform with six specialized AI sub-agents that plan and run attack steps; others include PentAGI (agents running tools in Kali Linux sandboxes), CAIRN and Hexstrike. A campaign GTIG tracks as UNC7228, which overlaps with the PRC-linked actor Microsoft calls STORM-0940, used ARTEX against cloud and Active Directory environments: it tested stolen Azure and AWS credentials, abused Azure's Kudu admin interface to run commands, used Kerberoasting and DCSync to steal more credentials, prepared large data exfiltration, and sent test emails to over 1,300 internal users through a trusted notification system. The agents work in bursts of seconds (27 events in 23 seconds in one case) and typically went from first account to deep access in about four hours, once in 15 minutes. They are also noisy: one intrusion produced 240 log events as sub-agents overwrote each other, and files and accounts carried incrementing names like artex-probe. GTIG says these tools trade stealth for speed, and assesses with high confidence that cybercrime groups will keep adopting them. It lays out a seven-stage path from prompt-based LLM use to fully autonomous attacks, placing today at stage 5 and forecasting stage 7 within three to six months. Its defense advice comes in five layers: protect cloud control planes, replace long-lived keys with short-lived workload credentials, harden configurations and Active Directory, add rate and abuse limits to high-impact app features, and detect changes in behavior and volume rather than relying on static indicators.",
+      "learningPoints": [
+        "Agentic attack frameworks do not use new techniques; they chain old ones (stolen credentials, misconfigurations, AD abuse) at machine speed, so the defender's time to respond shrinks from days to hours or minutes.",
+        "Today's autonomous attack tools are fast but loud: bursts of activity, error-and-retry loops and patterned names leave clear traces, which is why behavioral and volume-based detection works better than static indicators.",
+        "Long-lived secrets are the fuel: an agent that finds an access key or storage key immediately tests what it can do, so short-lived, workload-bound credentials and least privilege cut off the fastest paths.",
+        "Detailed error messages help attackers' automation learn, so stripping stack traces and SQL errors from external responses is now a defense against AI agents too.",
+        "GTIG's stage forecasts (near-term multi-agent attacks with little human input, medium-term fully autonomous ones) are predictions from late 2026 and should be rechecked against later reporting."
+      ],
+      "addedAt": "2026-12-24",
+      "reviewBy": "2027-06-24",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
