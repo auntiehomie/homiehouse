@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/ratelimit";
 import { getDb } from "@/lib/db";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { verifyCronSecret } from "@/lib/auth";
 import { AuthError } from "@/lib/errors";
 import { safeFetchPublicUrl } from "@/lib/safe-public-fetch";

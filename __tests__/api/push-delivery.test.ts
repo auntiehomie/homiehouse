@@ -11,7 +11,7 @@ jest.mock('@/lib/hypersnap', () => ({ fetchNotifications: jest.fn(), fetchFeed: 
 const mutedAccountsByUser = jest.fn(async () => new Map());
 jest.mock('@/lib/mutes', () => ({ mutedAccountsByUser: (...args: unknown[]) => (mutedAccountsByUser as any)(...args) }));
 jest.mock('@/lib/safe-public-fetch', () => ({ safeFetchPublicUrl: jest.fn() }));
-jest.mock('web-push', () => ({ __esModule: true, default: { setVapidDetails: jest.fn(), generateRequestDetails: jest.fn(() => ({ headers: {}, body: Buffer.from('encrypted') })) } }));
+jest.mock('web-push', () => ({ __esModule: true, setVapidDetails: jest.fn(), generateRequestDetails: jest.fn(() => ({ headers: {}, body: Buffer.from('encrypted') })) }));
 const sub = { id: 'device', user_fid: 12, subscription: { endpoint: 'https://push.example.org/device' }, preferences: { replies: true, mentions: true, newCasts: true }, last_notified_at: '2026-01-01', last_cast_notified_at: '2026-01-01' };
 beforeEach(() => {
  jest.clearAllMocks();

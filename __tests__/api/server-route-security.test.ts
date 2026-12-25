@@ -8,7 +8,7 @@ import { getDb, sql } from '@/lib/db';
 import { fetchNotifications } from '@/lib/hypersnap';
 import { getLLMProviders } from '@/lib/llm';
 import { safeFetchPublicUrl } from '@/lib/safe-public-fetch';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 jest.mock('@noble/ed25519', () => ({}));
 jest.mock('@noble/curves/ed25519', () => ({}));
