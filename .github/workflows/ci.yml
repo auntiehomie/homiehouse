@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       # Match the Playwright version resolved in package-lock.json.
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
     defaults:
       run:
