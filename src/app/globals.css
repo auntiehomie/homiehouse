@@ -1545,3 +1545,9 @@ nav a:not(.no-underline):hover { color: var(--accent); }
   font-size: 11px;
   color: var(--muted-on-dark);
 }
+
+/* Home: the server sends the signed-out landing page. Keep it hidden for
+   signed-in visitors until HomeClient swaps in their own home. */
+[data-hh-signed-in] .hh-home-prehydrate {
+  visibility: hidden;
+}

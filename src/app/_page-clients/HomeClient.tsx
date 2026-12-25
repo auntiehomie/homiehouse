@@ -153,36 +153,16 @@ export default function HomeClient() {
       .catch(() => {});
   }, [mounted]);
 
-  if (!mounted) {
-    return (
-      <div
-        style={{
-          minHeight: "100dvh",
-          background: "#09090b",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <style>{`@keyframes hhSpin{to{transform:rotate(360deg)}}`}</style>
-        <div
-          style={{
-            width: 24,
-            height: 24,
-            borderRadius: "50%",
-            border: "2px solid rgba(255,255,255,0.08)",
-            borderTopColor: "#34d399",
-            animation: "hhSpin 0.8s linear infinite",
-          }}
-        />
-      </div>
-    );
-  }
-
-  if (isAuthenticated) return <AuthenticatedHome />;
+  // The server sends the full landing page, so search engines, link previews
+  // and AI assistants can read it. Signed-in visitors never see it flash: the
+  // inline script in layout.tsx marks <html> before first paint, and
+  // globals.css hides .hh-home-prehydrate until this component mounts.
+  if (mounted && isAuthenticated) return <AuthenticatedHome />;
 
   return (
-    <div className={styles.page}>
+    <div
+      className={mounted ? styles.page : `${styles.page} hh-home-prehydrate`}
+    >
       {/* Nav */}
       <header className={styles.header}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -275,55 +255,56 @@ export default function HomeClient() {
             onClick={() => setShowExplainer(!showExplainer)}
             className={styles.disclosure}
             aria-expanded={showExplainer}
+            aria-controls="home-explainer"
           >
             <span>What is HomieHouse? Who is it for?</span>
             <span className={styles.disclosureIcon} aria-hidden="true">
               {showExplainer ? "−" : "+"}
             </span>
           </button>
-          {showExplainer && (
-            <div
-              style={{
-                marginTop: 12,
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                animation: "hh-fade-in 0.2s ease",
-              }}
-            >
-              <style>{`@keyframes hh-fade-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}`}</style>
-              {EXPLAINER_STEPS.map((item) => (
-                <div
-                  key={item.q}
+          {/* Always in the HTML, so the answers can be found by search. */}
+          <div
+            id="home-explainer"
+            style={{
+              marginTop: 12,
+              display: showExplainer ? "flex" : "none",
+              flexDirection: "column",
+              gap: 10,
+              animation: "hh-fade-in 0.2s ease",
+            }}
+          >
+            <style>{`@keyframes hh-fade-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}`}</style>
+            {EXPLAINER_STEPS.map((item) => (
+              <div
+                key={item.q}
+                style={{
+                  padding: "14px 0",
+                  borderBottom: "1px solid rgba(255,255,255,0.08)",
+                }}
+              >
+                <p
                   style={{
-                    padding: "14px 0",
-                    borderBottom: "1px solid rgba(255,255,255,0.08)",
+                    fontSize: 14,
+                    fontWeight: 700,
+                    color: "#e4e4e7",
+                    margin: "0 0 6px",
                   }}
                 >
-                  <p
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 700,
-                      color: "#e4e4e7",
-                      margin: "0 0 6px",
-                    }}
-                  >
-                    {item.q}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: 13,
-                      color: "#a1a1aa",
-                      lineHeight: 1.6,
-                      margin: 0,
-                    }}
-                  >
-                    {item.a}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+                  {item.q}
+                </p>
+                <p
+                  style={{
+                    fontSize: 13,
+                    color: "#a1a1aa",
+                    lineHeight: 1.6,
+                    margin: 0,
+                  }}
+                >
+                  {item.a}
+                </p>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* ── Sample learning module ── */}
