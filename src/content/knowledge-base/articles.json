@@ -2012,6 +2012,52 @@
       ],
       "addedAt": "2026-12-13",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "metis-hybrid-rollup-settlement-gas",
+      "title": "Can a proof fit when the settlement transaction cannot?",
+      "source": "metis.io",
+      "url": "https://www.metis.io/blog/the-cost-of-verifying-the-post-quantum-hybrid-rollups-proof-on-ethereum",
+      "publishedAt": "2026-12-20",
+      "publisher": "Metis",
+      "tags": [
+        "ethereum",
+        "zk-rollup",
+        "rollup"
+      ],
+      "summary": "Metis measured 16,006,765 gas for a direct hash-based verifier call on a local Ethereum node. The full settlement needed a gas limit around 17.4 million, above the 16,777,216 transaction cap.",
+      "caveats": "Local prototype and separate devnet measurements. Public testnet was planned at publication. Mainnet deployment of this settlement route was unverified.",
+      "learningPoints": [
+        "Beginner: Compare the direct call and the full settlement route against the cap. Explain why passing the first check leaves settlement unresolved.",
+        "Intermediate: Trace how forwarding gas and copying proof data affect the outer transaction.",
+        "Advanced: Compare the 133-blob data checks before and after moving them into the proof. Explain why savings measured on a differently priced devnet cannot be subtracted from the local settlement limit."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-03-25",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "ethereum-rebuilding-blocks-from-local-data",
+      "title": "How much of a block does a node already have?",
+      "source": "ethresear.ch",
+      "url": "https://ethresear.ch/t/rebuilding-ethereum-blocks-and-payloads-from-data-the-network-already-holds/26525",
+      "author": "Csaba Kiraly",
+      "publishedAt": "2026-12-23",
+      "tags": [
+        "ethereum",
+        "decentralization",
+        "data-availability"
+      ],
+      "summary": "In three sampled hours, monitoring nodes had already seen about half of included transactions but only one-third of transaction bytes. With perfect knowledge of cached items, references could save 27–30% of a median payload’s transaction bytes before repair and authentication.",
+      "caveats": "Networking proposal informed by mainnet observations. Real-world savings and timely delivery to home nodes remain unverified.",
+      "learningPoints": [
+        "Beginner: Rebuild an ordered block from cached transactions and request each missing item.",
+        "Intermediate: Cache two of four transactions sized 1, 1, 4 and 4 KB. Show how the same hit rate can recover 20%, 50% or 80% of bytes.",
+        "Advanced: Simulate peer latency and overlapping caches. Compare total bytes and 95th-percentile reconstruction time with a full download."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-03-25",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
