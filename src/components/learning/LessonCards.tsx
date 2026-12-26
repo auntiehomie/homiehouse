@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import LessonWalkthrough from "@/components/learning/LessonWalkthrough";
 import LessonIllustration from "@/components/learning/LessonIllustration";
+import LessonLinkText from "@/components/learning/LessonLinkText";
 import type { LessonScene } from "@/lib/lesson-scene";
 import type {
   LessonContent,
@@ -292,7 +293,7 @@ export function ActionsCard({ items }: { items: string[] }) {
               lineHeight: 1.7,
             }}
           >
-            {action}
+            <LessonLinkText text={action} />
           </span>
         </div>
       ))}
