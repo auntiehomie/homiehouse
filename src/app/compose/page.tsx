@@ -15,6 +15,8 @@ import { MAX_CAST_EMBEDS, MAX_CAST_PHOTOS } from '@/lib/cast-embeds';
 import { buildCastGalleryUrl } from '@/lib/cast-gallery';
 import { resolveComposeReturnDestination } from '@/lib/learning-navigation';
 import { channelDisplayName } from '@/lib/channel-display';
+import { useComposeDraft } from '@/components/vault/useComposeDraft';
+import type { ComposeDraft } from '@/lib/vault/client';
 
 function ComposePageInner() {
   const router = useRouter();
@@ -28,7 +30,7 @@ function ComposePageInner() {
   const fromLearningPlan = destination === '/learn';
   const fromLearningModule = destination?.startsWith('/learn/module?') ?? false;
   const fromAskHomie = destination?.startsWith('/ask-homie') ?? false;
-  const closeComposer = () => destination ? router.replace(destination, { scroll: false }) : router.back();
+  const leaveComposer = () => destination ? router.replace(destination, { scroll: false }) : router.back();
   const parts = splitCastText(text);
   const threadProgress = useRef<{ fingerprint: string; progress: ThreadProgress }>({ fingerprint: '', progress: { hashes: [] } });
   const [loading, setLoading] = useState(false);
@@ -127,6 +129,98 @@ function ComposePageInner() {
       cancelAnimationFrame(frame);
     };
   }, [isEditingCast]);
+
+  // Drafts: the text is saved as it changes (end-to-end encrypted when the
+  // vault is unlocked, otherwise in this browser), so an accidental back
+  // swipe or a tap that leaves the page doesn't lose it. Text prefilled by a
+  // share button only counts once the person has changed it.
+  const drafts = useComposeDraft(userFid);
+  const initialTextRef = useRef(text);
+  const [savedDraft, setSavedDraft] = useState<ComposeDraft | null>(null);
+  const [showDraftDialog, setShowDraftDialog] = useState(false);
+  const draftDoneRef = useRef(false);
+  const isDirty = (text !== initialTextRef.current && text.trim().length > 0) || uploadedImages.length > 0;
+  const currentDraft = (): ComposeDraft => ({
+    text,
+    imageUrls: uploadedImages,
+    stickerUrls,
+    selectedChannel: selectedChannel || undefined,
+    timestamp: Date.now(),
+  });
+  const latestDraftRef = useRef<{ dirty: boolean; draft: () => ComposeDraft }>({ dirty: false, draft: currentDraft });
+  latestDraftRef.current = { dirty: isDirty, draft: currentDraft };
+
+  useEffect(() => {
+    if (!userFid) return;
+    let cancelled = false;
+    void drafts.load().then(draft => {
+      if (cancelled || !draft) return;
+      const hasContent = !!draft.text?.trim() || !!draft.imageUrls?.length;
+      if (hasContent && draft.text !== initialTextRef.current) setSavedDraft(draft);
+    });
+    return () => { cancelled = true; };
+  }, [userFid, drafts.load]);
+
+  useEffect(() => {
+    if (!isDirty || draftDoneRef.current) return;
+    const timer = window.setTimeout(() => drafts.save(currentDraft()), 500);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, uploadedImages, stickerUrls, selectedChannel, isDirty, drafts.save]);
+
+  // Keep the last half second of typing when the page is left suddenly.
+  useEffect(() => {
+    const saveNow = () => {
+      const latest = latestDraftRef.current;
+      if (!latest.dirty || draftDoneRef.current) return;
+      drafts.save(latest.draft());
+      void drafts.flush();
+    };
+    const onHide = () => { if (document.visibilityState === 'hidden') saveNow(); };
+    window.addEventListener('pagehide', saveNow);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', saveNow);
+      document.removeEventListener('visibilitychange', onHide);
+      saveNow();
+    };
+  }, [drafts.save, drafts.flush]);
+
+  function restoreDraft() {
+    const draft = savedDraft;
+    if (!draft) return;
+    setText(draft.text || '');
+    if (Array.isArray(draft.imageUrls)) setUploadedImages(draft.imageUrls.slice(0, MAX_CAST_PHOTOS));
+    else if (draft.imageUrl) setUploadedImages([draft.imageUrl]);
+    if (Array.isArray(draft.stickerUrls)) {
+      setStickerUrls(draft.stickerUrls.filter((url: unknown): url is string => typeof url === 'string'));
+    }
+    if (draft.selectedChannel) {
+      setSelectedChannel(draft.selectedChannel);
+      const match = channels.find(ch => ch.id === draft.selectedChannel);
+      setSelectedChannelName(match ? channelDisplayName(match) || match.id : draft.selectedChannel);
+    }
+    setSavedDraft(null);
+  }
+
+  function discardSavedDraft() {
+    setSavedDraft(null);
+    void drafts.clear();
+  }
+
+  function clearDraftAfterPost() {
+    draftDoneRef.current = true;
+    setSavedDraft(null);
+    void drafts.clear();
+  }
+
+  const closeComposer = () => {
+    if (isDirty) {
+      setShowDraftDialog(true);
+      return;
+    }
+    leaveComposer();
+  };
 
   // Unified inline trigger autocomplete (@mention, /channel, $token)
   const [activeTrigger, setActiveTrigger] = useState<{ type: '@' | '/' | '$'; query: string; startPos: number } | null>(null);
@@ -264,15 +358,20 @@ function ComposePageInner() {
     const before = text.substring(0, startPos);
     const after = text.substring(startPos + query.length + 1);
 
-    if (type === '@') {
-      setText(`${before}@${result.username} ${after}`);
+    if (type === '@' || type === '$') {
+      const inserted = type === '@' ? `@${result.username} ` : `$${result.symbol} `;
+      const rest = after.replace(/^ /, '');
+      setText(`${before}${inserted}${rest}`);
+      const caret = before.length + inserted.length;
+      requestAnimationFrame(() => {
+        composeTextareaRef.current?.focus();
+        composeTextareaRef.current?.setSelectionRange(caret, caret);
+      });
     } else if (type === '/') {
       // Strip the /query from text; channel is tracked separately
       setText((before + after).replace(/^\s+/, ''));
       setSelectedChannel(result.id);
       setSelectedChannelName(channelDisplayName(result) || result.id);
-    } else if (type === '$') {
-      setText(`${before}$${result.symbol} ${after}`);
     }
 
     setActiveTrigger(null);
@@ -475,6 +574,7 @@ function ComposePageInner() {
           setIsScheduled(false);
           setUrlPreview(null);
           setDetectedUrl(null);
+          clearDraftAfterPost();
           setSuccessMessage('Cast scheduled');
         } else {
           const errorMsg = data.error || data.message || "unknown error";
@@ -511,6 +611,7 @@ function ComposePageInner() {
         setUploadedImages([]);
         setUrlPreview(null);
         setDetectedUrl(null);
+        clearDraftAfterPost();
         setSuccessMessage('Cast successful');
       }
     } catch (err: any) {
@@ -591,6 +692,21 @@ function ComposePageInner() {
         {userFid && hasActiveSigner && (
           <div>
             {parts.length > 1 && <p role="status" style={{ fontSize: 13, color: 'var(--muted-on-dark)' }}>This draft will post as a thread of {parts.length} casts. Your full text is preserved.</p>}
+            {savedDraft && (
+              <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 14px', marginBottom: 10, background: 'rgba(167,139,250,0.1)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: 10 }}>
+                <span style={{ fontSize: 13, color: '#a78bfa' }}>
+                  {drafts.secure ? 'You have a saved draft in your private vault' : 'You have a saved draft'}
+                </span>
+                <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                  <button type="button" onClick={restoreDraft} style={{ fontSize: 13, fontWeight: 700, color: '#a78bfa', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 8px' }}>
+                    Restore
+                  </button>
+                  <button type="button" onClick={discardSavedDraft} style={{ fontSize: 13, color: 'var(--muted-on-dark)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px 8px' }}>
+                    Discard
+                  </button>
+                </div>
+              </div>
+            )}
             {/* Textarea with floating autocomplete */}
             <div style={{ position: 'relative' }}>
               <textarea
@@ -629,8 +745,12 @@ function ComposePageInner() {
                   {triggerResults.map((result, i) => (
                     <button
                       key={result.fid ?? result.id ?? result.symbol ?? i}
-                      onMouseDown={e => { e.preventDefault(); insertTriggerResult(result); }}
-                      onTouchStart={e => { e.preventDefault(); insertTriggerResult(result); }}
+                      // Keep the keyboard up on press, but insert on click. Inserting
+                      // on press closed the list before the tap finished, so the
+                      // tap's click landed on the link preview underneath and
+                      // opened that page, leaving the composer.
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => insertTriggerResult(result)}
                       style={{
                         width: '100%', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10,
                         background: 'transparent', border: 'none',
@@ -878,6 +998,40 @@ function ComposePageInner() {
           </div>
         </div>
       </div>
+
+      {showDraftDialog && (
+        <div role="dialog" aria-modal="true" aria-labelledby="compose-draft-title" style={{ position: 'fixed', inset: 0, zIndex: 300, display: 'flex', alignItems: 'flex-end', background: 'rgba(0,0,0,0.6)' }} onClick={() => setShowDraftDialog(false)}>
+          <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 640, margin: '0 auto', background: 'var(--bg-dark)', borderTop: '1px solid var(--border)', borderRadius: '16px 16px 0 0', padding: '20px 20px calc(20px + env(safe-area-inset-bottom, 0px))', boxSizing: 'border-box' }}>
+            <p id="compose-draft-title" style={{ margin: '0 0 8px', fontWeight: 700, fontSize: 16, textAlign: 'center' }}>Save draft?</p>
+            <p style={{ margin: '0 0 20px', fontSize: 13, color: 'var(--muted-on-dark)', textAlign: 'center' }}>
+              Your cast will be saved so you can finish it later.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button type="button" onClick={() => {
+                drafts.save(currentDraft());
+                void drafts.flush();
+                draftDoneRef.current = true;
+                setShowDraftDialog(false);
+                leaveComposer();
+              }} style={{ width: '100%', padding: 13, borderRadius: 12, border: 'none', background: 'var(--btn-primary-bg, #fff)', color: 'var(--btn-primary-color, #000)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+                Save draft
+              </button>
+              <button type="button" onClick={() => {
+                // The draft was saved while typing: discarding removes it.
+                draftDoneRef.current = true;
+                void drafts.clear();
+                setShowDraftDialog(false);
+                leaveComposer();
+              }} style={{ width: '100%', padding: 13, borderRadius: 12, border: '1px solid var(--border)', background: 'none', color: '#ef4444', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
+                Discard
+              </button>
+              <button type="button" onClick={() => setShowDraftDialog(false)} style={{ width: '100%', padding: 13, borderRadius: 12, border: 'none', background: 'none', color: 'var(--muted-on-dark)', fontSize: 15, cursor: 'pointer' }}>
+                Keep editing
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {userFid && hasActiveSigner ? (
         <ComposeInspiration

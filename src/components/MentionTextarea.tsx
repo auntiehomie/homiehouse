@@ -173,14 +173,11 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(
                 type="button"
                 role="option"
                 aria-selected={i === highlighted}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  insert(user);
-                }}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  insert(user);
-                }}
+                // Keep the keyboard up on press, but insert on click: inserting
+                // on press closed the list before the tap ended, so the click
+                // landed on whatever sat underneath (a link could open).
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => insert(user)}
                 onMouseEnter={() => setHighlighted(i)}
                 style={{
                   width: "100%",
