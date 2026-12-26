@@ -1053,7 +1053,7 @@ Return ONLY valid JSON — no markdown, no code fences. Use this exact structure
   ],
   "practicalExample": "1-2 sentences (max ~45 words) walking through one specific, named real-world scenario. Make it concrete and bite-sized.",
   "quickActions": [
-    "Specific action with a named tool or site the learner can do in 5-10 minutes",
+    "Specific action with a named tool or site the learner can do in 5-10 minutes, including the site's web address (e.g. platform.openai.com/playground)",
     "A second concrete action — explore something, try a transaction, read a specific page",
     "A third action that deepens understanding or connects to the broader Web3 world"
   ],
@@ -1073,6 +1073,7 @@ Requirements:
 - 3 concepts, each with a REAL example (name actual protocols, tokens, events, or companies)
 - Concepts should build on each other — start with the foundation, end with the implications
 - 3 quick actions (each must name a specific website, tool, or resource)
+- When a quick action names a website, write its current official address (e.g. platform.openai.com/playground, arxiv.org/abs/1602.05629) so it can be tapped. Only use addresses you are confident still work today; when unsure of a deep page, give the site's homepage instead. Never invent addresses or use retired ones such as playground.openai.com or openai.com/docs.
 - 4 quiz questions, each testing a different concept or detail from the lesson
 - Quiz questions must have exactly 4 options
 - Authoritative but accessible tone — treat the reader as smart, not as a beginner who needs hand-holding
