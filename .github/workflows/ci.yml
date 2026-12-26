@@ -61,6 +61,8 @@ jobs:
           else
             echo "No test script, skipping"
           fi
+      - name: Validate knowledge base import
+        run: node --test scripts/pull-knowledge-base.test.mjs
       - name: Audit production dependencies
         run: npm run audit:security
 
