@@ -7,7 +7,11 @@
       "title": "Uniswap v4 Whitepaper",
       "url": "https://app.uniswap.org/whitepaper-v4.pdf",
       "source": "app.uniswap.org",
-      "tags": ["crypto", "defi", "uniswap"],
+      "tags": [
+        "crypto",
+        "defi",
+        "uniswap"
+      ],
       "level": "advanced",
       "summary": "The Uniswap v4 whitepaper introduces a major architectural evolution of the protocol centered on \"hooks\" — custom smart contract plugins that execute at specific points in the pool lifecycle (before/after swaps, LP deposits/withdrawals, etc.). This allows developers to build custom pool types (oracle-integrated, limit orders, dynamic fees, TWAMM, range orders, and more) without forking the core protocol. v4 also introduces a singleton contract architecture where all pools live inside one contract, reducing gas costs for multi-pool operations and simplifying deployment. The design separates the core swap logic from customization, letting developers compose new AMM features as hook contracts while inheriting Uniswap's security and liquidity.",
       "learningPoints": [
@@ -24,7 +28,11 @@
       "url": "https://ethereum.org/whitepaper/",
       "publishedAt": "2014",
       "source": "ethereum.org",
-      "tags": ["crypto", "ethereum", "blockchain"],
+      "tags": [
+        "crypto",
+        "ethereum",
+        "blockchain"
+      ],
       "level": "intermediate",
       "summary": "Vitalik Buterin's 2014 whitepaper introduces Ethereum as a next-generation smart contract and decentralized application platform — a blockchain with a built-in Turing-complete programming language that can encode arbitrary state transition functions. The paper traces the history of decentralized digital currency from Chaumian e-cash through b-money and Bitcoin, then frames Bitcoin as a state transition system where UTXOs are the state and transactions trigger transitions. Ethereum's key innovation is generalizing this: instead of Bitcoin's limited scripting language, Ethereum's contracts can implement any computational logic, enabling custom currencies (colored coins), smart property, name registration (Namecoin), DAOs, and arbitrary financial instruments — all on one chain. The paper covers mining, GHOST-based consensus, gas/fees, and applications like financial derivatives, identity systems, and decentralized file storage.",
       "learningPoints": [
@@ -41,7 +49,11 @@
       "url": "https://bitcoin.org/bitcoin.pdf",
       "publishedAt": "2008",
       "source": "bitcoin.org",
-      "tags": ["crypto", "bitcoin", "blockchain"],
+      "tags": [
+        "crypto",
+        "bitcoin",
+        "blockchain"
+      ],
       "level": "intermediate",
       "summary": "Satoshi Nakamoto's 2008 whitepaper proposes a peer-to-peer electronic cash system that solves the double-spending problem without requiring a trusted third party. The core innovation is a proof-of-work-based distributed timestamp server that chains blocks of transactions together using cryptographic hashes, creating a public ledger (the blockchain) where the computational cost of rewriting history exceeds the cost of honest participation. The paper defines the mechanics: transactions are digitally signed, nodes form a peer-to-peer network, transactions are broadcast and grouped into blocks, miners compete to find a nonce producing a SHA-256 hash below the difficulty target, and the longest chain (most accumulated proof-of-work) is accepted as truth. The system is designed so that attacking the network requires controlling more than 50% of the network's compute power — making it economically irrational to attack rather than participate honestly.",
       "learningPoints": [
@@ -57,7 +69,12 @@
       "title": "The Theory of Bankless DAO",
       "url": "https://www.bankless.com/the-theory-of-bankless-dao",
       "source": "bankless.com",
-      "tags": ["crypto", "dao", "governance", "philosophy"],
+      "tags": [
+        "crypto",
+        "dao",
+        "governance",
+        "philosophy"
+      ],
       "level": "intermediate",
       "summary": "David Hoffman, co-founder of Bankless, lays out the theoretical foundation for why Bankless transitioned from a centralized LLC to a DAO structure. The core argument is that the Bankless revolution — a cultural movement toward crypto-native, decentralized finance — cannot be scaled through a traditional C-corp without becoming the very thing it opposes. Hoffman argues that \"capitalism is only evil at scale\" — at local scale, economic participants can see and regulate each other, but at corporate scale, hierarchies calcify, incentives misalign, and harm is externalized to people who have no governance voice. The DAO structure offers a flatter topology where leadership and laborers work in the same Discord channels, coordination is emergent rather than top-down, and the movement can scale to a global population without concentrating power in a single entity.",
       "learningPoints": [
@@ -73,7 +90,14 @@
       "title": "Welcome to x402",
       "url": "https://docs.x402.org/introduction",
       "source": "docs.x402.org",
-      "tags": ["ai", "agents", "crypto", "payments", "web3", "api"],
+      "tags": [
+        "ai",
+        "agents",
+        "crypto",
+        "payments",
+        "web3",
+        "api"
+      ],
       "level": "intermediate",
       "summary": "x402 is an open standard for charging for APIs and content through HTTP, using the `402 Payment Required` response. Buyers, including AI agents, can pay programmatically without service accounts or manual checkout. The server supplies payment instructions, then verifies and settles the submitted payment itself or through a facilitator before providing the resource. The introduction highlights per-request APIs, digital content, and microtransaction-based tools as use cases.",
       "learningPoints": [
@@ -89,7 +113,13 @@
       "title": "Builder Code (ERC-8021)",
       "url": "https://docs.x402.org/extensions/builder-code",
       "source": "docs.x402.org",
-      "tags": ["crypto", "x402", "payments", "attribution", "developer docs"],
+      "tags": [
+        "crypto",
+        "x402",
+        "payments",
+        "attribution",
+        "developer docs"
+      ],
       "level": "advanced",
       "summary": "The x402 builder-code extension adds on-chain attribution to payments by appending an ERC-8021 Schema 2 suffix to settlement transaction calldata. Resource servers, clients, and facilitators can each contribute codes identifying the app, participating services, and payment facilitator. The extension documents implementations for TypeScript, Go, and Python, plus tools to encode and parse the suffix. Codes are limited to lowercase letters, digits, and underscores, and each participant has a reserved capacity so one party cannot crowd out another.",
       "learningPoints": [
@@ -126,7 +156,12 @@
       "title": "All Property Becomes Cryptography",
       "url": "https://open.substack.com/pub/balajis/p/all-property-becomes-cryptography?r=8v1yo4&utm_medium=ios",
       "source": "open.substack.com",
-      "tags": ["crypto", "tokenization", "property", "smart contracts"],
+      "tags": [
+        "crypto",
+        "tokenization",
+        "property",
+        "smart contracts"
+      ],
       "level": "intermediate",
       "summary": "Balaji Srinivasan argues that cryptographic systems could increasingly secure and control valuable assets, beginning with digital currency and potentially extending to financial instruments, doors, vehicles, and electronically controlled equipment. He points to stablecoins and smart locks as examples of how on-chain records and signatures could connect digital ownership with access to physical assets. The essay’s “99%+” claim is the author’s projection, not an established measurement, and the piece acknowledges that everyday consumables are an exception. It concludes with a broader vision of blockchain infrastructure enabling a code-based economic order across the internet.",
       "learningPoints": [
@@ -142,7 +177,13 @@
       "title": "Optimism Documentation for AI Agents",
       "url": "https://docs.optimism.io/llms.txt",
       "source": "docs.optimism.io",
-      "tags": ["crypto", "optimism", "op stack", "agents", "documentation"],
+      "tags": [
+        "crypto",
+        "optimism",
+        "op stack",
+        "agents",
+        "documentation"
+      ],
       "level": "intermediate",
       "summary": "Optimism publishes an `llms.txt` index that maps its entire documentation set as Markdown pages optimized for AI agent consumption, covering app development, chain operations, protocol concepts, interoperability, security, and component references. The companion \"Use the Docs with AI\" guide describes how to pair the index with per-page Markdown and an Optimism-hosted MCP server for agent-assisted research. This index serves as a discovery map — follow its links to the specific official page needed for a question, then read that page's Markdown as the primary source.",
       "learningPoints": [
@@ -158,7 +199,11 @@
       "title": "The Network State in One Thousand Words",
       "url": "https://thenetworkstate.com/the-network-state-in-one-thousand-words",
       "source": "thenetworkstate.com",
-      "tags": ["network states", "governance", "decentralization"],
+      "tags": [
+        "network states",
+        "governance",
+        "decentralization"
+      ],
       "level": "beginner",
       "summary": "Balaji proposes seven stages: form a startup society, organize collective action, build offline trust and an online economy, fund physical locations, connect them, audit membership and resources, and seek recognition. This is an advocated pathway, not evidence that scale guarantees sovereignty.",
       "learningPoints": [
@@ -174,7 +219,11 @@
       "title": "The Network State in One Essay",
       "url": "https://thenetworkstate.com/the-network-state-in-one-essay",
       "source": "thenetworkstate.com",
-      "tags": ["network states", "governance", "decentralization"],
+      "tags": [
+        "network states",
+        "governance",
+        "decentralization"
+      ],
       "level": "beginner",
       "summary": "Balaji contrasts conventional and speculative routes to new countries with a digitally organized, geographically dispersed community. His case is that existing internet tools make gradual community-building plausible. The proposed transition from organizational success to political recognition remains an argument to evaluate.",
       "learningPoints": [
@@ -190,7 +239,11 @@
       "title": "What do I think about network states?",
       "url": "https://vitalik.eth.limo/general/2022/07/13/networkstates.html",
       "source": "vitalik.eth.limo",
-      "tags": ["network states", "governance", "decentralization"],
+      "tags": [
+        "network states",
+        "governance",
+        "decentralization"
+      ],
       "level": "intermediate",
       "summary": "Vitalik Buterin's July 13, 2022 review supports experimentation while challenging founder dominance, exclusion of people without resources, reliance on exit, and harms that cross community borders. He favors participatory governance, constraints on wealth-based voting, and representation for surrounding communities.",
       "learningPoints": [
@@ -206,7 +259,11 @@
       "title": "Overthrowing The Network State: An Initial Critique and Alternatives",
       "url": "https://theblockchainsocialist.com/overthrowing-the-network-state-an-initial-critique-and-alternatives/",
       "source": "theblockchainsocialist.com",
-      "tags": ["network states", "governance", "decentralization"],
+      "tags": [
+        "network states",
+        "governance",
+        "decentralization"
+      ],
       "level": "intermediate",
       "summary": "The January 29, 2023 episode page introduces a critical series co-hosted by The Blockchain Socialist and Primavera De Filippi. Its written framing contrasts exit-based autonomy with commons-based governance that acknowledges interdependence. This summary covers the accessible written introduction only; the audio was not transcribed or reviewed.",
       "learningPoints": [
@@ -222,7 +279,11 @@
       "title": "Modular Politics: Toward a Governance Layer for Online Communities",
       "url": "https://arxiv.org/abs/2005.13701",
       "source": "arxiv.org",
-      "tags": ["network states", "governance", "decentralization"],
+      "tags": [
+        "network states",
+        "governance",
+        "decentralization"
+      ],
       "level": "advanced",
       "summary": "Nathan Schneider, Primavera De Filippi, Seth Frey, Joshua Z. Tan and Amy X. Zhang propose composable online governance mechanisms. The accessible abstract highlights missing institutions such as juries, term limits and formal debate. This earlier work is an alternative design framework, not a direct review of Balaji's later book; abstract reviewed, not full paper.",
       "learningPoints": [
@@ -238,7 +299,11 @@
       "title": "The Meaning of Decentralization",
       "url": "https://medium.com/@VitalikButerin/the-meaning-of-decentralization-a0c92b76a274",
       "source": "medium.com",
-      "tags": ["decentralization", "governance", "web3"],
+      "tags": [
+        "decentralization",
+        "governance",
+        "web3"
+      ],
       "level": "beginner",
       "summary": "Separates architectural, political, and logical decentralization. These describe failure tolerance, controlling actors, and whether a system maintains one shared state. A large computer count is insufficient to establish independent control. Use the framework to ask narrower questions rather than treating decentralization as an absolute label.",
       "learningPoints": [
@@ -254,7 +319,11 @@
       "title": "DAOs are not corporations: where decentralization in autonomous organizations matters",
       "url": "https://vitalik.eth.limo/general/2022/09/20/daos.html",
       "source": "vitalik.eth.limo",
-      "tags": ["dao", "governance", "decentralization"],
+      "tags": [
+        "dao",
+        "governance",
+        "decentralization"
+      ],
       "level": "intermediate",
       "summary": "Argues for decentralized decision-making where compromise, durable censorship resistance, or credible fairness matters. Focused execution teams can coexist with broader accountability. The institutional setting matters: an organization providing basic infrastructure faces different demands from a company. This is a normative design argument, not a comparative performance study.",
       "learningPoints": [
@@ -270,7 +339,11 @@
       "title": "Moving beyond coin voting governance",
       "url": "https://vitalik.eth.limo/general/2021/08/16/voting3.html",
       "source": "vitalik.eth.limo",
-      "tags": ["dao", "governance", "decentralization"],
+      "tags": [
+        "dao",
+        "governance",
+        "decentralization"
+      ],
       "level": "intermediate",
       "summary": "Examines wealthy-holder dominance, excluded non-holder interests, and vote buying. Delegation addresses some participation problems without removing all incentive failures. Proposed alternatives include limiting governance powers and non-coin participation. These mechanisms have their own identity and collusion challenges; the essay does not establish a universal solution.",
       "learningPoints": [
@@ -286,7 +359,11 @@
       "title": "Building effective agents",
       "url": "https://www.anthropic.com/research/building-effective-agents",
       "source": "anthropic.com",
-      "tags": ["ai", "agents", "agentic-economy"],
+      "tags": [
+        "ai",
+        "agents",
+        "agentic-economy"
+      ],
       "level": "intermediate",
       "summary": "Distinguishes predetermined workflows from agents choosing steps and tools. Recommends starting simply, adding complexity when evaluation demonstrates value, and designing clear tool interfaces. Agent loops use environmental feedback and stopping conditions. Flexibility can introduce extra latency, costs, and accumulated errors. Treat the patterns separately from changing framework recommendations.",
       "learningPoints": [
@@ -302,7 +379,12 @@
       "title": "Non-fungible tokens (NFT)",
       "url": "https://ethereum.org/nft/",
       "source": "ethereum.org",
-      "tags": ["nft", "creator", "creator-economy", "ethereum"],
+      "tags": [
+        "nft",
+        "creator",
+        "creator-economy",
+        "ethereum"
+      ],
       "level": "beginner",
       "summary": "Describes unique token identities, smart-contract ownership records, metadata, and uses such as art, tickets, and course credentials. The page advocates NFT benefits. Teaching should distinguish the token mechanism from an issuer’s additional promises and avoid treating every possible integration as universally supported.",
       "learningPoints": [
@@ -318,7 +400,12 @@
       "title": "Zora Coins Protocol",
       "url": "https://docs.zora.co/coins",
       "source": "docs.zora.co",
-      "tags": ["creator", "creator-economy", "creator-coins", "zora"],
+      "tags": [
+        "creator",
+        "creator-economy",
+        "creator-coins",
+        "zora"
+      ],
       "level": "intermediate",
       "summary": "Distinguishes profile Creator Coins, post Content Coins and Trend Coins. Creator supply includes a five-year vesting allocation. Do not confuse these tokens with ZORA or the Base network.",
       "learningPoints": [
@@ -334,7 +421,11 @@
       "title": "About Bankless",
       "url": "https://www.bankless.com/about",
       "source": "bankless.com",
-      "tags": ["bankless", "finance", "media-literacy"],
+      "tags": [
+        "bankless",
+        "finance",
+        "media-literacy"
+      ],
       "level": "beginner",
       "summary": "Presents crypto as coordination technology and a path toward greater sovereignty. Useful as the publisher’s own statement of perspective, rather than independent evidence for its economic conclusions. Pair substantive arguments with original evidence and the publisher’s disclosures.",
       "learningPoints": [
@@ -350,7 +441,11 @@
       "title": "Bankless Disclosures",
       "url": "https://www.bankless.com/disclosures",
       "source": "bankless.com",
-      "tags": ["bankless", "finance", "media-literacy"],
+      "tags": [
+        "bankless",
+        "finance",
+        "media-literacy"
+      ],
       "level": "beginner",
       "summary": "Describes material contributor holdings, advisory interests, and venture investments covered by disclosures. This frames potential conflicts; it does not prove a particular argument true or false. The linked spreadsheet was not inspected, so this note makes no claim about current individual positions.",
       "learningPoints": [
@@ -366,7 +461,12 @@
       "title": "The Side Hustle Economy's Crypto Moment",
       "url": "https://www.bankless.com/read/the-side-hustle-economys-crypto-moment",
       "source": "bankless.com",
-      "tags": ["creator", "creator-economy", "bankless", "finance"],
+      "tags": [
+        "creator",
+        "creator-economy",
+        "bankless",
+        "finance"
+      ],
       "level": "beginner",
       "summary": "Uses Whop to argue that crypto infrastructure can serve existing creator businesses instead of requiring creators to begin with tokens. Critiques earlier token-first approaches and acknowledges marketplace abuse concerns. Platform growth and product descriptions are attributed claims, not independently verified findings. Use it as a counterpoint to coin-based creator funding.",
       "learningPoints": [
@@ -382,7 +482,11 @@
       "title": "Monero FAQ: privacy and limitations",
       "url": "https://www.getmonero.org/get-started/faq/",
       "source": "getmonero.org",
-      "tags": ["privacy", "monero", "crypto"],
+      "tags": [
+        "privacy",
+        "monero",
+        "crypto"
+      ],
       "level": "beginner",
       "summary": "Explains transaction-privacy mechanisms while explicitly rejecting complete-anonymity guarantees. Identity disclosures, exposed keys, compromised endpoints, and remote-node observations remain relevant. A privacy claim must name its observer and assumptions. This project reference is not an independent audit or a guarantee against future analysis.",
       "learningPoints": [
@@ -398,7 +502,11 @@
       "title": "What is the difference between shielded and transparent Zcash?",
       "url": "https://z.cash/learn/what-is-the-difference-between-shielded-and-transparent-zcash/",
       "source": "z.cash",
-      "tags": ["privacy", "zcash", "crypto"],
+      "tags": [
+        "privacy",
+        "zcash",
+        "crypto"
+      ],
       "level": "beginner",
       "summary": "Contrasts public transparent activity with shielded activity intended to protect financial details. The privacy mode matters; an asset name alone does not identify what observers can see. This short page does not establish the security properties of every wallet or operational path.",
       "learningPoints": [
@@ -414,7 +522,11 @@
       "title": "An Empirical Analysis of Anonymity in Zcash",
       "url": "https://arxiv.org/abs/1805.03180",
       "source": "arxiv.org",
-      "tags": ["privacy", "zcash", "research"],
+      "tags": [
+        "privacy",
+        "zcash",
+        "research"
+      ],
       "level": "advanced",
       "summary": "The abstract reports that identifiable usage patterns can reduce anonymity sets in the then-deployed Zcash system. It supports examining behavior alongside cryptography. Historical results must not be presented as a current exploit, a modern-pool benchmark, or proof that private use is impossible.",
       "learningPoints": [
@@ -430,7 +542,11 @@
       "title": "Legacy Zora NFT documentation",
       "url": "https://nft-docs.zora.co/",
       "source": "nft-docs.zora.co",
-      "tags": ["creator", "nft", "zora"],
+      "tags": [
+        "creator",
+        "nft",
+        "zora"
+      ],
       "level": "beginner",
       "summary": "Explicitly legacy documentation pointing readers to the modern Coins docs. Use it to explain the earlier NFT protocol rather than current coin mechanics.",
       "learningPoints": [
@@ -446,7 +562,11 @@
       "title": "Zora Coin Rewards",
       "url": "https://docs.zora.co/coins/contracts/rewards",
       "source": "docs.zora.co",
-      "tags": ["creator", "zora", "content-coins"],
+      "tags": [
+        "creator",
+        "zora",
+        "content-coins"
+      ],
       "level": "intermediate",
       "summary": "The protocol splits trading fees among multiple recipients. Date and version matter; older help material can describe different rewards.",
       "learningPoints": [
@@ -462,7 +582,11 @@
       "title": "Base App launch vision",
       "url": "https://www.base.org/blog/a-new-day-one",
       "source": "base.org",
-      "tags": ["creator", "base-app", "content-coins"],
+      "tags": [
+        "creator",
+        "base-app",
+        "content-coins"
+      ],
       "level": "beginner",
       "summary": "Historical 2025 launch announcement describes social distribution, Zora-powered posts and separate weekly creator rewards. It does not establish present availability.",
       "learningPoints": [
@@ -478,7 +602,11 @@
       "title": "Zora and Base App integration case study",
       "url": "https://0x.org/case-studies/zora",
       "source": "0x.org",
-      "tags": ["creator", "base-app", "zora"],
+      "tags": [
+        "creator",
+        "base-app",
+        "zora"
+      ],
       "level": "intermediate",
       "summary": "Integration provider describes routing between post coins, creator coins and ZORA. It is a promotional technical account, not independent evidence of durable earnings.",
       "learningPoints": [
@@ -494,7 +622,11 @@
       "title": "Creator coin retreat: reporting and analysis",
       "url": "https://www.galaxy.com/insights/research/coinbase-capitulates-on-creator-coins-in-base-team-shakeup",
       "source": "galaxy.com",
-      "tags": ["creator", "creator-economy", "content-coins"],
+      "tags": [
+        "creator",
+        "creator-economy",
+        "content-coins"
+      ],
       "level": "beginner",
       "summary": "July 17, 2026 reporting and analysis describes the retreat from content coins and critiques fragmented attention and speculative cycles. Attribute the assessment to Galaxy; do not infer that every creator coin or creator business failed.",
       "learningPoints": [
@@ -532,7 +664,12 @@
       "title": "Ethereum Improvement Proposals: Networking",
       "url": "https://eips.ethereum.org/networking",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "summary": "The official Ethereum networking EIP index groups peer-to-peer networking specifications and proposals by status. Statuses can change; check the source before treating a proposal as an active network rule.",
       "learningPoints": [
@@ -547,7 +684,12 @@
       "title": "EIP-8: devp2p Forward Compatibility Requirements for Homestead",
       "url": "https://eips.ethereum.org/EIPS/eip-8",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Defines forward-compatible handling of devp2p hello, discovery packets and RLPx handshakes. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -563,7 +705,12 @@
       "title": "EIP-627: Whisper Specification",
       "url": "https://eips.ethereum.org/EIPS/eip-627",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Specifies Whisper, a peer-to-peer messaging protocol; this historical specification should not be assumed to describe present-day messaging deployments. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -579,7 +726,12 @@
       "title": "EIP-706: DEVp2p snappy compression",
       "url": "https://eips.ethereum.org/EIPS/eip-706",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Specifies Snappy compression for devp2p messages to reduce network bandwidth. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -595,7 +747,12 @@
       "title": "EIP-778: Ethereum Node Records (ENR)",
       "url": "https://eips.ethereum.org/EIPS/eip-778",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Defines signed, extensible records describing Ethereum nodes and their connection information. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -611,7 +768,12 @@
       "title": "EIP-868: Node Discovery v4 ENR Extension",
       "url": "https://eips.ethereum.org/EIPS/eip-868",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Extends discovery v4 to resolve authoritative Ethereum Node Records. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -627,7 +789,12 @@
       "title": "EIP-2124: Fork identifier for chain compatibility checks",
       "url": "https://eips.ethereum.org/EIPS/eip-2124",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Defines a fork identifier to help peers assess chain and fork compatibility. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -643,7 +810,12 @@
       "title": "EIP-2364: eth/64: forkid-extended protocol handshake",
       "url": "https://eips.ethereum.org/EIPS/eip-2364",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Adds the fork identifier to the eth/64 protocol handshake. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -659,7 +831,12 @@
       "title": "EIP-2464: eth/65: transaction announcements and retrievals",
       "url": "https://eips.ethereum.org/EIPS/eip-2464",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Introduces transaction hash announcements and pooled transaction retrieval messages. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -675,7 +852,12 @@
       "title": "EIP-2481: eth/66 request identifier",
       "url": "https://eips.ethereum.org/EIPS/eip-2481",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Adds request identifiers to correlate eth protocol requests and responses. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -691,7 +873,12 @@
       "title": "EIP-2976: Typed Transactions over Gossip",
       "url": "https://eips.ethereum.org/EIPS/eip-2976",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Describes how typed transactions are propagated over Ethereum's gossip protocol. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -707,7 +894,12 @@
       "title": "EIP-4938: eth/67 - Removal of GetNodeData",
       "url": "https://eips.ethereum.org/EIPS/eip-4938",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Removes GetNodeData and NodeData messages from the eth wire protocol. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -723,7 +915,12 @@
       "title": "EIP-5793: eth/68 - Add tx type to tx announcement",
       "url": "https://eips.ethereum.org/EIPS/eip-5793",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Adds transaction type and size information to pooled transaction hash announcements. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -739,7 +936,12 @@
       "title": "EIP-6122: Forkid checks based on timestamps",
       "url": "https://eips.ethereum.org/EIPS/eip-6122",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Extends fork identifier compatibility checks to account for timestamp-based forks. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -755,7 +957,12 @@
       "title": "EIP-7642: eth/69 - history expiry and simpler receipts",
       "url": "https://eips.ethereum.org/EIPS/eip-7642",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "final",
       "summary": "Introduces block-range information and simpler receipts for the eth/69 protocol. The networking index listed this EIP as Final on 2026-11-08; check the source for changes.",
@@ -771,7 +978,12 @@
       "title": "EIP-7975: eth/70 - Partial Block Receipt Lists",
       "url": "https://eips.ethereum.org/EIPS/eip-7975",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "last-call",
       "summary": "Proposes requests for partial block receipt lists in the eth peer-to-peer protocol. The networking index listed this EIP as Last Call on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -787,7 +999,12 @@
       "title": "EIP-8070: eth/72 - Sparse Blobpool",
       "url": "https://eips.ethereum.org/EIPS/eip-8070",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "last-call",
       "summary": "Proposes a sparse blobpool design affecting how blob transactions and their data are managed and exchanged. The networking index listed this EIP as Last Call on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -803,7 +1020,12 @@
       "title": "EIP-8136: Cell-Level Deltas for Data Column Broadcast",
       "url": "https://eips.ethereum.org/EIPS/eip-8136",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "last-call",
       "summary": "Proposes cell-level deltas for broadcasting data columns. The networking index listed this EIP as Last Call on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -819,7 +1041,12 @@
       "title": "EIP-8159: eth/71 - Block Access List Exchange",
       "url": "https://eips.ethereum.org/EIPS/eip-8159",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "last-call",
       "summary": "Proposes protocol messages for exchanging block access lists between peers. The networking index listed this EIP as Last Call on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -835,7 +1062,12 @@
       "title": "EIP-8189: snap/2 - BAL-Based State Healing",
       "url": "https://eips.ethereum.org/EIPS/eip-8189",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "last-call",
       "summary": "Proposes block-access-list-based state healing in a new snap protocol version. The networking index listed this EIP as Last Call on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -851,7 +1083,12 @@
       "title": "EIP-4444: Bound Historical Data in Execution Clients",
       "url": "https://eips.ethereum.org/EIPS/eip-4444",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes bounds on historical data served by execution clients, with implications for syncing and historical data availability. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -867,7 +1104,12 @@
       "title": "EIP-7801: etha - Sharded Blocks Subprotocol",
       "url": "https://eips.ethereum.org/EIPS/eip-7801",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes an etha subprotocol for sharded blocks. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -883,7 +1125,12 @@
       "title": "EIP-8077: eth/XX - announce transactions with nonce",
       "url": "https://eips.ethereum.org/EIPS/eip-8077",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes including sender and nonce information in transaction announcements. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -899,7 +1146,12 @@
       "title": "EIP-8094: eth/vhash - Blob-Aware Mempool",
       "url": "https://eips.ethereum.org/EIPS/eip-8094",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes a blob-aware mempool and changes to blob transaction exchange. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -915,7 +1167,12 @@
       "title": "EIP-8371: RowDAS - Distributed Blob Reconstruction",
       "url": "https://eips.ethereum.org/EIPS/eip-8371",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes distributed reconstruction of blob data using row and column topics. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -931,7 +1188,12 @@
       "title": "EIP-8383: Reduce CL Block Retention Window",
       "url": "https://eips.ethereum.org/EIPS/eip-8383",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes reducing the consensus-layer block retention window and discusses checkpoint sync and weak subjectivity. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -947,7 +1209,12 @@
       "title": "EIP-8408: eth/73 - Indexed Cell Requests",
       "url": "https://eips.ethereum.org/EIPS/eip-8408",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes indexed requests and responses for cells in a new eth protocol version. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -963,7 +1230,12 @@
       "title": "EIP-8411: Fast Execution Payload Broadcast",
       "url": "https://eips.ethereum.org/EIPS/eip-8411",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "draft",
       "summary": "Proposes a mechanism for faster broadcasting of execution payloads. The networking index listed this EIP as Draft on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -979,7 +1251,12 @@
       "title": "EIP-1459: Node Discovery via DNS",
       "url": "https://eips.ethereum.org/EIPS/eip-1459",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "stagnant",
       "summary": "Describes authenticated, updateable Ethereum node lists retrievable via DNS. The networking index listed this EIP as Stagnant on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -995,7 +1272,12 @@
       "title": "EIP-7639: eth/70 - Cease serving history before PoS",
       "url": "https://eips.ethereum.org/EIPS/eip-7639",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "stagnant",
       "summary": "Proposes ending peer-to-peer requests and responses for block data from before the Paris upgrade. The networking index listed this EIP as Stagnant on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -1011,7 +1293,12 @@
       "title": "EIP-7542: eth/70 - available-blocks-extended protocol",
       "url": "https://eips.ethereum.org/EIPS/eip-7542",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "withdrawn",
       "summary": "Proposed a way for nodes to communicate the range of blocks available to peers. The networking index listed this EIP as Withdrawn on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -1027,7 +1314,12 @@
       "title": "EIP-7636: Extension of EIP-778 for \"client\" ENR Entry",
       "url": "https://eips.ethereum.org/EIPS/eip-7636",
       "source": "eips.ethereum.org",
-      "tags": ["ethereum", "blockchain", "networking", "decentralization"],
+      "tags": [
+        "ethereum",
+        "blockchain",
+        "networking",
+        "decentralization"
+      ],
       "level": "advanced",
       "specStatus": "withdrawn",
       "summary": "Proposed a client software and version field in Ethereum Node Records. The networking index listed this EIP as Withdrawn on 2026-11-08; check the source for changes. Do not assume this proposal is deployed or current network behavior.",
@@ -1132,7 +1424,11 @@
       "url": "https://www.youtube.com/watch?v=EqJoXaNFFjY",
       "publishedAt": "2023-09-10",
       "source": "www.youtube.com",
-      "tags": ["network states", "governance", "civic participation"],
+      "tags": [
+        "network states",
+        "governance",
+        "civic participation"
+      ],
       "level": "intermediate",
       "summary": "In this September 2023 Moment of Zen episode with Erik Torenberg and Dan Romero, Balaji Srinivasan discusses how a tech-aligned coalition he calls the Gray tribe could organize and seek political influence in cities. The publisher frames the conversation as an early draft of his ideas. This entry draws on the publisher's description and chapter markers, with context from Mission Local's reporting on Srinivasan's proposals for San Francisco. Transcript review is pending. Treat the proposals and predictions as attributed views.",
       "learningPoints": [
@@ -1148,7 +1444,11 @@
       "title": "Attention Is All You Need",
       "url": "https://arxiv.org/abs/1706.03762",
       "source": "arxiv.org",
-      "tags": ["ai", "llm", "transformers"],
+      "tags": [
+        "ai",
+        "llm",
+        "transformers"
+      ],
       "level": "advanced",
       "summary": "The 2017 preprint introduces the Transformer, using attention in place of recurrence and convolutions in its sequence architecture. The authors evaluate machine translation. Abstract reviewed.",
       "learningPoints": [
@@ -1164,7 +1464,12 @@
       "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
       "url": "https://arxiv.org/abs/2005.11401",
       "source": "arxiv.org",
-      "tags": ["ai", "llm", "rag", "retrieval"],
+      "tags": [
+        "ai",
+        "llm",
+        "rag",
+        "retrieval"
+      ],
       "level": "advanced",
       "summary": "The 2020 preprint combines a pretrained text generator with a retriever over an external document index and evaluates it on knowledge-intensive language tasks. Abstract reviewed.",
       "learningPoints": [
@@ -1180,7 +1485,12 @@
       "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
       "url": "https://arxiv.org/abs/2210.03629",
       "source": "arxiv.org",
-      "tags": ["ai", "llm", "agents", "tool-use"],
+      "tags": [
+        "ai",
+        "llm",
+        "agents",
+        "tool-use"
+      ],
       "level": "advanced",
       "summary": "The 2022 preprint interleaves model reasoning with actions and uses tool observations to inform what happens next. It evaluates the approach on tasks including question answering and interactive environments. Abstract reviewed.",
       "learningPoints": [
@@ -1196,7 +1506,13 @@
       "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
       "url": "https://arxiv.org/abs/2406.13352",
       "source": "arxiv.org",
-      "tags": ["ai", "llm", "agents", "prompt-injection", "security"],
+      "tags": [
+        "ai",
+        "llm",
+        "agents",
+        "prompt-injection",
+        "security"
+      ],
       "level": "advanced",
       "summary": "The 2024 preprint introduces a benchmark for tool-using agents exposed to untrusted content. The tested agents struggled with some ordinary tasks and adversarial cases. Abstract reviewed.",
       "learningPoints": [
@@ -1234,7 +1550,12 @@
       "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
       "url": "https://arxiv.org/abs/2305.04388",
       "source": "arxiv.org",
-      "tags": ["ai", "llm", "model-evaluation", "explainability"],
+      "tags": [
+        "ai",
+        "llm",
+        "model-evaluation",
+        "explainability"
+      ],
       "level": "intermediate",
       "summary": "The 2023 preprint finds that written model explanations can omit experimental cues that influenced answers, including answer ordering in few-shot prompts. Abstract reviewed.",
       "learningPoints": [
@@ -1250,7 +1571,13 @@
       "title": "AgentDyn: A Dynamic Open-Ended Benchmark for Evaluating Prompt Injection Attacks of Real-World Agent Security System",
       "url": "https://arxiv.org/abs/2602.03117",
       "source": "arxiv.org",
-      "tags": ["ai", "llm", "agents", "prompt-injection", "security"],
+      "tags": [
+        "ai",
+        "llm",
+        "agents",
+        "prompt-injection",
+        "security"
+      ],
       "level": "advanced",
       "summary": "The 2026 preprint introduces a benchmark with open-ended agent tasks and both helpful and malicious third-party instructions. Its results describe the defenses and scenarios tested in that benchmark. Abstract reviewed.",
       "learningPoints": [
@@ -1322,7 +1649,11 @@
       "title": "Osaka Metropolitan University information systems incident: sixth update",
       "url": "https://www.omu.ac.jp/news/12123",
       "source": "omu.ac.jp",
-      "tags": ["cybersecurity", "privacy", "vendor risk"],
+      "tags": [
+        "cybersecurity",
+        "privacy",
+        "vendor risk"
+      ],
       "level": "beginner",
       "summary": "Osaka Metropolitan University reported that supplier-managed cloud storage exposed data for about 170,000 people, including particularly sensitive information for about 1,400. Many sensitive records dated to a system migration. Possible additional disclosure from university systems remained under investigation.",
       "learningPoints": [
@@ -1339,7 +1670,11 @@
       "title": "How to spot fake FTC websites and FTC impersonators",
       "url": "https://consumer.ftc.gov/consumer-alerts/2026/11/how-spot-fake-ftc-websites-and-ftc-impersonators",
       "source": "consumer.ftc.gov",
-      "tags": ["cybersecurity", "privacy", "phishing"],
+      "tags": [
+        "cybersecurity",
+        "privacy",
+        "phishing"
+      ],
       "level": "beginner",
       "summary": "FTC consumer guidance explains that impersonators copy agency branding and contact people through calls and messages. It advises verifying the official website independently, refusing requests to transfer money for protection, and reporting scams through ReportFraud.ftc.gov.",
       "learningPoints": [
@@ -1355,7 +1690,11 @@
       "title": "PHP2Shell Exploitation on Check Point Gateway",
       "url": "https://research.checkpoint.com/2026/php2shell-exploitation-on-check-point-gateway/",
       "source": "research.checkpoint.com",
-      "tags": ["cybersecurity", "network security", "incident response"],
+      "tags": [
+        "cybersecurity",
+        "network security",
+        "incident response"
+      ],
       "level": "advanced",
       "summary": "Check Point Research reported intrusions involving unpatched gateways and documented destructive activity on a virtualization host in one investigated incident. The case illustrates the importance of gateway patching, management-network isolation, and recoverable backups.",
       "learningPoints": [
@@ -1402,7 +1741,12 @@
       "title": "ARTEX and beyond: AI-enabled penetration testing platforms",
       "url": "https://blog.talosintelligence.com/artex-and-beyond/",
       "source": "blog.talosintelligence.com",
-      "tags": ["ai", "agents", "cybersecurity", "defensive monitoring"],
+      "tags": [
+        "ai",
+        "agents",
+        "cybersecurity",
+        "defensive monitoring"
+      ],
       "level": "intermediate",
       "summary": "Cisco Talos reports observing misuse of AI-enabled penetration-testing platforms in real incidents. Its observations illustrate how automation can shorten the time defenders have to detect and respond to suspicious activity.",
       "learningPoints": [
@@ -1534,7 +1878,13 @@
       "title": "Immediate Actions to Push Toward Post-Quantum",
       "url": "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF",
       "source": "media.defense.gov",
-      "tags": ["cybersecurity", "post-quantum", "cryptography", "tls", "pki"],
+      "tags": [
+        "cybersecurity",
+        "post-quantum",
+        "cryptography",
+        "tls",
+        "pki"
+      ],
       "level": "intermediate",
       "summary": "An NSA Cybersecurity Advisory (December 2026) listing six interim steps organizations can take on the way to post-quantum cryptography, ordered to deliver the broadest quick wins first: inventory where cryptography is used, move TLS services to TLS 1.3 with approved profiles, stand up PQC-capable certificate authorities and roots of trust, replace certificates and re-sign code, apply vendor updates that enable PQC, and isolate and monitor systems that cannot be upgraded yet. An appendix lists the CNSA 2.0 algorithms (ML-KEM-1024, ML-DSA-87, AES-256, SHA-384/512, LMS/XMSS) and the CNSA 1.0 algorithms allowed as a stopgap.",
       "learningPoints": [
@@ -1574,7 +1924,13 @@
       "title": "Charles Guillemet on the rumored AI-found 2^(n/3) attack on elliptic curves",
       "url": "https://x.com/P3b7_/status/2129152247799947571",
       "source": "x.com / Charles Guillemet (Ledger)",
-      "tags": ["cryptography", "elliptic curves", "bitcoin", "ai", "security"],
+      "tags": [
+        "cryptography",
+        "elliptic curves",
+        "bitcoin",
+        "ai",
+        "security"
+      ],
       "level": "advanced",
       "summary": "A December 5, 2026 X post by Ledger CTO Charles Guillemet weighing a rumor, from more credible voices such as Alfred Menezes and Justin Drake, that AI found an attack on elliptic-curve cryptography costing about 2^(n/3) operations instead of the usual 2^(n/2). He notes the idea is not new: Bernstein and Lange published a 2^(n/3) algorithm in 2013, but it needed a 2^(2n/3) precomputation that made it impractical; the rumor is that AI found a version without that precomputation. If true, 256-bit curves such as Bitcoin's secp256k1 and P-256 would fall from about 128-bit to about 85-bit security, while P-384 would stay near 128 bits. As reported, he estimated breaking one key would cost about $860 billion in rented GPUs or $1.5 to $15 billion with custom chips, which only nation-states might spend on a few very high-value keys. His message: no paper, proof or code exists yet, so do not panic, but it is reason to migrate to stronger cryptography.",
       "learningPoints": [
@@ -1592,7 +1948,13 @@
       "title": "Chatlaw: A Multi-Agent Legal Assistant based on a Role-Aligned Mixture-of-Experts Architecture",
       "url": "https://www.sciencedirect.com/science/article/pii/S2667325826004048",
       "source": "sciencedirect.com / Peking University",
-      "tags": ["ai", "llm", "legal tech", "mixture of experts", "agents"],
+      "tags": [
+        "ai",
+        "llm",
+        "legal tech",
+        "mixture of experts",
+        "agents"
+      ],
       "level": "advanced",
       "summary": "A Peking University paper (Elsevier, 2026; first posted on arXiv in 2023) describing Chatlaw, a Chinese legal-consultation assistant built to reduce AI hallucinations by imitating how a law firm works. Four AI roles run in sequence: a legal assistant uses a knowledge graph to decide which facts it must collect and keeps asking follow-up questions; a legal researcher retrieves current statutes and judicial interpretations, checked by a critic model; a senior lawyer writes the advice with a risk check; and a legal editor turns it into formal documents from templates. The underlying model is a mixture-of-experts version of InternLM2, which routes each token to two of four expert layers, trained on about 4 million legal samples across 44 task types. As reported, it averaged 60.08 on the LawBench benchmark versus 52.35 for GPT-4, beat GPT-4 on China's legal qualification exam, and was rated best by legal experts on real consultations. The authors say it can still cite fabricated or outdated laws, can be misled by users, and needs stronger privacy protection. This summary is based on the open arXiv version; the journal version may differ.",
       "learningPoints": [
@@ -1751,8 +2113,8 @@
     },
     {
       "id": "canada-bill-c22-lawful-access-act-2026",
-      "title": "Bill C-22, Lawful Access Act, 2026 (first reading)",
-      "url": "https://www.parl.ca/documentviewer/en/45-1/bill/C-22/first-reading",
+      "title": "Bill C-22, Lawful Access Act, 2026 (Royal Assent)",
+      "url": "https://www.parl.ca/DocumentViewer/en/45-1/bill/C-22/royal-assent",
       "source": "parl.ca / House of Commons of Canada",
       "tags": [
         "privacy",
@@ -1764,13 +2126,12 @@
         "cybersecurity"
       ],
       "level": "intermediate",
-      "summary": "The first-reading text (March 12, 2026) of Canada's Lawful Access Act, which became law on December 16, 2026 after amendments in both the House and Senate. Part 1 updates the Criminal Code, CSIS Act and other laws so police and CSIS can get data faster: it defines subscriber information (name, address, account numbers, service dates, device identifiers), lets police demand without a warrant that a telecom confirm whether it serves a given person, creates judge-issued orders for subscriber information on reasonable suspicion, adds warrants to examine data on devices police already hold, and sets up requests to and from foreign providers. These matter because Canada's Supreme Court has held that subscriber information and IP addresses carry a reasonable expectation of privacy. Part 2 enacts the Supporting Authorized Access to Information Act, which lets the federal cabinet require designated classes of electronic service providers to build interception and data-production capabilities and to retain metadata (one year in this text, cut to six months by committee), but never message content, browsing history or social media activity. The Minister of Public Safety can issue confidential orders to any provider, subject to Intelligence Commissioner approval. Providers never have to introduce a 'systemic vulnerability' that weakens encryption or security for users. Penalties reach $250,000 per violation for companies and $500,000 per offence. Part 3 requires a parliamentary review three years after the law takes effect.",
+      "summary": "Canada's Lawful Access Act received Royal Assent on December 16, 2026 (S.C. 2026, c. 34). Part 1 introduces service confirmation demands, judicial subscriber-information orders and computer-data examination warrants. Under section 40, Part 1 except section 39 commences June 14, 2027. Part 2 establishes a framework for technical assistance by electronic service providers; section 47 requires a separate commencement order. Under the enacted Supporting Authorized Access to Information Act, section 5(2)(d), (4) and (4.1), regulations may require designated core providers to retain essential metadata categories for reasonable periods of up to six months, excluding information revealing communications content, browsing history or social media activities. This is not a universal retention obligation. Section 5(5) protects against required introduction of systemic vulnerabilities or prevention of their repair. Section 2(4) limits compelled decryption of user-encrypted information. Part 3 requires parliamentary review during the third year after all provisions are in force.",
       "learningPoints": [
-        "Lawful access has two halves: legal powers to demand data, and the technical capability to produce it. Part 2 of C-22 is about forcing the second.",
-        "The systemic vulnerability carve-out is the safeguard against encryption backdoors: no provider can be required to weaken security for all users.",
-        "In Canadian law, subscriber information and IP addresses are private enough that getting them counts as a search, so the bill adds judge-authorized routes to them.",
-        "The linked text is the first-reading version; the enacted law differs (six-month retention, a 'credible risk' test, limits on ministerial orders), so check the final version before relying on a clause.",
-        "Much of Part 2's real effect depends on future regulations and confidential orders, which are not public yet."
+        "Distinguish legal authority to obtain data from provider obligations to facilitate access.",
+        "Royal Assent and commencement are separate: most Part 1 provisions begin June 14, 2027; Part 2 requires an order.",
+        "The six-month limit is a ceiling for specified future metadata regulations, not a blanket retention mandate.",
+        "Sections 5(4), 5(4.1) and 5(5) constrain retention and systemic vulnerabilities."
       ],
       "addedAt": "2026-12-23",
       "reviewBy": "2027-06-14",
@@ -1808,7 +2169,13 @@
       "title": "Sam Altman proposes a federal agency for frontier AI",
       "url": "https://x.com/sama/status/2135841878721589325",
       "source": "x.com / Sam Altman (OpenAI)",
-      "tags": ["ai", "ai safety", "regulation", "policy", "superintelligence"],
+      "tags": [
+        "ai",
+        "ai safety",
+        "regulation",
+        "policy",
+        "superintelligence"
+      ],
       "level": "beginner",
       "summary": "In a post on X on December 23, 2026, OpenAI CEO Sam Altman calls for a new US federal agency to oversee the most advanced AI. He says models are \"now smarter than people in some important ways\" and that this needs the federal government's attention. The agency would have a dual mandate: protect people from serious AI harms and make sure people everywhere get access to the technology and its benefits. He lists five principles. It should cover only the handful of companies building the most advanced systems, and only systems that could cause catastrophic harm. It should set shared capability limits, require a safety case (a documented argument that a system is safe enough) before a company goes past them, and be able to inspect development. Eventually it should limit how smart AI can be relative to people, with limits that can rise over time. National rules are better than state-by-state rules, though OpenAI will keep working with California and other states meanwhile. And the agency should eventually lead international standards. Altman also says OpenAI has \"substantially slowed\" its own capability gains to focus on safety and security. This is a proposal from the head of a company the agency would regulate. The post names no bill, budget, timeline or specific limits, and critics of similar ideas have warned that regulators can be captured by the companies they oversee.",
       "learningPoints": [
@@ -1856,7 +2223,11 @@
       "url": "https://www.metis.io/blog/the-cost-of-verifying-the-post-quantum-hybrid-rollups-proof-on-ethereum",
       "publishedAt": "2026-12-20",
       "publisher": "Metis",
-      "tags": ["ethereum", "zk-rollup", "rollup"],
+      "tags": [
+        "ethereum",
+        "zk-rollup",
+        "rollup"
+      ],
       "level": "advanced",
       "summary": "Metis measured 16,006,765 gas for a direct hash-based verifier call on a local Ethereum node. The full settlement needed a gas limit around 17.4 million, above the 16,777,216 transaction cap.",
       "caveats": "Local prototype and separate devnet measurements. Public testnet was planned at publication. Mainnet deployment of this settlement route was unverified.",
@@ -1876,7 +2247,11 @@
       "url": "https://ethresear.ch/t/rebuilding-ethereum-blocks-and-payloads-from-data-the-network-already-holds/26525",
       "author": "Csaba Kiraly",
       "publishedAt": "2026-12-23",
-      "tags": ["ethereum", "decentralization", "data-availability"],
+      "tags": [
+        "ethereum",
+        "decentralization",
+        "data-availability"
+      ],
       "level": "advanced",
       "summary": "In three sampled hours, monitoring nodes had already seen about half of included transactions but only one-third of transaction bytes. With perfect knowledge of cached items, references could save 27–30% of a median payload’s transaction bytes before repair and authentication.",
       "caveats": "Networking proposal informed by mainnet observations. Real-world savings and timely delivery to home nodes remain unverified.",
@@ -1888,6 +2263,172 @@
       "addedAt": "2026-12-25",
       "reviewBy": "2027-03-25",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "ethereum-org-what-is-ethereum",
+      "title": "What is Ethereum? (A complete guide)",
+      "url": "https://ethereum.org/what-is-ethereum/",
+      "source": "ethereum.org",
+      "tags": [
+        "crypto",
+        "ethereum",
+        "blockchain",
+        "basics"
+      ],
+      "summary": "ethereum.org's beginner guide to Ethereum: a public blockchain launched in July 2015 that runs programs (smart contracts), so anyone can issue tokens and run apps on a network of thousands of independent nodes that no company controls. ETH pays gas fees, which deter spam and reward validators; validators stake ETH as collateral and lose part of it for cheating; and part of every fee is burned. Layer 2 networks such as Optimism, Arbitrum, ZKsync and Base add capacity at lower cost. The guide walks through how a stablecoin payment moves (wallet signature, mempool, block proposer, contract update, validator attestations), lists uses by consumers, businesses (PayPal's PYUSD, Shopify on Base) and public bodies, and gives a history from the 2013 whitepaper through the 2022 move to proof of stake, Pectra (2025) and Fusaka (December 2025). Changes are proposed publicly as Ethereum Improvement Proposals; no single company runs the network.",
+      "caveats": "ethereum.org is the Ethereum community's own site and is written to persuade. Fee levels and the Glamsterdam timing (expected Q4 2026 at the time) are time-bound.",
+      "learningPoints": [
+        "Bitcoin moves one fixed-supply coin; Ethereum runs programs, which is why stablecoins, NFTs and apps can live on it.",
+        "A transaction goes from wallet signature to the mempool, to a block proposer, to the contract's state change, to validator attestations; that path explains 'pending' versus 'confirmed'.",
+        "Ethereum upgrades such as London, the Merge, Pectra and Fusaka are agreed through public proposals, not decided by one company."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-06-25",
+      "reviewStatus": "curated-summary",
+      "level": "beginner"
+    },
+    {
+      "id": "ethereum-org-what-is-ether",
+      "title": "What is ether (ETH)?",
+      "url": "https://ethereum.org/what-is-ether/",
+      "source": "ethereum.org",
+      "tags": [
+        "crypto",
+        "ethereum",
+        "eth",
+        "tokenomics",
+        "basics"
+      ],
+      "summary": "ethereum.org's guide to ETH, Ethereum's native currency. ETH pays transaction fees (gas), is staked to secure the network, and is used as money. Transfers usually land in under 30 seconds, cannot be reversed, and reach finality in about 15 minutes; blocks come every 12 seconds. Gas measures work: a plain transfer takes 21,000 gas, and the dollar fee is that work times the going price, with layer 2s 10 to 100 times cheaper. ETH has no supply cap: new ETH goes to validators while part of each fee is burned, so heavy use shrinks supply and light use grows it. The largest ETH addresses are mostly contracts (the staking deposit contract, DeFi and bridges) and exchanges' pooled accounts; the Ethereum Foundation holds under 0.3%. Wrapped ETH (WETH) is an ERC-20 token backed 1:1 by ETH so it works in apps built for that token standard. Because the ledger is public, anyone with your address can see your balance and history.",
+      "caveats": "The fee table is undated and disagrees with the network page's mainnet estimate; treat fee figures as snapshots. Investment framing (store of value, staking yield) is the site's view, not advice.",
+      "learningPoints": [
+        "Gas is a measure of work, not money: a plain transfer is always 21,000 gas, and the fee in dollars depends on the price per unit at that moment.",
+        "Lists of the biggest ETH holders are mostly contracts and exchanges holding customers' coins, so they say little about how much individuals own.",
+        "Sending ETH is final and public: it can't be reversed, and anyone who knows your address can see its balance and history."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-06-25",
+      "reviewStatus": "curated-summary",
+      "level": "beginner"
+    },
+    {
+      "id": "ethereum-org-ethereum-vs-bitcoin",
+      "title": "Ethereum vs Bitcoin: what is the difference?",
+      "url": "https://ethereum.org/ethereum-vs-bitcoin/",
+      "source": "ethereum.org",
+      "tags": [
+        "crypto",
+        "ethereum",
+        "bitcoin",
+        "consensus",
+        "basics"
+      ],
+      "summary": "ethereum.org's comparison of the two largest blockchains. Bitcoin (2009) is a narrow, slow-changing system for a scarce currency capped at 21 million coins, secured by proof-of-work mining, with a block reward that halves about every four years until the last coin around 2140. Ethereum (2015) is a programmable platform for apps and assets, secured by proof of stake, with no supply cap: part of each fee is burned and new ETH goes to stakers. Bitcoin's finality is probabilistic (about six confirmations, roughly an hour); Ethereum's checkpoints become economically final in about 15 minutes. Bitcoin tracks unspent outputs like cash and change (the UTXO model), while Ethereum tracks account balances like a bank, which makes smart contracts simpler. The page also compares energy use (Ethereum's 2022 Merge cut it by over 99%), governance, developer ecosystems and decentralization, and argues the two complement rather than compete with each other.",
+      "caveats": "Written from the Ethereum side, so its framing of Bitcoin's slower governance and long-term security favors Ethereum; some figures, like fees being under 5% of miners' income, are unsourced.",
+      "learningPoints": [
+        "UTXO versus account model: Bitcoin works like a wallet of bills and change; Ethereum works like an account balance.",
+        "Bitcoin's certainty grows with each block, while Ethereum's checkpoints become final after about 15 minutes, backed by stake that would be destroyed to reverse them.",
+        "The long-run monetary debate is the security budget: as Bitcoin's block reward heads to zero, fees must pay miners, while Ethereum keeps paying stakers through issuance."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-06-25",
+      "reviewStatus": "curated-summary",
+      "level": "beginner"
+    },
+    {
+      "id": "ethereum-org-what-is-the-ethereum-network",
+      "title": "What is the Ethereum network?",
+      "url": "https://ethereum.org/what-is-the-ethereum-network/",
+      "source": "ethereum.org",
+      "tags": [
+        "ethereum",
+        "proof of stake",
+        "layer 2",
+        "gas",
+        "basics"
+      ],
+      "summary": "ethereum.org's explainer on the infrastructure behind Ethereum: nodes that store the shared ledger, validators that process transactions, software that runs smart contracts, and layer 2 networks that add capacity. Gas folds compute, bandwidth and storage into one fee; part goes to the validator and the rest has been burned since the London upgrade in August 2021. Proof of stake replaced proof of work in September 2022, and over a million validators were staking two years later. Its security comes in thresholds: an attacker with more than a third of staked ETH could stall finality, more than half could sway which chain counts, and more than two thirds could finalize a history the rest reject, at a cost of tens of billions of dollars. Layer 2s such as Base, Arbitrum, Optimism, zkSync and Starknet process transactions separately and post summaries back to Ethereum; Robinhood, PayPal and Shopify are cited as adopters. Public explorers such as Etherscan, beaconcha.in and ultrasound.money let anyone check network activity directly.",
+      "caveats": "Cost figures differ from the ether page's fee table and change constantly. Staking through providers such as Lido or Rocket Pool means trusting the provider, which the page does not cover.",
+      "learningPoints": [
+        "Proof-of-stake security has thresholds: a third of the stake can stall finality, half can sway the chain, two thirds can finalize a bad history.",
+        "Fees have two destinations: part rewards the validator and part is burned, which is how network use feeds back into ETH supply.",
+        "Because the ledger is public, explorers like Etherscan and beaconcha.in let anyone verify claims about Ethereum instead of trusting published figures."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-06-25",
+      "reviewStatus": "curated-summary",
+      "level": "beginner"
+    },
+    {
+      "id": "ethereum-org-web3",
+      "title": "What is web3 and why is it important?",
+      "url": "https://ethereum.org/web3/",
+      "source": "ethereum.org",
+      "tags": [
+        "web3",
+        "decentralization",
+        "ethereum",
+        "identity",
+        "basics"
+      ],
+      "summary": "ethereum.org's explainer on web3, the idea of an internet that users own. Web1 (1990 to 2004) was read-only, web2 (2004 to now) is read-write with platforms owning the content and living on ads, and web3 is 'read-write-own,' a term coined by Ethereum co-founder Gavin Wood. The page compares the eras on three questions: who stores your data, who can lock you out, and where the money goes. Its core ideas are decentralization, permissionless access, native crypto payments and 'trustless' systems that rely on incentives and code instead of middlemen. It argues for web3 through ownership (NFT items that can be traded), censorship resistance (a following that can move between interfaces), DAOs (token holders voting on a shared treasury), a single wallet-based identity with ENS, and payments for people banks exclude. It also lists limits: high fees for people in poorer countries, hard-to-use wallets, new mental models to learn, and continued reliance on centralized services like GitHub and Discord.",
+      "caveats": "An advocacy page with no page-level update date. It says the term was coined 'shortly after Ethereum launched in 2014,' while other ethereum.org pages date the launch to July 2015. An NFT item is only useful where apps choose to honor it.",
+      "learningPoints": [
+        "The three-question test (who stores the data, who can lock you out, where the money goes) is a quick way to judge how decentralized an app really is.",
+        "'Trustless' means relying on incentives and code instead of a company's goodwill, not the absence of all trust.",
+        "Even the advocates' page lists web3's weak spots: fees, usability, education and dependence on centralized tools."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-06-25",
+      "reviewStatus": "curated-summary",
+      "level": "beginner"
+    },
+    {
+      "id": "ethereum-org-smart-contracts",
+      "title": "Introduction to smart contracts",
+      "url": "https://ethereum.org/smart-contracts/",
+      "source": "ethereum.org",
+      "tags": [
+        "ethereum",
+        "smart contracts",
+        "blockchain",
+        "basics"
+      ],
+      "summary": "ethereum.org's introduction to smart contracts: programs stored on Ethereum that run exactly as written and carry out a deal by themselves once conditions are met. Nick Szabo coined the term in 1994. The page shows the problem with ordinary contracts (Alice wins a $10 bet, but Bob refuses to pay) and uses a vending machine as the model: fixed rules (enough money, item in stock), a guaranteed result, and no attendant. Smart contracts execute automatically (escrow until a date, a car title issued on payment), give predictable outcomes, leave a public record, and tie activity to pseudonymous addresses rather than names. Anyone can read a contract's code, but raw transaction data is written for machines, which leads to 'blind signing'; the ERC-7730 Clear Signing standard aims to show plain-language descriptions in wallets. Uses include stablecoins, NFTs, automatic currency exchange, games and insurance that pays out on its own.",
+      "caveats": "The page says code cannot change once deployed, but many apps use upgradeable designs or admin keys, so check who can change a contract. A bug also runs exactly as written. The embedded video was not reviewed.",
+      "learningPoints": [
+        "A smart contract works like a vending machine: fixed rules, a guaranteed outcome and no one needed to run it.",
+        "Public code is not the same as understood code; blind signing is a real risk, and ERC-7730 Clear Signing is the effort to show plain-language prompts in wallets.",
+        "Pseudonymous is not anonymous: activity is tied to an address whose full history anyone can follow."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-06-25",
+      "reviewStatus": "curated-summary",
+      "level": "beginner"
+    },
+    {
+      "id": "ethereum-org-core-principles",
+      "title": "Ethereum's core principles",
+      "url": "https://ethereum.org/values/",
+      "source": "ethereum.org",
+      "tags": [
+        "ethereum",
+        "privacy",
+        "censorship resistance",
+        "decentralization",
+        "basics"
+      ],
+      "summary": "ethereum.org's statement of values. It argues that today's internet tracks people and lets platforms own their accounts and reach, and that this comes from how the internet was built. Ethereum names four principles: privacy (your life is not someone's product), open source (anyone can inspect and improve the code), censorship resistance (no company, government or middleman can freeze you out) and security (ownership that can't easily be taken or forged). The stated aim is to let people keep the final say over their money, identity and actions while still coordinating at scale. The page argues the four only work together: open code without privacy becomes surveillance, privacy without censorship resistance lets someone be shut down quietly, censorship resistance without security is unreliable, and security you can't inspect is 'trust in disguise.' Its FAQ says privacy on a public chain relies on proofs that reveal a fact without the details, admits that work is still improving, and calls the lack of an off switch for bad actors 'the price' of preventing unfair lockouts.",
+      "caveats": "A mission statement rather than evidence, with no page-level update date. It does not address how consumer protection, fraud recovery or regulation fit with having no off switch.",
+      "learningPoints": [
+        "The four principles work as a checklist: ask what fails if a system has three of them but not the fourth.",
+        "Privacy on a public ledger depends on proofs that show a fact (such as having enough funds) without revealing the data behind it, which the page says is still maturing.",
+        "The page states the tradeoff plainly: with no off switch, no gatekeeper can stop bad actors either."
+      ],
+      "addedAt": "2026-12-25",
+      "reviewBy": "2027-06-25",
+      "reviewStatus": "curated-summary",
+      "level": "beginner"
     }
   ]
 }
