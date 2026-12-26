@@ -54,9 +54,12 @@ export function validateCorpus(data) {
   if (!data || !Array.isArray(data.articles) || data.articles.length === 0) {
     return ['articles must be a non-empty array'];
   }
+  const levels = new Set(['beginner', 'intermediate', 'advanced']);
   const ids = new Set();
   for (const [i, a] of data.articles.entries()) {
     const at = `articles[${i}] (${a?.id ?? 'no id'})`;
+    if (!a || typeof a !== 'object' || Array.isArray(a)) { errors.push(`${at}: article must be an object`); continue; }
+    if (!levels.has(a.level)) errors.push(`${at}: level must be beginner, intermediate or advanced`);
     if (!a.id || !a.title || !a.url || !a.source || !a.summary) errors.push(`${at}: id, title, url, source and summary are required`);
     if (ids.has(a.id)) errors.push(`${at}: duplicate id`);
     ids.add(a.id);
@@ -68,7 +71,7 @@ export function validateCorpus(data) {
     if (!Array.isArray(a.tags) || a.tags.length === 0) errors.push(`${at}: needs at least one tag`);
     if (!Array.isArray(a.learningPoints) || a.learningPoints.length < 2) errors.push(`${at}: needs at least two learningPoints`);
   }
-  if (data.articles.every((a) => a.status === 'retired')) errors.push('every article is retired; Learn would be empty');
+  if (data.articles.every((a) => a?.status === 'retired')) errors.push('every article is retired; Learn would be empty');
   return errors;
 }
 
