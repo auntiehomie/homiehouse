@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import HomeClient from "@/app/_page-clients/HomeClient";
 import SentryErrorBoundary from "@/components/SentryErrorBoundary";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.lol";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
 export const metadata: Metadata = {
   title: "HomieHouse — Learn, keep, and share in the digital-first world",

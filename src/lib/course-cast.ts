@@ -40,7 +40,7 @@ export function courseCastFor(date: string): CourseCast | undefined {
 /** The course page a cast embeds, tagged so its traffic shows as the calendar campaign. */
 export function courseCastLink(
   course: string,
-  origin = "https://homiehouse.lol",
+  origin = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app",
 ): string {
   const url = new URL(`/learn/library/${course}`, origin);
   url.searchParams.set("utm_source", "farcaster");

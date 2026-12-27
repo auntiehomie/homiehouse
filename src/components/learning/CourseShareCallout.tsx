@@ -32,7 +32,7 @@ export default function CourseShareCallout({
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
-        : "https://homiehouse.lol";
+        : "https://homiehouse.app";
     return withUtm(`${origin}${path}`, "course", { source, content: courseId });
   };
 

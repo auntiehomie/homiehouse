@@ -24,7 +24,7 @@ import { mainnet, polygon, optimism, arbitrum, base } from "wagmi/chains";
 const siteOrigin =
   typeof window !== "undefined"
     ? window.location.origin
-    : "https://homiehouse.lol";
+    : "https://homiehouse.app";
 const siteIcon = `${siteOrigin}/homiehouse-icon-512.png`;
 
 export const wagmiConfig = getDefaultConfig({
