@@ -65,7 +65,7 @@
     "jotai": "^3.0.0",
     "js-tiktoken": "1.0.21",
     "langchain": "^1.4.5",
-    "next": "^16.4.6",
+    "next": "^16.5.3",
     "openai": "^7.34.0",
     "permissionless": "^0.5.2",
     "pg": "^8.23.1",
