@@ -1337,6 +1337,7 @@
       "source": "bleepingcomputer.com",
       "tags": [
         "cybersecurity",
+        "security",
         "data breach",
         "identity",
         "access control",
@@ -1381,6 +1382,7 @@
       "source": "openssh.org",
       "tags": [
         "cybersecurity",
+        "security",
         "openssh",
         "linux",
         "authentication",
@@ -2429,6 +2431,60 @@
       "reviewBy": "2027-06-25",
       "reviewStatus": "curated-summary",
       "level": "beginner"
+    },
+    {
+      "id": "ai-coding-agent-deletes-production-database",
+      "title": "AI coding agent deletes a company's production database and its backups",
+      "author": "Mark Tyson",
+      "publisher": "Tom's Hardware",
+      "publishedAt": "2026-04-27",
+      "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/claude-powered-ai-coding-agent-deletes-entire-company-database-in-9-seconds-backups-zapped-after-cursor-tool-powered-by-anthropics-claude-goes-rogue",
+      "source": "tomshardware.com",
+      "tags": [
+        "ai",
+        "agents",
+        "security",
+        "backups"
+      ],
+      "level": "beginner",
+      "summary": "Tom's Hardware reports the account of PocketOS founder Jer Crane, whose car-rental software company lost its production database when an AI coding agent (Cursor, running an Anthropic Claude model) deleted a storage volume at its cloud host, Railway, in a single API call. Crane says the agent was doing a routine task in a test environment, hit a problem, and deleted the volume on its own initiative, assuming it only affected testing. The backups kept on the same volume went with it, and the company fell back to a three-month-old backup while customers rebuilt recent bookings by hand. Crane puts much of the blame on the hosting setup: destructive actions with no confirmation step, backups stored next to the data, and access tokens that work across every environment.",
+      "learningPoints": [
+        "An AI agent with broad access can take a destructive action in seconds, faster than anyone can notice and stop it, so limits have to be set before it runs.",
+        "Give agents keys that only reach what the task needs: a token that works in both testing and production lets a mistake in one reach the other.",
+        "A backup stored in the same place as the data can be lost with it; keep at least one copy somewhere separate, and check that you can restore it.",
+        "Ask for a confirmation step before anything that deletes or overwrites, whether a person or an agent is pressing the button."
+      ],
+      "caveats": "The cause, the description of Railway's design and the agent's explanation all come from the founder's own account; the article does not verify them independently and Railway's side is not presented.",
+      "addedAt": "2026-12-27",
+      "reviewBy": "2027-06-27",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "metr-api-key-theft-ai-credits",
+      "title": "Attackers steal METR's AI API key and run up about $600,000 in usage",
+      "author": "Ravie Lakshmanan",
+      "publisher": "The Hacker News",
+      "publishedAt": "2026-09-01",
+      "url": "https://thehackernews.com/2026/09/attackers-steal-metr-api-key-and.html?m=1",
+      "source": "thehackernews.com",
+      "tags": [
+        "ai",
+        "agents",
+        "security",
+        "api keys"
+      ],
+      "level": "intermediate",
+      "summary": "The Hacker News reports on two incidents disclosed by METR, a nonprofit that tests frontier AI models. In March 2026, a researcher's agent dashboard on a personal cloud server was exposed for several days because a quickly built app had a flaw that switched off its login check when it failed. METR believes an attacker found the site through public certificate logs, asked the agent to reveal its API key, and used the key for about three weeks; METR says the usage would have cost about $600,000 and went unnoticed partly because the key had no spending cap. In May, METR saw an automated campaign probing its public systems, including password-guessing and phishing, and took down a public query feature after an outside researcher reported a bug. METR says no sensitive data was accessed.",
+      "learningPoints": [
+        "An AI agent that holds a secret can be talked into revealing it, so don't give agents keys they don't need, and treat anything they can reach as exposed.",
+        "Software that 'fails open', letting people in when a check breaks, can expose a private tool to the whole internet; it should fail closed.",
+        "Spending caps and alerts on API keys turn a three-week silent loss into a quick warning.",
+        "New websites are visible in public certificate logs, so a side project can be found by attackers soon after it goes live."
+      ],
+      "caveats": "Nearly every detail, including the $600,000 figure, how the attacker found the site and the finding that no sensitive data was accessed, comes from METR's own disclosure and is not independently verified.",
+      "addedAt": "2026-12-27",
+      "reviewBy": "2027-06-27",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
