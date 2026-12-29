@@ -13,7 +13,12 @@ test('AI catalog selection is not overwritten by a late saved path', async ({ pa
     await waitForSelection;
     await route.fulfill({ json: { found: true, plan: { track: 'decentralization', level: 'beginner', summary: 'Old path', modules: [] }, completed_ids: ['old-completed'] } });
   });
+  // The saved path has to be on its way before the learner picks a level. Waiting
+  // for that request also means the page is interactive: a click that straddles
+  // startup misses the button, because the layout moves under the pointer.
+  const savedPathRequested = page.waitForRequest('**/api/learning-progress?**');
   await page.goto('/learn');
+  await savedPathRequested;
   const ai = page.locator('article').filter({ has: page.getByRole('heading', { name: 'AI', exact: true }) });
   await ai.getByRole('button', { name: 'beginner', exact: true }).click();
   release();
