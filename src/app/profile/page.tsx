@@ -1,31 +1,35 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import ProfileClient from './ProfileClient';
-import { fetchUserByUsername } from '@/lib/hypersnap';
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import ProfileClient from "./ProfileClient";
+import { fetchUserByUsername } from "@/lib/hypersnap";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://homiehouse.lol';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<{ user?: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ user?: string }>;
+}): Promise<Metadata> {
   const { user: username } = await searchParams;
-  if (!username) return { title: 'Profile | HomieHouse' };
+  if (!username) return { title: "Profile | HomieHouse" };
 
   try {
     const { user } = await fetchUserByUsername(username);
     if (!user) return { title: `@${username} | HomieHouse` };
 
     const displayName = user.display_name || user.username || username;
-    const bio = user.profile?.bio?.text || '';
+    const bio = user.profile?.bio?.text || "";
     const title = `${displayName} (@${user.username}) | HomieHouse`;
     const description = bio || `View @${user.username}'s profile on HomieHouse`;
     const canonical = `${BASE_URL}/profile?user=${encodeURIComponent(user.username)}`;
 
     const jsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'ProfilePage',
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
       name: title,
       url: canonical,
       mainEntity: {
-        '@type': 'Person',
+        "@type": "Person",
         name: displayName,
         alternateName: `@${user.username}`,
         description: bio || undefined,
@@ -39,7 +43,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
       description,
       alternates: { canonical },
       openGraph: {
-        type: 'profile',
+        type: "profile",
         title,
         description,
         url: canonical,
@@ -49,13 +53,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
         username: user.username,
       },
       twitter: {
-        card: 'summary',
+        card: "summary",
         title,
         description,
         images: user.pfp_url ? [user.pfp_url] : undefined,
       },
       other: {
-        'script:ld+json': JSON.stringify(jsonLd),
+        "script:ld+json": JSON.stringify(jsonLd),
       },
     };
   } catch {

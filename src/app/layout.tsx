@@ -12,7 +12,7 @@ import { QueryProvider } from "../components/QueryProvider";
 import { Analytics } from "@vercel/analytics/next";
 import WagmiProviders from "@/components/WagmiProviders";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.lol";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
 // JSON-LD structured data for SEO
 const jsonLd = {

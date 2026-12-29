@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import ChannelClient from '@/app/_page-clients/ChannelClient';
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import ChannelClient from "@/app/_page-clients/ChannelClient";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://homiehouse.lol';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
 export async function generateMetadata({
   params,

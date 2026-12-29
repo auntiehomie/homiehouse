@@ -25,7 +25,7 @@ describe("course cast calendar", () => {
 
   it("tags links as the calendar campaign", () => {
     expect(courseCastLink("wallet-basics")).toBe(
-      "https://homiehouse.lol/learn/library/wallet-basics?utm_source=farcaster&utm_medium=social&utm_campaign=content_calendar&utm_content=wallet-basics",
+      "https://homiehouse.app/learn/library/wallet-basics?utm_source=farcaster&utm_medium=social&utm_campaign=content_calendar&utm_content=wallet-basics",
     );
   });
 });

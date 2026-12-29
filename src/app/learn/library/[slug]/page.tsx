@@ -15,7 +15,7 @@ import StartNetworkStateCourse from "@/components/learning/StartNetworkStateCour
 import CourseShareCallout from "@/components/learning/CourseShareCallout";
 import CourseCompleteBanner from "@/components/learning/CourseCompleteBanner";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.lol";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
 export function generateStaticParams() {
   return CURATED_CURRICULUM.map(({ module }) => ({ slug: module.id }));
@@ -172,7 +172,9 @@ export default async function PublicLessonPage({
             <div className="flex flex-col gap-3">
               <CourseCompleteBanner
                 courseId={lesson.module.id}
-                freeCourseIds={CURATED_CURRICULUM.map(({ module }) => module.id)}
+                freeCourseIds={CURATED_CURRICULUM.map(
+                  ({ module }) => module.id,
+                )}
               />
               <p className="m-0 leading-7 text-[var(--muted-on-dark)]">
                 {lesson.summary}

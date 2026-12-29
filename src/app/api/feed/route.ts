@@ -19,7 +19,7 @@ import { validateFid, validateLimit } from "@/lib/validation";
 import { enforceRateLimit, rateLimitKeyFromRequest } from "@/lib/ratelimit";
 import { enrichAuthors } from "@/lib/enrich-authors";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.lol";
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
 function escapeXml(value: unknown): string {
   return String(value ?? "")

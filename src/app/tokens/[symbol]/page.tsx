@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import TokenDetailClient from '@/app/_page-clients/TokenDetailClient';
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import TokenDetailClient from "@/app/_page-clients/TokenDetailClient";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://homiehouse.lol';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
 export async function generateMetadata({
   params,
@@ -13,7 +13,9 @@ export async function generateMetadata({
   return {
     title: `$${symbol.toUpperCase()} | HomieHouse`,
     description: `Token details, price, and on-chain data for $${symbol.toUpperCase()} on HomieHouse.`,
-    alternates: { canonical: `${BASE_URL}/tokens/${encodeURIComponent(symbol)}` },
+    alternates: {
+      canonical: `${BASE_URL}/tokens/${encodeURIComponent(symbol)}`,
+    },
     openGraph: {
       title: `$${symbol.toUpperCase()} | HomieHouse`,
       description: `Token details for $${symbol.toUpperCase()} on HomieHouse.`,
