@@ -76,7 +76,7 @@
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "resend": "^6.41.0",
-    "stripe": "^23.0.0",
+    "stripe": "^23.4.0",
     "tus-js-client": "^4.3.1",
     "twitter-api-v2": "^1.31.0",
     "viem": "^2.57.11",
