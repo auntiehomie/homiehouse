@@ -267,55 +267,6 @@ function requiredSessionScope(request: NextRequest): SessionScope | null {
 }
 
 /**
- * Verify a Farcaster signer key against the database.
- *
- * Checks that:
- * 1. The signer key exists as a stored signer for this FID
- * 2. The signer is approved
- *
- * Returns the FID if valid.
- */
-export async function verifyFarcasterSigner(
-  fid: number,
-  signerKey?: string,
-): Promise<number> {
-  if (!fid || isNaN(fid) || fid <= 0) {
-    throw new AuthError("Valid FID required", 400, "INVALID_FID");
-  }
-
-  // If signerKey provided, verify it properly
-  if (signerKey) {
-    const publicKeyHex = await derivePublicKey(signerKey);
-    try {
-      await ensureSignersTable();
-      const rows = await sql`
-        SELECT id FROM user_signers
-        WHERE user_fid = ${fid}
-          AND signer_public_key = ${publicKeyHex}
-          AND status = 'approved'
-        LIMIT 1
-      `;
-      if (rows.length === 0) {
-        throw new AuthError(
-          "Invalid signer key for FID",
-          401,
-          "INVALID_SIGNER_KEY",
-        );
-      }
-    } catch (err: any) {
-      if (err instanceof AuthError) throw err;
-      throw new AuthError(
-        "Signer verification failed",
-        500,
-        "VERIFICATION_FAILED",
-      );
-    }
-  }
-
-  return fid;
-}
-
-/**
  * Verify that a provided Ed25519 private key belongs to an active signer for a FID.
  * Legacy: new clients send a signer proof instead (see verifyFarcasterSignerPublicKey).
  */
