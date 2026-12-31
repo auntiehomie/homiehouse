@@ -147,7 +147,7 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];
+export const LEVEL_ORDER = ["beginner", "intermediate", "advanced"];
 
 /** Steps between an article's own level and the learner's; unlabeled articles count as intermediate. */
 function levelDistance(

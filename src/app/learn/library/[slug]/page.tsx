@@ -6,10 +6,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   CURATED_CURRICULUM,
+  catalogSection,
   getCuratedLesson,
   nextCuratedLesson,
 } from "@/lib/curated-curriculum";
 
+import { TOPIC_PATHS } from "@/lib/learn-topic-paths";
 import { LEARN_QUIZ_LESSON_ID, LEARN_QUIZ_URL } from "@/lib/learn-quiz";
 import StartNetworkStateCourse from "@/components/learning/StartNetworkStateCourse";
 import CourseShareCallout from "@/components/learning/CourseShareCallout";
@@ -256,6 +258,15 @@ export default async function PublicLessonPage({
             </ul>
           </section>
         )}
+
+        <p className="mt-10">
+          <Link
+            href={TOPIC_PATHS[catalogSection(lesson.module.tags)]}
+            className="text-[var(--accent)] underline underline-offset-4"
+          >
+            More free courses and reading on this topic
+          </Link>
+        </p>
 
         {slug === LEARN_QUIZ_LESSON_ID && (
           <footer className="mt-12 border-t border-[var(--border)] pt-8">
