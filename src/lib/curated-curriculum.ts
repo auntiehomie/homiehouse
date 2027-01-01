@@ -1,3 +1,4 @@
+import { SCALING_CURRICULUM } from './scaling-curriculum';
 import { SAFETY_CURRICULUM } from './safety-curriculum';
 import { NETWORK_STATE_CURRICULUM } from './network-state-curriculum';
 import { AGENTIC_ECONOMY_CURRICULUM } from './agentic-economy-curriculum';
@@ -7,7 +8,7 @@ import { BUSINESS_CURRICULUM } from './business-curriculum';
 
 export { NEW_COURSE_IDS };
 
-export const CURATED_CURRICULUM = [...SAFETY_CURRICULUM, ...NETWORK_STATE_CURRICULUM, ...AGENTIC_ECONOMY_CURRICULUM, ...FRONTIER_CURRICULUM, ...MIGRATION_CURRICULUM, ...BUSINESS_CURRICULUM];
+export const CURATED_CURRICULUM = [...SAFETY_CURRICULUM, ...NETWORK_STATE_CURRICULUM, ...AGENTIC_ECONOMY_CURRICULUM, ...FRONTIER_CURRICULUM, ...MIGRATION_CURRICULUM, ...BUSINESS_CURRICULUM, ...SCALING_CURRICULUM];
 export const CURATED_MODULES = CURATED_CURRICULUM.map(({ module }) => module);
 
 export function getCuratedLesson(id: string) {
@@ -31,6 +32,6 @@ export function catalogSection(tags: string[]): Exclude<CatalogSection, 'premium
   if (tags.includes('network-states')) return 'network';
   if (tags.includes('creator-economy')) return 'creator';
   if (tags.includes('defi')) return 'defi';
-  if (tags.includes('post-quantum') || tags.includes('decentralized-social')) return 'frontier';
+  if (tags.includes('ethereum-scaling') || tags.includes('post-quantum') || tags.includes('decentralized-social')) return 'frontier';
   return 'safety';
 }
