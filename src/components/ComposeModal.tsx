@@ -18,6 +18,12 @@ import ComposeMarkdownPreview from "@/components/ComposeMarkdownPreview";
 import { MAX_CAST_EMBEDS, MAX_CAST_PHOTOS } from "@/lib/cast-embeds";
 import { buildCastGalleryUrl } from "@/lib/cast-gallery";
 import { useComposeDraft } from "@/components/vault/useComposeDraft";
+import { castTextBytes, MAX_CAST_BYTES } from "@/lib/cast-text";
+import SchedulePicker, {
+  buildSchedulePayload,
+  emptySchedule,
+  type ScheduleDraft,
+} from "@/components/SchedulePicker";
 import type { ComposeDraft } from "@/lib/vault/client";
 
 // Module-level cache so channels are fetched once per session, not on every modal open
@@ -76,7 +82,8 @@ export default function ComposeModal() {
   const [stickerUrls, setStickerUrls] = useState<string[]>([]);
   const hasStickers = imageUrls.some((url) => stickerUrls.includes(url));
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [scheduleTime, setScheduleTime] = useState<string>("");
+  const [schedule, setSchedule] = useState<ScheduleDraft>(emptySchedule);
+  const scheduleTime = schedule.when;
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<string>("");
   const [channels, setChannels] = useState<any[]>([]);
@@ -525,17 +532,27 @@ export default function ComposeModal() {
       }
 
       // If scheduled, save to database instead of posting immediately
-      if (isScheduled && scheduleTime) {
-        const scheduledDate = new Date(scheduleTime);
-        const now = new Date();
-
-        if (scheduledDate <= now) {
-          setStatus("Scheduled time must be in the future.");
+      if (isScheduled && threadParts.length > 1) {
+        // A scheduled cast goes out as one cast (long casts up to 1,024
+        // bytes are fine). Saving only the first thread part would lose the
+        // rest, so keep the text and say so instead.
+        if (castTextBytes(text.trim()) > MAX_CAST_BYTES) {
+          setStatus(
+            "Scheduling threads is not supported yet. Shorten the cast, or turn off scheduling to post this thread now.",
+          );
           setLoading(false);
           return;
         }
-
-        body.scheduled_time = scheduledDate.toISOString();
+        body.text = text.trim();
+      }
+      if (isScheduled && scheduleTime) {
+        const schedulePayload = buildSchedulePayload(schedule);
+        if ("error" in schedulePayload) {
+          setStatus(schedulePayload.error);
+          setLoading(false);
+          return;
+        }
+        Object.assign(body, schedulePayload);
 
         const authHeaders = await ensureAuthHeaders("write:casts");
         const signerKey = getPrivateKeyHex();
@@ -569,13 +586,13 @@ export default function ComposeModal() {
           finishComposeRequest(null);
           discardDraft();
           setStatus(
-            useGalleryForSchedule
-              ? "✓ Cast scheduled with a Homiehouse photo gallery."
-              : "✓ Cast scheduled successfully!",
+            `✓ ${data.message || "Cast scheduled."}${
+              useGalleryForSchedule ? " Photos go out as a Homiehouse gallery." : ""
+            }`,
           );
           setText("");
           setImageUrls([]);
-          setScheduleTime("");
+          setSchedule(emptySchedule());
           setIsScheduled(false);
           setUrlPreview(null);
           setDetectedUrl(null);
@@ -731,7 +748,7 @@ export default function ComposeModal() {
     setOpen(false);
     setText("");
     setImageUrls([]);
-    setScheduleTime("");
+    setSchedule(emptySchedule());
     setIsScheduled(false);
     setIsLongForm(false);
     setReplyParentHash(null);
@@ -1235,26 +1252,7 @@ export default function ComposeModal() {
 
             {/* Schedule picker (when active) */}
             {isScheduled && (
-              <div style={{ marginTop: 10 }}>
-                <input
-                  type="datetime-local"
-                  value={scheduleTime}
-                  onChange={(e) => setScheduleTime(e.target.value)}
-                  min={new Date().toISOString().slice(0, 16)}
-                  style={{
-                    width: "100%",
-                    boxSizing: "border-box",
-                    padding: "10px 14px",
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 10,
-                    color: "var(--text-on-dark)",
-                    fontSize: 14,
-                    outline: "none",
-                    fontFamily: "inherit",
-                  }}
-                />
-              </div>
+              <SchedulePicker value={schedule} onChange={setSchedule} />
             )}
 
             {status && (

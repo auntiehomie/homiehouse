@@ -10,6 +10,7 @@ import ComposeMarkdownPreview from '@/components/ComposeMarkdownPreview';
 import ComposeInspiration from '@/components/ComposeInspiration';
 import { splitCastText, publishCastParts, castTextBytes, MAX_CAST_BYTES, type ThreadProgress } from '@/lib/cast-text';
 import { ensureAuthHeaders, requirePostingAuthHeaders } from '@/lib/client-auth';
+import SchedulePicker, { buildSchedulePayload, emptySchedule, type ScheduleDraft } from '@/components/SchedulePicker';
 import { LEARN_QUIZ_URL } from '@/lib/learn-quiz';
 import { MAX_CAST_EMBEDS, MAX_CAST_PHOTOS } from '@/lib/cast-embeds';
 import { buildCastGalleryUrl } from '@/lib/cast-gallery';
@@ -51,7 +52,8 @@ function ComposePageInner() {
   const [stickerUrls, setStickerUrls] = useState<string[]>([]);
   const hasStickers = uploadedImages.some(url => stickerUrls.includes(url));
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [scheduleTime, setScheduleTime] = useState<string>('');
+  const [schedule, setSchedule] = useState<ScheduleDraft>(emptySchedule);
+  const scheduleTime = schedule.when;
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<string>('');
   const [selectedChannelName, setSelectedChannelName] = useState<string>('');
@@ -519,16 +521,13 @@ function ComposePageInner() {
         return;
       }
       if (isScheduled && scheduleTime) {
-        const scheduledDate = new Date(scheduleTime);
-        const now = new Date();
-
-        if (scheduledDate <= now) {
-          setStatus("Scheduled time must be in the future.");
+        const schedulePayload = buildSchedulePayload(schedule);
+        if ('error' in schedulePayload) {
+          setStatus(schedulePayload.error);
           setLoading(false);
           return;
         }
-
-        body.scheduled_time = scheduledDate.toISOString();
+        Object.assign(body, schedulePayload);
 
         // Scheduling is the one case the server holds the signer key, encrypted, until the cast posts
         const signerPrivateKey = getPrivateKeyHex();
@@ -565,17 +564,15 @@ function ComposePageInner() {
         }
         
         if (data.ok) {
-          setStatus(useGalleryForSchedule
-            ? '✓ Cast scheduled with a Homiehouse photo gallery.'
-            : '✓ Cast scheduled successfully!');
+          setStatus(`✓ ${data.message || 'Cast scheduled.'}${useGalleryForSchedule ? ' Photos go out as a Homiehouse gallery.' : ''}`);
           setText("");
           setUploadedImages([]);
-          setScheduleTime("");
+          setSchedule(emptySchedule());
           setIsScheduled(false);
           setUrlPreview(null);
           setDetectedUrl(null);
           clearDraftAfterPost();
-          setSuccessMessage('Cast scheduled');
+          setSuccessMessage(body.recurrence ? 'Repeating cast scheduled' : 'Cast scheduled');
         } else {
           const errorMsg = data.error || data.message || "unknown error";
           const errorCode = data.code || '';
@@ -859,15 +856,7 @@ function ComposePageInner() {
 
             {/* Schedule picker */}
             {isScheduled && (
-              <div style={{ marginTop: 10 }}>
-                <input
-                  type="datetime-local"
-                  value={scheduleTime}
-                  onChange={e => setScheduleTime(e.target.value)}
-                  min={new Date().toISOString().slice(0, 16)}
-                  style={{ width: '100%', boxSizing: 'border-box', padding: '10px 14px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, color: 'var(--text-on-dark)', fontSize: 14, outline: 'none', fontFamily: 'inherit' }}
-                />
-              </div>
+              <SchedulePicker value={schedule} onChange={setSchedule} showListLink={false} />
             )}
 
             {status && (

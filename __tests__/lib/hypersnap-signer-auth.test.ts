@@ -1,6 +1,7 @@
 import {
   checkHypersnapSigner,
   isActiveHypersnapSigner,
+  lookupHypersnapSigner,
 } from "@/lib/hypersnap-signer-auth";
 import { resetNodeHealth } from "@/lib/hypersnap-nodes";
 
@@ -204,5 +205,19 @@ describe("Hypersnap signer lookups for new and native accounts", () => {
       "inactive",
     );
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports when an active offchain key expires", async () => {
+    const expiresAt = Math.floor(Date.now() / 1000) + 30 * 86_400;
+    (fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ signer: { ...signer, expiresAt } }),
+      clone: () => ({ text: async () => "" }),
+    });
+    await expect(lookupHypersnapSigner(123, key)).resolves.toEqual({
+      status: "active",
+      expiresAt,
+    });
   });
 });
