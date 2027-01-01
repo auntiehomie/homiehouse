@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CURATED_MODULES } from "@/lib/curated-curriculum";
+import { LEARN_TOPICS } from "@/lib/learn-topics";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://homiehouse.app";
 
@@ -9,6 +10,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date("2026-10-25"),
     changeFrequency: "monthly",
     priority: 0.72,
+  }));
+
+  const topicPages: MetadataRoute.Sitemap = LEARN_TOPICS.map((topic) => ({
+    url: `${BASE_URL}/learn/topics/${topic.slug}`,
+    lastModified: new Date("2026-12-31"),
+    changeFrequency: "monthly",
+    priority: 0.8,
   }));
 
   return [
@@ -72,6 +80,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 0.6,
     },
+    ...topicPages,
     ...lessonPages,
   ];
 }
