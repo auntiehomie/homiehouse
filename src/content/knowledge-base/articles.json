@@ -2485,6 +2485,61 @@
       "addedAt": "2026-12-27",
       "reviewBy": "2027-06-27",
       "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "ftc-disclosures-101-influencers",
+      "title": "Disclosures 101 for social media influencers",
+      "author": "Federal Trade Commission",
+      "publisher": "Federal Trade Commission",
+      "publishedAt": null,
+      "url": "https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers",
+      "source": "ftc.gov",
+      "tags": [
+        "creator",
+        "creator-economy",
+        "business",
+        "disclosure"
+      ],
+      "level": "beginner",
+      "summary": "A short guide from the US Federal Trade Commission, dated November 2019, for anyone who recommends products on social media. If you have a financial, employment, personal or family relationship with a brand, tell your audience. That includes free or discounted products, even when nobody asked you to post and even when you believe your opinion is unbiased. The guide then covers how: put the disclosure with the recommendation itself, in plain words, where people can't miss it. If you simply like something you bought yourself, you don't need to say that you have no relationship with the brand.",
+      "learningPoints": [
+        "Money is not the only thing to disclose: free products, discounts, other perks, a job or a family tie to the brand count too.",
+        "Put the disclosure in the post itself. A profile page, the end of a long post, a click on 'more' or a pile of hashtags is easy to miss.",
+        "Use plain words such as 'ad', 'sponsored' or 'Thanks to Acme for the free product'. The guide advises against 'sp', 'spon' and 'collab'.",
+        "In a video, disclose in the video and not only the description; in a live stream, repeat it for people who join late."
+      ],
+      "caveats": "This is US guidance written in 2019, not legal advice, and it does not discuss tokens or creator coins. Posts made from abroad can still fall under US law if they are likely to affect US consumers, and other countries have their own rules.",
+      "addedAt": "2026-12-31",
+      "reviewBy": "2027-06-30",
+      "reviewStatus": "curated-summary"
+    },
+    {
+      "id": "ethereum-org-what-is-defi",
+      "title": "What is decentralized finance (DeFi)?",
+      "author": "ethereum.org contributors",
+      "publisher": "ethereum.org",
+      "publishedAt": null,
+      "url": "https://ethereum.org/defi/",
+      "source": "ethereum.org",
+      "tags": [
+        "defi",
+        "crypto",
+        "ethereum",
+        "stablecoins",
+        "basics"
+      ],
+      "level": "beginner",
+      "summary": "Ethereum.org's introduction to decentralized finance: financial services such as lending, swapping and saving that run on smart contracts instead of through a bank. It compares DeFi with traditional finance, walks through common uses (sending money, stablecoins, borrowing against collateral, lending for interest, exchanging tokens, insurance) and explains the four layers underneath: the blockchain, the assets, the protocols and the apps people use. The page is written by supporters of Ethereum and spends far more time on benefits than on risks.",
+      "learningPoints": [
+        "In DeFi a smart contract, a program that holds and sends funds under set conditions, does the job a bank or broker would do.",
+        "Most DeFi loans skip the credit check by requiring collateral, which goes to the lender if the loan is not repaid.",
+        "Stablecoins such as Dai and USDC aim to stay close to one dollar, so people can use these services without ether's price swings.",
+        "Anyone can inspect the code, but most people can't read it, so in practice you rely on others who can. The page also says these products can suffer from bugs and exploits."
+      ],
+      "caveats": "Ethereum.org promotes Ethereum, and several claims are too strong to take at face value: that a trade is always guaranteed, that code can never change (some contracts are built to be upgraded), and that DeFi interest beats a bank's. The page doesn't explain that DeFi deposits lack bank deposit insurance, that collateral can be sold off when prices fall, or that a stablecoin can lose its peg. This is education, not financial advice.",
+      "addedAt": "2026-12-31",
+      "reviewBy": "2027-06-30",
+      "reviewStatus": "curated-summary"
     }
   ]
 }
